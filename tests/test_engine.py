@@ -1,0 +1,537 @@
+"""Regression tests for rules, effect sequencing, persistence and complete runs."""
+import pickle
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "game" / "python-packages"), str(ROOT / "tools")]
+
+from salary.content import load_content
+from salary.engine import Engine
+from salary.model import State
+from simulate import play
+
+
+class EngineTest(unittest.TestCase):
+    def setUp(self):
+        self.g = Engine(120)
+        self.r = self.g.run
+
+    def action(self, command, *args):
+        result = self.g.dispatch(command, *args)
+        self.assertTrue(result.success, result)
+        self.assertTrue(self.g.validate())
+        return result
+
+    def denied(self, command, *args):
+        before = self.g.snapshot()
+        result = self.g.dispatch(command, *args)
+        self.assertFalse(result.success)
+        self.assertEqual(before, self.g.snapshot())
+        return result.error_code
+
+    def battle(self, encounter=None):
+        self.action("begin")
+        if encounter and encounter not in self.r.encounter_offer:
+            self.g._move(encounter, "encounter_offer")
+        self.action("select_encounter", encounter or self.r.encounter_offer[0])
+        return self.g.battle
+
+    def crisis(self, name):
+        cid = name + ":1"
+        if cid not in self.r.available_crises:
+            self.g._move(self.r.available_crises[1], "unselected_crises")
+            self.g._move(cid, "available_crises")
+        self.r.completed_weeks = self.g.config["total_weeks"]
+        self.r.current_week = self.g.config["total_weeks"]
+        self.action("begin")
+        self.action("select_crisis", cid)
+        return self.g.battle
+
+    def put(self, *names, placement="additional"):
+        cards = []
+        for name in names:
+            cid = name if ":" in name else name + ":1"
+            self.g._move(cid, "active_cards")
+            self.r.cards[cid].placement_type = placement
+            cards.append(cid)
+        self.g.validate()
+        return cards
+
+    def empty_player(self, *, discard=True, stress=False):
+        for cid in self.r.player_draw_pile[:]:
+            self.g._move(cid, "player_discard_pile" if discard else "active_cards")
+            if not discard:
+                self.r.cards[cid].placement_type = "additional"
+        if stress:
+            for cid in self.r.stress_draw_pile[:]:
+                self.g._move(cid, "active_cards")
+                self.r.cards[cid].placement_type = "additional"
+
+    def target(self, source, target):
+        self.action("activate_effect", source)
+        self.action("select_target", target)
+        self.action("confirm_effect")
+
+    def test_setup_counts_identity_stress_order_and_crises(self):
+        self.assertTrue(self.g.validate())
+        self.assertEqual((len(self.r.player_draw_pile), len(self.r.encounter_draw_pile),
+                          len(self.r.stress_draw_pile), len(self.r.available_crises)), (18, 30, 11, 2))
+        severe = ["severe" in self.g.definition(cid).tags for cid in self.r.stress_draw_pile]
+        self.assertEqual(severe, [False] * 8 + [True] * 3)
+        self.assertEqual(self.r.current_money, 3000)
+        self.assertEqual(Engine(120, "easy").run.current_money, 3600)
+        self.assertEqual(Engine(120, "hard").run.stress_cards_introduced, 1)
+        self.assertEqual(Engine(120, "expert").run.stress_cards_introduced, 2)
+
+    def test_offer_and_paid_draw_before_free(self):
+        self.battle()
+        self.assertEqual(len(self.r.encounter_discard_pile), 1)
+        first = self.r.player_draw_pile[0]
+        self.action("draw_paid_card")
+        self.assertEqual(self.r.current_money, 2850)
+        self.assertEqual(self.r.cards[first].placement_type, "additional")
+        self.assertEqual(self.g.battle.free_draw_used, 0)
+        self.action("draw_free_card")
+        self.assertEqual(self.g.battle.free_draw_used, 1)
+        self.assertEqual(self.r.current_money, 2850)
+
+    def test_last_card_only_refills_on_next_draw(self):
+        b = self.battle("rain:1")
+        survivor = self.r.player_draw_pile[0]
+        for cid in self.r.player_draw_pile[1:]:
+            self.g._move(cid, "player_discard_pile")
+        discarded = set(self.r.player_discard_pile)
+        stress = self.r.stress_draw_pile[0]
+        self.action("draw_free_card")
+        self.assertEqual(self.r.deck_cycles, 0)
+        self.action("draw_free_card")
+        self.assertEqual(self.r.deck_cycles, 1)
+        self.assertEqual(self.r.stress_cards_introduced, 1)
+        self.assertEqual(set(self.r.player_draw_pile) | {b.active_cards[-1]}, discarded | {stress})
+        self.assertNotIn(survivor, self.r.player_draw_pile)
+
+    def test_refill_ignores_destroyed_and_can_finish_with_empty_stress(self):
+        b = self.battle()
+        source, victim = self.put("bbq", "coffee")
+        self.target(source, victim)
+        self.empty_player(stress=True)
+        self.action("draw_paid_card")
+        self.assertEqual(self.r.deck_cycles, 1)
+        self.assertNotIn(victim, self.r.player_draw_pile)
+        self.assertIn(victim, b.active_cards)
+        self.assertEqual(self.r.stress_cards_introduced, 0)
+
+    def test_empty_all_player_piles_does_not_charge_or_shuffle(self):
+        self.battle()
+        self.empty_player(discard=False, stress=True)
+        self.denied("draw_paid_card")
+        self.denied("draw_free_card")
+        self.assertEqual(self.r.deck_cycles, 0)
+
+    def test_optional_cost_rejected_at_zero_and_zero_can_win(self):
+        b = self.battle("rain:1")
+        self.r.current_money = 0
+        self.denied("draw_paid_card")
+        self.action("end_encounter")
+        self.assertEqual(b.result["power"], 0)
+        self.assertTrue(b.result["won"])
+        self.action("continue_result")
+        self.assertFalse(self.r.is_game_over)
+
+    def test_shortfall_and_passives_charge_once_then_removal(self):
+        b = self.battle("bbq:1")
+        weak, stress, cash = self.put("coffee", "sleepy", "snack_stress")
+        self.action("end_encounter")
+        self.assertEqual(b.result["power"], -2)
+        self.assertEqual(b.removal_budget, 4)
+        self.assertEqual(b.result["total"], 4 * 150 + 150)
+        self.assertEqual(self.r.current_money, 2250)
+        self.denied("end_encounter")
+        self.action("select_removal_card", stress)
+        self.assertEqual(self.g.removal_remaining, 2)
+        self.action("select_removal_card", cash)
+        self.denied("select_removal_card", weak)
+        self.action("confirm_removal")
+        self.assertIn(stress, self.r.destroyed_cards)
+        self.assertIn("bbq:1", self.r.encounter_discard_pile)
+        self.assertEqual(self.r.stress_cards_destroyed, 2)
+
+    def test_unaffordable_penalty_is_atomic_and_terminal(self):
+        self.battle("bbq:1")
+        self.r.current_money = 100
+        self.action("end_encounter")
+        self.assertTrue(self.r.is_game_over)
+        self.assertEqual(self.r.failure_reason, "unaffordable_penalty")
+        self.assertEqual(self.r.current_money, 100)
+        self.assertEqual(self.r.last_result["paid"], 0)
+        self.denied("continue_result")
+
+    def test_reward_only_enters_its_one_player_zone(self):
+        b = self.battle("bbq:1")
+        self.put("cook", "curry")
+        self.action("end_encounter")
+        self.assertGreater(b.result["power"], b.effective_difficulty)
+        self.action("continue_result")
+        self.assertEqual(self.g.card_kind("bbq:1"), "skill")
+        self.assertEqual(self.r.player_discard_pile.count("bbq:1"), 1)
+        self.assertNotIn("bbq:1", self.r.encounter_draw_pile)
+
+    def test_gain_respects_cap_and_destroy_does_not_revoke_it(self):
+        self.battle()
+        source, destroy = self.put("side_job", "latte")
+        self.r.current_money = 3500
+        self.action("activate_effect", source)
+        self.denied("activate_effect", source)
+        self.target(destroy, source)
+        self.assertTrue(self.r.cards[source].is_face_down)
+        self.assertEqual(self.r.current_money, 3600)
+        self.assertEqual(self.r.total_money_earned, 100)
+
+    def test_draw_effect_refills_then_can_stop_before_limit(self):
+        b = self.battle()
+        (source,) = self.put("late")
+        self.empty_player()
+        self.action("activate_effect", source)
+        self.denied("end_encounter")
+        self.action("draw_effect_card")
+        self.assertEqual((self.r.deck_cycles, b.free_draw_used, b.effect_draw_count), (1, 0, 1))
+        self.assertEqual(b.pending_effect.remaining, 1)
+        self.denied("cancel_target_selection")
+        self.action("finish_effect")
+        self.assertIn(source, b.used_effects)
+
+    def test_destroy_revokes_passive_and_excludes_target(self):
+        self.battle()
+        destroy, cost, exchange = self.put("latte", "retail_stress", "mall")
+        self.assertEqual(self.g.passive_penalty, 300)
+        self.target(destroy, cost)
+        self.assertEqual(self.g.passive_penalty, 0)
+        self.action("activate_effect", exchange)
+        self.denied("select_target", cost)
+
+    def test_double_positive_negative_and_no_stack(self):
+        self.battle("rain:1")
+        source, source2, positive, negative = self.put("birthday", "department", "cook", "coffee")
+        self.target(source, positive)
+        self.assertEqual(self.g.effective_card_power(positive), 4)
+        self.action("activate_effect", source2)
+        self.denied("select_target", positive)
+        self.action("select_target", negative)
+        self.assertIn("ติดลบ", self.g.target_preview(negative))
+        self.action("confirm_effect")
+        self.assertEqual(self.g.effective_card_power(negative), -2)
+
+    def test_copy_can_use_spent_source_and_never_recurse(self):
+        self.battle()
+        copy, copy2, source = self.put("wedding", "fuel", "side_job")
+        self.r.current_money = 2500
+        self.action("activate_effect", source)
+        self.action("activate_effect", copy)
+        self.denied("select_target", copy2)
+        self.action("select_target", source)
+        self.action("confirm_effect")
+        self.assertEqual(self.r.current_money, 3100)
+        self.assertTrue(self.r.cards[source].effect_used)
+        self.denied("activate_effect", copy)
+
+    def test_copy_targeting_uses_copy_card_as_source(self):
+        b = self.battle()
+        copy, destroy, passive = self.put("wedding", "latte", "give_up")
+        self.target(copy, destroy)
+        self.assertEqual(b.pending_effect.effect.id, "DESTROY_CARD")
+        self.denied("select_target", copy)
+        self.action("select_target", passive)
+        self.action("confirm_effect")
+        self.assertTrue(self.r.cards[passive].is_destroyed)
+        self.assertFalse(self.r.cards[destroy].effect_used)
+
+    def test_reduce_stops_at_week_one_without_altering_quota(self):
+        self.r.current_week = 2
+        b = self.battle("bbq:1")
+        one, two = self.put("trip", "shipping")
+        free = b.free_draw_limit
+        self.action("activate_effect", one)
+        self.denied("activate_effect", two)
+        self.assertEqual((b.base_difficulty, b.effective_difficulty, b.free_draw_limit, self.r.current_week),
+                         (4, 2, free, 2))
+
+    def test_reduce_cannot_activate_in_crisis(self):
+        self.crisis("rent")
+        (one,) = self.put("trip")
+        self.denied("activate_effect", one)
+
+    def test_sort_uses_only_existing_top_and_saves_mid_order(self):
+        self.battle()
+        (source,) = self.put("cod")
+        for cid in self.r.player_draw_pile[2:]:
+            self.g._move(cid, "player_discard_pile")
+        first, second = self.r.player_draw_pile
+        self.action("activate_effect", source)
+        self.action("set_sort_discard", first)
+        self.denied("confirm_sort_order")
+        self.action("sort_next", second)
+        self.reload()
+        self.action("confirm_sort_order")
+        self.assertEqual(self.r.player_draw_pile, [second])
+        self.assertIn(first, self.r.player_discard_pile)
+        self.assertEqual(self.r.deck_cycles, 0)
+
+    def test_sort_without_discard_changes_actual_draw_order(self):
+        self.battle()
+        (source,) = self.put("cod")
+        first_three = self.r.player_draw_pile[:3]
+        self.action("activate_effect", source)
+        for cid in reversed(first_three):
+            self.action("sort_next", cid)
+        self.action("confirm_sort_order")
+        self.assertEqual(self.r.player_draw_pile[:3], list(reversed(first_three)))
+        self.action("draw_free_card")
+        self.assertEqual(self.g.battle.active_cards[-1], first_three[-1])
+
+    def test_exchange_source_and_replacement_keep_slot_without_extra_quota(self):
+        b = self.battle()
+        source, stable = self.put("flash", "cook", placement="free")
+        replacement = self.r.player_draw_pile[0]
+        self.target(source, source)
+        self.assertEqual(b.active_cards, [replacement, stable])
+        self.assertEqual(self.r.cards[replacement].placement_type, "free")
+        self.assertFalse(self.r.cards[replacement].effect_used)
+        self.assertIn(source, self.r.player_discard_pile)
+        self.action("select_target", replacement)
+        self.action("confirm_effect")
+        self.assertIn(replacement, self.r.player_discard_pile)
+        self.assertEqual(b.free_draw_used, 0)
+
+    def test_bottom_free_gets_replacement_and_additional_does_not(self):
+        b = self.battle()
+        first, second, additional = self.put("car", "loan", "coffee")
+        (free,) = self.put("routine", placement="free")
+        replacement = self.r.player_draw_pile[0]
+        self.target(first, free)
+        self.assertEqual(b.active_cards[-1], replacement)
+        self.assertEqual(self.r.cards[replacement].placement_type, "free")
+        self.assertEqual(self.r.player_draw_pile[-1], free)
+        self.target(second, additional)
+        self.assertEqual(len(b.active_cards), 3)
+        self.assertEqual(self.r.player_draw_pile[-1], additional)
+        self.assertEqual(b.free_draw_used, 0)
+
+    def test_bottom_when_no_replacement_does_not_draw_it_back(self):
+        self.battle()
+        (source,) = self.put("car")
+        (free,) = self.put("routine", placement="free")
+        self.empty_player(discard=False, stress=True)
+        self.target(source, free)
+        self.assertEqual(self.r.player_draw_pile, [free])
+        self.assertNotIn(free, self.g.battle.active_cards)
+
+    def test_stop_free_only_in_free_zone_and_recovers_after_exchange(self):
+        self.battle("rain:1")
+        (blocker,) = self.put("give_up", placement="free")
+        (exchange,) = self.put("mall")
+        self.assertTrue(self.g.free_blocked)
+        self.denied("draw_free_card")
+        self.action("draw_paid_card")
+        self.target(exchange, blocker)
+        self.assertFalse(self.g.free_blocked)
+        self.put(blocker)
+        self.assertFalse(self.g.free_blocked)
+        self.action("draw_free_card")
+
+    def test_multiple_nullifiers_after_double_prompt_for_each_tie(self):
+        b = self.battle("bbq:1")
+        doubler, cook, curry, bus, lunchbox, first, second = self.put(
+            "birthday", "cook", "curry", "bus", "lunchbox", "brain_fog:1", "brain_fog:2"
+        )
+        self.target(doubler, bus)
+        self.action("end_encounter")
+        self.assertEqual(set(b.pending_targets), {cook, bus, doubler})
+        self.action("resolve_choice", bus)
+        self.assertEqual(set(b.pending_targets), {cook, doubler})
+        self.action("resolve_choice", cook)
+        self.assertEqual(b.result["power"], 4)
+        self.assertTrue(b.result["won"])
+
+    def test_week_transition_applies_after_results_at_minimum(self):
+        b = self.battle("rain:1")
+        self.r.encounters_resolved_this_week = 2
+        self.empty_player()
+        self.action("draw_paid_card")
+        self.assertFalse(b.pending_week_transition)
+        self.assertEqual(b.effective_difficulty, 0)
+        self.action("end_encounter")
+        self.assertTrue(b.pending_week_transition)
+        self.assertEqual(self.r.current_week, 1)
+        self.action("confirm_removal" if b.result["shortfall"] else "continue_result")
+        self.assertEqual((self.r.current_state, self.r.current_week, self.r.completed_weeks), (State.WEEK_TRANSITION, 2, 1))
+
+    def test_refill_without_minimum_adds_stress_without_week_change(self):
+        b = self.battle("rain:1")
+        self.empty_player()
+        self.action("draw_paid_card")
+        self.action("end_encounter")
+        self.action("confirm_removal" if b.result["shortfall"] else "continue_result")
+        self.assertEqual((self.r.stress_cards_introduced, self.r.completed_weeks), (1, 0))
+
+    def test_two_refills_in_same_encounter_advance_once(self):
+        b = self.battle("rain:1")
+        self.r.encounters_resolved_this_week = 3
+        self.empty_player()
+        self.action("draw_paid_card")
+        self.empty_player()
+        self.action("draw_paid_card")
+        self.assertEqual(self.r.deck_cycles, 2)
+        self.action("end_encounter")
+        self.action("confirm_removal" if b.result["shortfall"] else "continue_result")
+        self.assertEqual(self.r.completed_weeks, 1)
+
+    def test_single_offer_and_encounter_cycle_does_not_advance_week(self):
+        pile = self.r.encounter_draw_pile
+        for cid in pile[1:]:
+            self.g._move(cid, "encounter_discard_pile")
+        self.action("begin")
+        self.assertEqual(len(self.r.encounter_offer), 1)
+        self.action("select_encounter", self.r.encounter_offer[0])
+        self.action("end_encounter")
+        self.action("confirm_removal" if self.g.battle.result["shortfall"] else "continue_result")
+        self.assertEqual(self.r.current_week, 1)
+        self.assertEqual(len(self.r.encounter_offer), 2)
+
+    def test_exhausted_encounters_trigger_early_crises(self):
+        for cid in self.r.encounter_draw_pile[:]:
+            self.g._move(cid, "player_discard_pile")
+        self.action("begin")
+        self.assertEqual(self.r.current_state, State.CRISIS_SELECTION)
+        self.assertTrue(self.r.early_completion)
+        self.assertEqual(self.r.completed_weeks, 0)
+
+    def test_crisis_cost_and_failed_crisis_are_terminal(self):
+        self.crisis("illness")
+        self.assertEqual(self.g.paid_draw_cost, 300)
+        self.action("draw_paid_card")
+        self.assertEqual(self.r.current_money, 2700)
+        self.action("end_encounter")
+        self.assertTrue(self.r.is_game_over)
+        self.assertEqual(self.r.failure_reason, "crisis_shortfall")
+        self.assertEqual(self.r.last_result["penalty"], 0)
+
+    def test_half_count_rounds_up_and_enforces_stress_first(self):
+        self.crisis("broken_phone")
+        stress, cost, *normal = self.put("sleepy", "snack_stress", "cook", "bus", "curry", "lunchbox", "routine")
+        self.assertEqual(self.g.half_count(), ([stress, cost], normal, 2))
+        self.action("end_encounter")
+        self.denied("toggle_counted_card", stress)
+        self.action("toggle_counted_card", normal[0])
+        self.denied("confirm_counted_cards")
+        self.action("toggle_counted_card", normal[1])
+        self.action("confirm_counted_cards")
+        self.assertEqual(self.r.last_result["power"], 2)
+        self.assertEqual(self.r.last_result["passive"], 150)
+
+    def test_half_counts_all_stress_when_above_quota(self):
+        self.crisis("broken_phone")
+        self.put("sleepy", "insomnia:1", "insomnia:2", "cook")
+        self.assertEqual(self.g.half_count()[2], 0)
+        self.action("end_encounter")
+        self.assertEqual(self.r.last_result["power"], -5)
+
+    def test_power_per_active_includes_face_down_cards(self):
+        self.crisis("late_work")
+        source, other = self.put("bbq", "coffee")
+        self.target(source, other)
+        self.assertEqual(self.g.current_power, self.g.definition(source).base_power + 2)
+
+    def test_stress_scaling_snapshots_lifetime_stress(self):
+        self.r.stress_cards_introduced = 4
+        self.r.stress_cards_destroyed = 2
+        b = self.crisis("body")
+        self.assertEqual(b.effective_difficulty, 12)
+        self.empty_player()
+        self.action("draw_paid_card")
+        self.assertEqual(self.r.stress_cards_introduced, 5)
+        self.assertEqual(b.stress_snapshot, 4)
+        self.assertEqual(b.effective_difficulty, 12)
+        self.assertEqual(self.g.crisis_preview(b.card_id)[:2], (12, b.free_draw_limit))
+        self.assertEqual(self.r.completed_weeks, 4)
+
+    def test_remaining_encounters_cap_and_zero(self):
+        for cid in self.r.encounter_draw_pile[:-1]:
+            self.g._move(cid, "player_discard_pile")
+        last = self.r.encounter_draw_pile[0]
+        self.g._move(last, "encounter_discard_pile")
+        diff, free, _ = self.g.crisis_preview("delayed_pay:1")
+        self.assertEqual((diff, free), (self.g.definition(last).difficulties[-1], self.g.definition(last).free_draw))
+        self.g._move(last, "player_discard_pile")
+        self.assertEqual(self.g.crisis_preview("delayed_pay:1")[:2], (0, 0))
+        fresh = Engine(120)
+        self.assertEqual(fresh.crisis_preview("delayed_pay:1")[:2], (16, 10))
+
+    def test_first_crisis_is_not_victory_second_can_win_at_zero(self):
+        one = "rent:1"
+        first = self.crisis("rent")
+        second = self.r.available_crises[0]
+        self.r.current_money = 0
+        self.put("cook", "car", "wedding", "loan", "trip", "urgent_ride")
+        self.action("end_encounter")
+        self.assertTrue(first.result["won"])
+        self.action("continue_result")
+        self.assertEqual(self.r.defeated_crises, [one])
+        self.assertEqual(self.r.current_state, State.CRISIS_SELECTION)
+        self.action("select_crisis", second)
+        self.g.battle.effective_difficulty = 0
+        self.action("end_encounter")
+        self.action("continue_result")
+        self.assertTrue(self.r.is_victory)
+        self.assertEqual(self.r.crises_defeated, 2)
+        self.assertEqual(self.g.ending_tier, "ผู้รอดชีวิตในตำนาน")
+
+    def reload(self):
+        previous = self.g.snapshot()
+        self.g = pickle.loads(pickle.dumps(self.g))
+        self.r = self.g.run
+        self.assertEqual(self.g.snapshot(), previous)
+        self.g.validate()
+
+    def test_save_after_effect_and_pending_target(self):
+        self.battle()
+        gain, destroy, target = self.put("side_job", "latte", "coffee")
+        self.action("activate_effect", gain)
+        self.action("activate_effect", destroy)
+        self.action("select_target", target)
+        self.reload()
+        self.assertEqual(self.g.battle.pending_effect.selected, target)
+        self.action("confirm_effect")
+        self.denied("activate_effect", gain)
+        self.assertEqual(self.r.current_money, 3300)
+
+    def test_save_then_repeat_shuffle_and_commands_matches_snapshot(self):
+        self.battle()
+        self.empty_player()
+        old = self.g
+        self.reload()
+        for engine in (old, self.g):
+            self.assertTrue(engine.dispatch("draw_paid_card").success)
+        self.assertEqual(old.snapshot(), self.g.snapshot())
+
+    def test_same_seed_and_actions_repeat(self):
+        a = Engine(731)
+        b = Engine(731)
+        for engine in (a, b):
+            engine.dispatch("begin")
+            engine.dispatch("select_encounter", engine.run.encounter_offer[0])
+            engine.dispatch("draw_free_card")
+        self.assertEqual(a.snapshot(), b.snapshot())
+
+    def test_seeded_complete_victory_and_game_over(self):
+        content = load_content()
+        victory = play(20261201, "easy", "deck_thinning", content)
+        self.assertTrue(victory.run.is_victory)
+        self.assertEqual((victory.run.completed_weeks, victory.run.current_week, victory.run.crises_defeated), (4, 4, 2))
+        loss = play(20261201, "expert", "random", content)
+        self.assertTrue(loss.run.is_game_over)
+
+
+if __name__ == "__main__":
+    unittest.main()

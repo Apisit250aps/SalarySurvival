@@ -12,7 +12,7 @@
 ##
 ## The _() surrounding the string marks it as eligible for translation.
 
-define config.name = _("SalaryServival")
+define config.name = _("Salary Survivor")
 
 
 ## Determines if the title given above is shown on the main menu screen. Set
@@ -23,7 +23,7 @@ define gui.show_name = True
 
 ## The version of the game.
 
-define config.version = "1.0"
+define config.version = "0.1.0"
 
 
 ## Text that is placed on the game's about screen. Place the text between the
@@ -37,7 +37,7 @@ define gui.about = _p("""
 ## distribution. This must be ASCII-only, and must not contain spaces, colons,
 ## or semicolons.
 
-define build.name = "SalaryServival"
+define build.name = "SalarySurvival"
 
 
 ## Sounds and music ############################################################
@@ -143,7 +143,7 @@ default preferences.afm_time = 15
 ## This generally should not be changed, and if it is, should always be a
 ## literal string, not an expression.
 
-define config.save_directory = "SalaryServival-1796081512"
+define config.save_directory = "SalarySurvival-Prototype"
 
 
 ## Icon ########################################################################
@@ -183,6 +183,15 @@ init python:
     build.classify('**/.**', None)
     build.classify('**/#**', None)
     build.classify('**/thumbs.db', None)
+
+    build.classify('assets/**', None)
+    build.classify('productions/**', None)
+    build.classify('docs/**', None)
+    build.classify('tests/**', None)
+    build.classify('game/tests/**', None)
+    build.classify('tools/**', None)
+    build.classify('**/__pycache__/**', None)
+    build.classify('game/fonts/OFL-NotoSansThai.txt', 'all')
 
     ## To archive files, classify them as 'archive'.
 

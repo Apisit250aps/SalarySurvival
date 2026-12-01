@@ -1,0 +1,78 @@
+[
+  {
+    "definition_id": "cook",
+    "name": "ทำอาหารกินเอง",
+    "base_power": 2,
+    "quantity": 1,
+    "flavor_text": "ไข่เจียวคือแผนเกษียณฉบับเร่งด่วน"
+  },
+  {
+    "definition_id": "lunchbox",
+    "name": "พกข้าวกล่อง",
+    "base_power": 1,
+    "quantity": 1,
+    "flavor_text": "เหลือจากเมื่อคืน เรียกว่าทำเผื่อ"
+  },
+  {
+    "definition_id": "bus",
+    "name": "นั่งรถเมล์",
+    "base_power": 1,
+    "quantity": 1,
+    "flavor_text": "จ่ายด้วยเวลาแทนเงิน"
+  },
+  {
+    "definition_id": "curry",
+    "name": "ข้าวแกงหน้าปากซอย",
+    "base_power": 1,
+    "quantity": 1,
+    "flavor_text": "ป้าให้ไข่เพิ่มเพราะเห็นหน้าทุกวัน"
+  },
+  {
+    "definition_id": "routine",
+    "name": "ใช้ชีวิตตามปกติ",
+    "base_power": 0,
+    "quantity": 4,
+    "flavor_text": "ผ่านไปอีกหนึ่งวันโดยไม่มีอะไรให้จด"
+  },
+  {
+    "definition_id": "scroll",
+    "name": "เล่นมือถือแก้เบื่อ",
+    "base_power": 0,
+    "quantity": 4,
+    "flavor_text": "พักห้านาทีที่กินไปครึ่งชั่วโมง"
+  },
+  {
+    "definition_id": "coffee",
+    "name": "ติดกาแฟ",
+    "base_power": -1,
+    "quantity": 2,
+    "flavor_text": "สมองเปิดหลังเครื่องชง"
+  },
+  {
+    "definition_id": "impulse",
+    "name": "ซื้อของตามอารมณ์",
+    "base_power": -1,
+    "quantity": 2,
+    "flavor_text": "ตอนกดจ่ายอารมณ์ดีขึ้นจริง"
+  },
+  {
+    "definition_id": "no_cook",
+    "name": "ขี้เกียจทำอาหาร",
+    "base_power": -1,
+    "quantity": 1,
+    "flavor_text": "มีของในตู้เย็น แต่ไม่มีแรงเปิด"
+  },
+  {
+    "definition_id": "side_job",
+    "name": "รับงานเสริม",
+    "base_power": 0,
+    "quantity": 1,
+    "flavor_text": "เลิกงานแล้วเริ่มงาน",
+    "effects": [
+      [
+        "GAIN_MONEY",
+        300
+      ]
+    ]
+  }
+]

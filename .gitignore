@@ -28,3 +28,7 @@
 
 # Keystore files used for signing Android apps.
 /*.keystore
+
+# Local Python caches and draft media.
+/assets/generated_images/
+**/__pycache__/

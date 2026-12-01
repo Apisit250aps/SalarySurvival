@@ -1,0 +1,98 @@
+[
+  {
+    "definition_id": "sleepy",
+    "name": "ง่วงนอน",
+    "base_power": -1,
+    "quantity": 1,
+    "flavor_text": "เปิดกล้องแล้วปิดตา"
+  },
+  {
+    "definition_id": "insomnia",
+    "name": "นอนไม่พอ",
+    "base_power": -2,
+    "quantity": 2,
+    "flavor_text": "นาฬิกาปลุกชนะอีกแล้ว"
+  },
+  {
+    "definition_id": "bored",
+    "name": "เบื่องาน",
+    "base_power": -3,
+    "quantity": 1,
+    "flavor_text": "วันจันทร์ยาวกว่าที่ปฏิทินบอก"
+  },
+  {
+    "definition_id": "brain_fog",
+    "name": "สมองไม่ทำงาน",
+    "base_power": 0,
+    "quantity": 2,
+    "flavor_text": "อ่านบรรทัดเดิมรอบที่ห้า",
+    "effects": [
+      [
+        "NULLIFY_HIGHEST_POWER",
+        1
+      ]
+    ]
+  },
+  {
+    "definition_id": "give_up",
+    "name": "ไม่อยากทำอะไรแล้ว",
+    "base_power": 0,
+    "quantity": 1,
+    "flavor_text": "ขอนั่งนิ่ง ๆ ก่อน",
+    "effects": [
+      [
+        "STOP_FREE_DRAW",
+        1
+      ]
+    ]
+  },
+  {
+    "definition_id": "snack_stress",
+    "name": "กินแก้เครียด",
+    "base_power": 0,
+    "quantity": 1,
+    "flavor_text": "มีค่าปลอบใจในใบเสร็จ",
+    "effects": [
+      [
+        "LOSE_MONEY",
+        150
+      ]
+    ]
+  },
+  {
+    "definition_id": "burnout",
+    "name": "หมดไฟ",
+    "base_power": -4,
+    "quantity": 1,
+    "flavor_text": "ชาเย็นหนึ่งแก้วก็ยังจุดไม่ติด",
+    "tags": [
+      "severe"
+    ]
+  },
+  {
+    "definition_id": "resign",
+    "name": "อยากลาออก",
+    "base_power": -5,
+    "quantity": 1,
+    "flavor_text": "ไฟล์ลาออกอยู่ข้างไฟล์สรุปหนี้",
+    "tags": [
+      "severe"
+    ]
+  },
+  {
+    "definition_id": "retail_stress",
+    "name": "ช้อปแก้เครียด",
+    "base_power": 0,
+    "quantity": 1,
+    "flavor_text": "ของมาถึงก่อนอารมณ์จะดีขึ้น",
+    "effects": [
+      [
+        "LOSE_MONEY",
+        300
+      ]
+    ],
+    "tags": [
+      "severe"
+    ]
+  }
+]

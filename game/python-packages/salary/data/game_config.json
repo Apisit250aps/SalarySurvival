@@ -1,0 +1,19 @@
+{
+  "starting_money": 3000,
+  "maximum_money": 3600,
+  "money_per_point": 150,
+  "paid_draw_cost": 150,
+  "total_weeks": 4,
+  "starting_deck_size": 18,
+  "encounter_deck_size": 30,
+  "stress_deck_size": 11,
+  "crisis_deck_size": 10,
+  "required_crisis_count": 2,
+  "normal_card_removal_cost": 1,
+  "stress_card_removal_cost": 2,
+  "minimum_encounters_per_week": 3,
+  "remaining_crisis_max_difficulty": 16,
+  "remaining_crisis_max_free_draw": 10,
+  "score": {"money": 5, "encounter": 3, "crisis": 20, "week": 10, "stress_destroyed": 3, "stress_retained": -5},
+  "ending_tiers": [[2000, "เซียนการเงิน"], [1000, "มนุษย์เงินเดือนผู้มีวินัย"], [500, "รอดแบบมีศักดิ์ศรี"], [1, "รอดแบบปาฏิหาริย์"], [0, "ผู้รอดชีวิตในตำนาน"]]
+}

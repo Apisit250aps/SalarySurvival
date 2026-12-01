@@ -1,0 +1,44 @@
+{
+  "easy": {
+    "name": "เด็กจบใหม่",
+    "starting_money_offset": 600,
+    "starting_stress": 0,
+    "crisis_modifier": 0,
+    "encounter_modifiers": [
+      -1
+    ]
+  },
+  "normal": {
+    "name": "มนุษย์เงินเดือน",
+    "starting_money_offset": 0,
+    "starting_stress": 0,
+    "crisis_modifier": 0,
+    "encounter_modifiers": [
+      0
+    ]
+  },
+  "hard": {
+    "name": "ภาระเยอะ",
+    "starting_money_offset": -300,
+    "starting_stress": 1,
+    "crisis_modifier": 0,
+    "encounter_modifiers": [
+      0,
+      0,
+      1,
+      1
+    ]
+  },
+  "expert": {
+    "name": "เสาหลักของบ้าน",
+    "starting_money_offset": -600,
+    "starting_stress": 2,
+    "crisis_modifier": 2,
+    "encounter_modifiers": [
+      0,
+      1,
+      1,
+      1
+    ]
+  }
+}
