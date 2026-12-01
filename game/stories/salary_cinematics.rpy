@@ -15,6 +15,8 @@ screen salary_room(clock, balance, mood, calendar=False):
         add Solid("#527278") xpos 1378 ypos 110 xysize (20, 490)
         add Solid("#243747") ypos 690 ysize 390
         add Solid("#3c5963") xpos 0 ypos 620 xysize (790, 40)
+    if mood == "tired":
+        add Solid("#182840a6")
     if person:
         add person fit "contain" xysize (750, 960) xpos 70 ypos 25
     else:
@@ -41,7 +43,7 @@ screen salary_room(clock, balance, mood, calendar=False):
                 add Solid("#bf8268") xpos 258 ypos (phone_top + 66) xysize (50, 30)
                 text ("ดีใจ" if mood == "happy" else ("ตกใจ" if mood == "shocked" else "หมดแรง")) style "salary_label" xalign .5 ypos 456
     frame:
-        background Solid("#132435")
+        background Solid("#10202acb")
         xpos 1205
         ypos 210
         xysize (495, 400)
@@ -63,36 +65,104 @@ screen salary_room(clock, balance, mood, calendar=False):
                 text "ปฏิทินเงินเดือน" style "salary_body" size 21 color "#402e27"
                 text "อีก 4 สัปดาห์" style "salary_heading" color "#332534"
 
+define SALARY_PAYDAY_STATEMENT = (
+    ("เงินเดือนเข้า", 25000),
+    ("ค่าเช่าห้อง", -6500),
+    ("ค่าผ่อนรถ", -7000),
+    ("บัตรเครดิต", -4500),
+    ("ค่าน้ำ ค่าไฟ อินเทอร์เน็ต", -1500),
+    ("หนี้เดือนที่แล้ว", -2500),
+)
+
+transform salary_transaction_enter:
+    alpha 0.0
+    yoffset -16
+    easeout .26 alpha 1.0 yoffset 0
+
+screen salary_phone():
+    on "show" action Function(salary_room_ambient)
+    default step = 0
+    $ last_step = len(SALARY_PAYDAY_STATEMENT) - 1
+    $ balance = sum(amount for name, amount in SALARY_PAYDAY_STATEMENT[:step+1])
+    $ room_art = salary_asset("images/backgrounds/rental-room.webp")
+
+    add Solid("#122031")
+    if room_art:
+        add room_art fit "cover" xysize (1920, 1080)
+        add Solid("#0b192a80")
+    frame:
+        background Frame(Transform("gui/salary-phone-shell.png", xysize=(132, 132)), 62, 62)
+        xysize (450, 975)
+        align (.5, .5)
+        padding (28, 40)
+        fixed:
+            xysize (394, 895)
+            add Solid("#06090d") xalign .5 ypos 7 xysize (96, 12)
+            vbox:
+                xfill True
+                ypos 44
+                spacing 8
+                text ("08:30" if step < last_step else "08:31") style "salary_body" size 20 color "#9ca9b5"
+                text "บัญชีเงินเดือน" style "salary_heading" size 38
+                null height 18
+                text "ยอดคงเหลือ" style "salary_muted"
+                text ("฿{:,}".format(balance)) style "salary_title" size 69
+                null height 10
+                for index, (name, amount) in enumerate(SALARY_PAYDAY_STATEMENT):
+                    if index <= step:
+                        frame:
+                            background salary_card_corner(8, "#27383c" if index == step else "#1c242e")
+                            xfill True
+                            ysize 58
+                            padding (12, 8)
+                            at salary_transaction_enter
+                            fixed:
+                                text name style "salary_body" size 23 yalign .5
+                                text ("{:+,}".format(amount)) style "salary_body" size 23 xalign 1.0 yalign .5 color ("#a2e8bd" if amount > 0 else "#ffb4a5")
+            if step < last_step:
+                textbutton "ข้ามไปยอดคงเหลือ":
+                    style "salary_button"
+                    xsize 290
+                    xalign .5
+                    ypos 801
+                    action SetScreenVariable("step", last_step)
+            else:
+                textbutton "ออกไปเริ่มวัน":
+                    style "salary_primary"
+                    xsize 290
+                    xalign .5
+                    ypos 801
+                    action Return()
+            add Solid("#59616c") xalign .5 ypos 870 xysize (115, 4)
+    if step < last_step:
+        timer 1.35 repeat True action [SetScreenVariable("step", step + 1), Function(salary_cue, "debit", "salary_notification")]
+
+screen salary_new_month(g):
+    on "show" action Function(salary_start_first_week_audio)
+    $ art = salary_asset("images/backgrounds/bangkok-morning.webp")
+    $ budget = salary_cash(g.run.current_money)
+    add Solid("#203940")
+    if art:
+        add art fit "cover" xysize (1920, 1080)
+    add Solid("#0a141a44")
+    frame:
+        xpos 108
+        ypos 558
+        xsize 1040
+        background Solid("#122631ca")
+        padding (36, 26)
+        vbox:
+            spacing 14
+            text "กรุงเทพฯ · เช้าวันแรกของเดือน" style "salary_heading" size 39
+            text "กลิ่นข้าวแกงลอยมาจากปากซอย วินมอเตอร์ไซค์เริ่มเรียกคนไปขึ้นรถไฟฟ้า ส่วนคุณกำลังคิดว่ามื้อเที่ยงวันนี้จะกินอะไรดี" style "salary_body" size 29
+            text ("เงินที่ใช้ได้เดือนนี้มี {} และอีกสี่สัปดาห์กว่าจะถึงเงินเดือนรอบหน้า".format(budget)) style "salary_body" color "#a4e8c0" size 28
+            textbutton "เริ่มวันแรก" style "salary_primary" action Return()
+
 label salary_opening:
-    $ salary_room_ambient()
-    show screen salary_room("08:30", "฿25,000", "happy")
     $ salary_cue("credit", "salary_notification")
-    bank "เงินเดือนเข้า +25,000 บาท"
-    worker "เดือนนี้แหละ จะเริ่มเก็บเงินจริงจังสักที"
-    show screen salary_room("08:30", "฿18,500", "happy")
-    $ salary_cue("debit", "salary_notification")
-    bank "ค่าเช่าห้อง −6,500 บาท"
-    show screen salary_room("08:30", "฿11,500", "shocked")
-    $ salary_cue("debit", "salary_notification")
-    bank "ค่าผ่อนรถ −7,000 บาท"
-    show screen salary_room("08:30", "฿7,000", "shocked")
-    $ salary_cue("debit", "salary_notification")
-    bank "บัตรเครดิต −4,500 บาท"
-    show screen salary_room("08:30", "฿5,500", "shocked")
-    $ salary_cue("debit", "salary_notification")
-    bank "ค่าน้ำ ค่าไฟ อินเทอร์เน็ต −1,500 บาท"
-    show screen salary_room("08:31", "฿3,000", "shocked")
-    $ salary_cue("debit", "salary_notification")
-    bank "หนี้เดือนที่แล้ว −2,500 บาท"
-    worker "เดี๋ยวนะ... นี่เพิ่งผ่านไปนาทีเดียวเอง"
-    show screen salary_room("08:31", "฿3,000", "shocked", calendar=True)
-    "คุณหันไปดูปฏิทินบนโต๊ะ แล้วนับสัปดาห์ใหม่อีกครั้ง"
-    worker "โอเค เดือนนี้เริ่มจากเก็บใบเสร็จก่อนก็ได้"
-    centered "{size=52}MISSION: SURVIVE UNTIL PAYDAY{/size}"
-    if salary_game.run.difficulty_level != "normal":
-        $ run_cash = salary_cash(salary_game.run.current_money)
-        "งบที่ใช้เล่นตามระดับที่เลือก [run_cash]"
-    hide screen salary_room
+    call screen salary_phone
+    $ salary_room_ambient()
+    call screen salary_new_month(salary_game)
     $ renpy.music.stop(channel="salary_ambient", fadeout=.3)
     $ salary_music("week-01")
     return

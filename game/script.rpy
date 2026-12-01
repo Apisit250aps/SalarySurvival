@@ -7,16 +7,52 @@ init python:
     salary_content = load_content(renpy.file)
     config.rollback_enabled = False
 
-    def salary_command(command, *args):
+    def salary_command(command, *args, dismiss_card=False):
         result = salary_game.dispatch(command, *args)
         if result.success:
+            if dismiss_card:
+                renpy.hide_screen("salary_card_dialog")
             salary_play_events(result.game_events)
+            draw = next((event for event in result.game_events if event.event_type == "CARD_DRAWN"), None)
+            if draw:
+                renpy.show_screen("salary_card_dialog", cid=draw.source_id, cause=draw.payload["cause"])
+            message = salary_action_notice(result.game_events)
+            if message:
+                renpy.notify(message)
         else:
             renpy.notify(result.message)
         renpy.restart_interaction()
 
-    def salary_button(command, *args):
-        return Function(salary_command, command, *args)
+    def salary_action_notice(events):
+        messages = []
+        income = sum(event.payload["amount"] for event in events if event.event_type == "MONEY_GAINED")
+        spending = [event for event in events if event.event_type == "MONEY_SPENT"]
+        if income:
+            messages.append("รับเงิน +" + salary_cash(income))
+        elif any(event.event_type == "MONEY_GAINED" for event in events):
+            messages.append("เงินคงเหลือถึงเพดานแล้ว")
+        if spending:
+            label = "ค่าจั่วเพิ่ม" if spending[0].payload["reason"] == "paid_draw" else "หักเงิน"
+            messages.append(label + " −" + salary_cash(sum(event.payload["amount"] for event in spending)))
+
+        stress = sum(event.event_type == "STRESS_ADDED" for event in events)
+        if any(event.event_type == "DECK_SHUFFLED" and event.payload["deck"] == "player" for event in events):
+            summary = "สับกองจั่ว"
+            if stress:
+                summary += " · เพิ่มความเครียด {} ใบ".format(stress)
+            messages.append(summary)
+        removed = sum(event.event_type == "CARD_DESTROYED" for event in events)
+        if removed:
+            messages.append("กำจัดการ์ด {} ใบ".format(removed))
+        if any(event.event_type == "POWER_DOUBLED" for event in events):
+            messages.append("คูณพลังการ์ดแล้ว")
+        for event in events:
+            if event.event_type == "DIFFICULTY_REDUCED":
+                messages.append("ลดเป้าหมายเหลือ {} แต้ม".format(event.payload["difficulty"]))
+        return "\n".join(messages)
+
+    def salary_button(command, *args, dismiss_card=False):
+        return Function(salary_command, command, *args, dismiss_card=dismiss_card)
 
     def salary_new_game(difficulty):
         return Engine(randbits(63), difficulty, salary_content)
@@ -31,17 +67,17 @@ default salary_game = None
 default salary_popup = ""
 
 label start:
+    $ quick_menu = False
     call screen salary_difficulty
     $ salary_game = salary_new_game(_return)
     $ salary_popup = ""
-    call salary_opening
+    call salary_opening from _call_salary_opening
     $ salary_game.dispatch("begin")
     scene black
-    $ quick_menu = False
     call screen salary_table
     $ quick_menu = True
     if _return == "ending":
-        call salary_ending
+        call salary_ending from _call_salary_ending
         scene black
         call screen salary_summary(salary_game)
     if _return == "restart":

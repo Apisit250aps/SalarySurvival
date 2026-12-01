@@ -5,12 +5,12 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "game" / "python-packages"), str(ROOT / "tools")]
+sys.path.insert(0, str(ROOT / "game" / "core"))
 
 from salary.content import load_content
 from salary.engine import Engine
 from salary.model import State
-from simulate import play
+from scripts.simulate import play
 
 
 class EngineTest(unittest.TestCase):

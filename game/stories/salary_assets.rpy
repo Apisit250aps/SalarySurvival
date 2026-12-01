@@ -7,6 +7,9 @@ init python:
     renpy.music.register_channel("salary_victory", mixer="music")
     renpy.music.register_channel("salary_failure", mixer="music")
 
+    SALARY_SCORE_CHANNELS = ("music", "salary_victory", "salary_failure")
+    config.main_menu_stop_channels.extend((*SALARY_SCORE_CHANNELS, "salary_ambient"))
+
     SALARY_CUES = {
         "ENCOUNTER_SELECTED": "select",
         "CRISIS_SELECTED": "select",
@@ -29,6 +32,35 @@ init python:
         "debit": "salary_notification",
     }
 
+    SALARY_EVENT_SCENES = {
+        card_id: scene
+        for scene, card_ids in {
+            "events/office": ("ot", "weekend", "late_work", "delayed_pay", "body", "blackout", "delivery_error"),
+            "events/eatery": ("bbq", "latte", "wedding", "birthday", "shop_closed", "delivery", "department", "inflation"),
+            "events/shop": ("phone", "bogo", "supplies", "clearance", "mall", "today"),
+            "events/clinic": ("illness",),
+            "rental-room": ("flash", "forgot", "shipping", "subscription", "loan", "comfort", "cod", "sew", "broken_phone", "rent", "fridge", "family"),
+            "bangkok-morning": ("car", "rain", "trip", "late", "fuel", "urgent_ride"),
+        }.items()
+        for card_id in card_ids
+    }
+
+    def salary_event_background(definition):
+        card_id = definition.definition_id
+        exact = "images/backgrounds/events/{}.webp".format(card_id)
+        location = SALARY_EVENT_SCENES.get(card_id, "bangkok-morning")
+        return (
+            salary_asset(exact)
+            or salary_asset("images/backgrounds/{}.webp".format(location))
+            or salary_asset("images/backgrounds/bangkok-morning.webp")
+        )
+
+    def salary_card_art(definition):
+        path = definition.artwork_path
+        if not path and definition.card_type in ("habit", "stress"):
+            path = "images/cards/{}/{}.webp".format(definition.card_type, definition.definition_id)
+        return salary_asset(path)
+
     def salary_cue(name, channel="salary_card"):
         path = salary_asset("audio/sfx/{}.ogg".format(name)) or salary_asset("audio/prototype/{}.wav".format(name))
         if path:
@@ -37,20 +69,31 @@ init python:
     def salary_music(name, loop=True):
         path = salary_asset("audio/music/{}.ogg".format(name))
         channel = {"victory": "salary_victory", "game-over": "salary_failure"}.get(name, "music")
-        for other in ("music", "salary_victory", "salary_failure"):
+        for other in SALARY_SCORE_CHANNELS:
             if other != channel or not path:
                 renpy.music.stop(channel=other, fadeout=.4)
         if path:
             renpy.music.play(path, channel=channel, loop=loop, fadein=.4, if_changed=True)
+
+    def salary_stop_score():
+        for channel in SALARY_SCORE_CHANNELS:
+            renpy.music.stop(channel=channel, fadeout=.3)
 
     def salary_room_ambient():
         path = salary_asset("audio/ambience/rental-room.ogg")
         if path:
             renpy.music.play(path, channel="salary_ambient", if_changed=True)
 
+    def salary_start_first_week_audio():
+        renpy.music.stop(channel="salary_ambient", fadeout=.3)
+        salary_music("week-01")
+
     def salary_resume_audio(game):
         if game.run.current_state == State.OPENING_CINEMATIC:
-            salary_room_ambient()
+            if renpy.get_screen("salary_new_month"):
+                salary_start_first_week_audio()
+            else:
+                salary_room_ambient()
         elif game.run.current_state == State.VICTORY or game.run.current_state == State.GAME_OVER:
             renpy.music.stop(channel="salary_ambient")
         else:
@@ -62,7 +105,7 @@ init python:
             cue = SALARY_CUES.get(event.event_type)
             if cue:
                 salary_cue(cue, SALARY_CUE_CHANNELS.get(cue, "salary_card"))
-            if event.event_type == "WEEK_COMPLETED":
-                salary_music("week-{:02d}".format(salary_game.run.current_week))
-            elif event.event_type == "CRISIS_SELECTED":
-                salary_music("crisis")
+        if salary_game.run.current_state == State.CRISIS_SELECTION or any(event.event_type == "CRISIS_SELECTED" for event in events):
+            salary_music("crisis")
+        elif any(event.event_type == "WEEK_COMPLETED" for event in events):
+            salary_music("week-{:02d}".format(salary_game.run.current_week))

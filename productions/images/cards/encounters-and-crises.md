@@ -1,22 +1,28 @@
-# SS-CARD · ภาพเหตุการณ์และวิกฤต
+# SS-CARD · ภาพเหตุการณ์ วิกฤต และการ์ดผู้เล่น
 
-สถานะบรีฟฉบับร่าง ใช้ไอดีจาก [ทะเบียนการ์ด](../../../docs/card-catalog.md) ชื่อไฟล์ตรงกับ `artwork_path` ใน JSON ภาพเดียวถูกครอปเป็นแถบ 607 × 152 ตอนเลือกและ 170 × 135 ตอนเล่น
+ใช้ไอดีจาก [ทะเบียนการ์ด](../../../docs/card-catalog.md) ภาพประกอบการ์ดใช้ตอนเลือกและแสดงเป็นภาพย่อฝั่งผู้เล่นเมื่อจั่ว ส่วน [ฉากหลังเหตุการณ์](../backgrounds/event-scenes.md) เป็นไฟล์ภาพแนวนอนชุดแยก การ์ดทักษะที่ได้จากเหตุการณ์ใช้ภาพจากใบต้นทาง ดูภาพจริงและพรอมป์ที่ใช้ใน [ภาพการ์ดที่ติดตั้ง](installed-cards.md)
 
 ```text
-Original 2D anime slice-of-life card vignette, set in contemporary Thailand.
-Use a single clear subject near the center so both a shallow landscape banner
-and nearly square crop keep it visible. Hand-painted flat shapes and restrained
-line art, subdued navy and teal surroundings, one warm accent. Treat office and
-home props as everyday comedy. For a crisis use deeper plum shadows and stronger
-contrast. No lettering, numbers, brand marks, borders or UI.
+Create one original 4:3 vignette for a Thai slice-of-life card game, in
+Wayu Arts basic-style. Follow the card-specific motif below. Build the
+vignette around one readable rounded subject, with bold smooth charcoal
+outlines, flat warm cream, mint, pastel blue, coral and peach, and minimal
+shadow. When there is a person, use an oversized rounded chibi head, dot
+or arc eyes, coral cheeks and simple hands. Use teal or sky blue accents
+for ordinary events, warmer coral for crises and a muted pink accent
+for stress. Place the key prop within the center 70%. Keep the same
+outline weight across the set. Single 4:3 scene or spot illustration.
+No labels, numerals, brand marks, card frames, stats, buttons or watermarks.
 ```
 
-ผลิตต้นฉบับ 1200 × 675 PNG ส่งออก 960 × 540 WebP จัด subject หลักให้อยู่ในพื้นที่กลาง 55% ของความกว้างและ 32% ของความสูง ตรวจครอปทั้งสองแบบในเกม
+ต้นฉบับสัดส่วน 4:3 ส่งออก WebP 960 × 720 ตรวจภาพที่ 330 × 248 ตอนเลือกและ 116 × 87 ข้างรายการการ์ดฝั่งผู้เล่น
 
 | ชุด | ต้นฉบับ | ส่งออก |
 | --- | --- | --- |
 | เหตุการณ์ | `assets/images/cards/encounters/<id>.png` | `game/images/cards/encounters/<id>.webp` |
 | วิกฤต | `assets/images/cards/crises/<id>.png` | `game/images/cards/crises/<id>.webp` |
+| นิสัย | `assets/images/cards/habit/<id>.png` | `game/images/cards/habit/<id>.webp` |
+| ความเครียด | `assets/images/cards/stress/<id>.png` | `game/images/cards/stress/<id>.webp` |
 
 ## เนื้อภาพแต่ละใบ
 
@@ -62,3 +68,27 @@ contrast. No lettering, numbers, brand marks, borders or UI.
 | family | โทรศัพท์สว่างในมือที่หยุดอยู่ตรงทางเดินอาคาร |
 | blackout | จอคอมดับ แสงเดียวมาจากเครื่องสำรองไฟ |
 | delivery_error | ใบเสร็จยับถูกส่งกลับบนโต๊ะบัญชี |
+
+## ภาพการ์ดนิสัยและความเครียด
+
+| ID | ภาพและจุดสนใจ |
+| --- | --- |
+| cook | มือคนทำงานถือกระทะ ผัดอาหารง่าย ๆ ในห้อง |
+| lunchbox | กล่องข้าวพกพาปิดสนิท มีสายรัดและช้อน |
+| bus | รถเมล์เมืองคันเล็กกำลังเข้าป้าย |
+| curry | จานข้าวแกงสองอย่างจากร้านปากซอย |
+| routine | กระเป๋างานและกุญแจประตูห้องวางคู่กัน |
+| scroll | นิ้วเลื่อนหน้าจอแถบสีบนมือถือ |
+| coffee | แก้วกาแฟเย็นมีน้ำเกาะและหลอด |
+| impulse | ถุงช้อปปิงเปิดกับป้ายเปล่าห้อยอยู่ |
+| no_cook | กระทะเปล่ากับถุงอาหารหน้าประตู |
+| side_job | โน้ตบุ๊กมีแสงอ่อนกับสมุดงานข้างถ้วยชา |
+| sleepy | คนทำงานตาปรือ ศีรษะค่อย ๆ ตกหน้าโต๊ะ |
+| insomnia | ตาเปิดอยู่เหนือผ้าห่มข้างนาฬิกาไร้ตัวเลข |
+| bored | มือเท้าคางหน้าเอกสารกองเดิม |
+| brain_fog | ตัวละครกุมหน้าผาก มีเส้นวนเหนือศีรษะ |
+| give_up | ตัวละครวางแขนพาดโต๊ะ มองจอที่หรี่แสง |
+| snack_stress | มือแกะขนมถุงเรียบข้างงานกองเล็ก |
+| burnout | โคมโต๊ะส่องแก้วเปล่า คนทำงานฟุบอยู่ข้าง ๆ |
+| resign | มือถือซองจดหมายเปล่าไว้เหนือโต๊ะ |
+| retail_stress | ตัวละครล้อมด้วยถุงซื้อของและใบเสร็จม้วน |

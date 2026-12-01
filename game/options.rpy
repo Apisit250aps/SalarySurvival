@@ -150,7 +150,7 @@ define config.save_directory = "SalarySurvival-Prototype"
 ##
 ## The icon displayed on the taskbar or dock.
 
-define config.window_icon = "gui/window_icon.png"
+define config.window_icon = "images/gui/salary-app-icon.png"
 
 
 ## Build configuration #########################################################
@@ -189,9 +189,10 @@ init python:
     build.classify('docs/**', None)
     build.classify('tests/**', None)
     build.classify('game/tests/**', None)
-    build.classify('tools/**', None)
+    build.classify('game/core/scripts/**', None)
+    build.classify('AGENTS.md', None)
     build.classify('**/__pycache__/**', None)
-    build.classify('game/fonts/OFL-NotoSansThai.txt', 'all')
+    build.classify('game/fonts/OFL-Itim.txt', 'all')
 
     ## To archive files, classify them as 'archive'.
 

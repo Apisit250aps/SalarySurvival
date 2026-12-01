@@ -15,4 +15,4 @@
 
 ## Balance
 
-รัน `python3 tools/simulate.py --runs 1000 --seed 20261201` ได้ 200 runs ต่อกลยุทธ์ต่อระดับ การทดสอบแบบสุ่มและใช้กลยุทธ์ทำให้เจอ edge case ที่ต่างกัน รายงานผลใน [Balance](balance.md)
+รัน `python3 game/core/scripts/simulate.py --runs 1000 --seed 20261201` ได้ 200 runs ต่อกลยุทธ์ต่อระดับ การทดสอบแบบสุ่มและใช้กลยุทธ์ทำให้เจอ edge case ที่ต่างกัน รายงานผลใน [Balance](balance.md)

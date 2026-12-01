@@ -2,13 +2,13 @@
 
 | ส่วน | หน้าที่ |
 | --- | --- |
-| [salary/model.py](../game/python-packages/salary/model.py) | นิยามการ์ดแบบอ่านอย่างเดียว instance ที่ย้ายโซนได้ และ state ของ run |
-| [salary/content.py](../game/python-packages/salary/content.py) | โหลดและตรวจ catalog จาก JSON ด้วย filesystem หรือ `renpy.file` |
-| [salary/engine.py](../game/python-packages/salary/engine.py) | แหล่งคำสั่ง สุ่มกอง เงิน คำนวณพลัง ผลเหตุการณ์ สัปดาห์ และคะแนน |
-| [salary/effects.py](../game/python-packages/salary/effects.py) | Registry ของ active effects และ state สำหรับเลือกเป้าหมาย จั่ว และเรียง |
+| [salary/model.py](../game/core/salary/model.py) | นิยามการ์ดแบบอ่านอย่างเดียว instance ที่ย้ายโซนได้ และ state ของ run |
+| [salary/content.py](../game/core/salary/content.py) | โหลดและตรวจ catalog จาก JSON ด้วย filesystem หรือ `renpy.file` |
+| [salary/engine.py](../game/core/salary/engine.py) | แหล่งคำสั่ง สุ่มกอง เงิน คำนวณพลัง ผลเหตุการณ์ สัปดาห์ และคะแนน |
+| [salary/effects.py](../game/core/salary/effects.py) | Registry ของ active effects และ state สำหรับเลือกเป้าหมาย จั่ว และเรียง |
 | [script.rpy](../game/script.rpy) และ [screens](../game/screens) | เปลี่ยนจากฉากไป gameplay แปลงปุ่มเป็นคำสั่ง และแสดงสถานะ |
 | [stories](../game/stories) | บทพูด ฉาก คิวเสียง และพาธ asset ที่เลือกใช้เมื่อมีไฟล์ |
-| [simulate.py](../tools/simulate.py) | เรียก command boundary เดียวกับในเกมด้วยกลยุทธ์ที่เลือก |
+| [simulate.py](../game/core/scripts/simulate.py) | เรียก command boundary เดียวกับในเกมด้วยกลยุทธ์ที่เลือก |
 
 ## ความคงตัวของ run
 

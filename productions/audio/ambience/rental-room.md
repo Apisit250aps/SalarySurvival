@@ -1,14 +1,10 @@
 # SS-AMB-01 · เสียงห้องเช่า
 
-สถานะบรีฟฉบับร่าง เริ่มที่ `salary_opening` หยุดเมื่อขึ้นโต๊ะเล่น
-ต้นฉบับ `assets/audio/_masters/ambience/rental-room.wav` · ส่งออก `game/audio/ambience/rental-room.ogg`
+สร้างใน ElevenLabs Sound Effects v3 เมื่อ 1 ธันวาคม 2026 เลือก take 1 จากการสร้างแบบวน 25 วินาที เริ่มเล่นในฉากมือถือแจ้งเงินเดือน และเฟดออกเมื่อเข้าฉากเช้าวันแรก ใช้ตัวเลื่อน Music Volume ในเกม
 
-```text
-A 25-second seamlessly looping interior room tone in a modest Thai city rental
-studio in the morning. Soft electric fan at the far side of the room,
-very distant street movement through a partly closed window, quiet air.
-Stay in the room's perspective. No intelligible voices, music, phone cues,
-distinct horns, alarms, footsteps or abrupt changes. Calm and dry.
-```
+- [WAV ต้นฉบับ 48 kHz 16-bit stereo](../../../assets/audio/_masters/ambience/rental-room.wav)
+- [Ogg Vorbis 48 kHz stereo สำหรับเกม](../../../game/audio/ambience/rental-room.ogg) ยาว 25.00 วิ วัดได้ −35.14 LUFS-I และ −23.46 dBTP หลังถอดรหัส
 
-เก็บ WAV 48 kHz 24-bit stereo และส่งออก Ogg Vorbis ตรวจจุดต่อสองรอบที่ระดับเสียงจริง ฟังช่วงแจ้งเงินออกห้าครั้งว่าเสียงห้องยังอยู่ด้านหลังและแผงยอดเงินเล่าเรื่องได้เมื่อปิดเสียง
+## พรอมป์ที่ใช้
+
+> A seamless loop of modest Bangkok apartment interior room tone early in the morning. Steady soft electric fan across the room, faint diffuse street movement far beyond a partly closed window, quiet air and a dry intimate interior perspective. Consistent texture and level, no voices, footsteps, horns, alarms, music, or sudden changes.

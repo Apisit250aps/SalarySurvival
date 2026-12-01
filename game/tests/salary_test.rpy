@@ -1,14 +1,31 @@
 # Runs with the Ren'Py CLI test command. Excluded from player builds.
 init python:
-    def salary_test_fixture(mode):
+    def salary_test_fixture(mode, encounter="rain:1"):
         global salary_game
-        salary_game = Engine(120, "normal", salary_content)
+        if mode != "target":
+            salary_game = Engine(120, "normal", salary_content)
+            salary_game.dispatch("begin")
         g = salary_game
-        g.dispatch("begin")
-        encounter = "rain:1"
+        assert g.run.current_state == State.ENCOUNTER_SELECTION
         if encounter not in g.run.encounter_offer:
             g._move(encounter, "encounter_offer")
         assert g.dispatch("select_encounter", encounter).success
+        if mode in ("draw", "effect_draw"):
+            g._move("side_job:1", "player_draw_pile", 0)
+            if mode == "effect_draw":
+                g._move("forgot:1", "active_cards")
+                g.run.cards["forgot:1"].placement_type = "additional"
+                assert g.dispatch("activate_effect", "forgot:1").success
+            renpy.restart_interaction()
+            return
+        if mode == "unaffordable":
+            for cid in ("give_up:1", "snack_stress:1"):
+                g._move(cid, "active_cards")
+                g.run.cards[cid].placement_type = "free"
+            g.battle.free_draw_used = 2
+            g.run.current_money = 0
+            renpy.restart_interaction()
+            return
         field = {"target": ("latte:1", "coffee:1", "side_job:1"), "sort": ("cod:1",)}[mode]
         for cid in field:
             g._move(cid, "active_cards")
@@ -16,21 +33,31 @@ init python:
         if mode == "target":
             assert g.dispatch("activate_effect", "side_job:1").success
             assert g.dispatch("activate_effect", "latte:1").success
-            assert g.dispatch("select_target", "coffee:1").success
         else:
             assert g.dispatch("activate_effect", "cod:1").success
             assert g.dispatch("sort_next", g.battle.pending_effect.sort_cards[-1]).success
         renpy.restart_interaction()
 
+    def salary_test_crisis(cid):
+        global salary_game
+        salary_game = Engine(120, "normal", salary_content)
+        g = salary_game
+        if cid not in g.run.available_crises:
+            g._move(g.run.available_crises[-1], "unselected_crises")
+            g._move(cid, "available_crises")
+        g.run.completed_weeks = g.run.current_week = g.config["total_weeks"]
+        assert g.dispatch("begin").success
+        assert g.dispatch("select_crisis", cid).success
+        if cid == "illness:1":
+            g._move("give_up:1", "player_draw_pile", 0)
+        else:
+            for card in ("car:1", "loan:1", "wedding:1", "coffee:1", "routine:1", "scroll:1"):
+                g._move(card, "active_cards")
+                g.run.cards[card].placement_type = "additional"
+        renpy.restart_interaction()
+
     def salary_test_replay(difficulty, policy):
-        import sys
-        from pathlib import Path
-        tools = str(Path(config.basedir) / "tools")
-        sys.path.insert(0, tools)
-        try:
-            from simulate import Strategy
-        finally:
-            sys.path.remove(tools)
+        from scripts.simulate import Strategy
         global salary_game
         salary_game = Engine(20261201, difficulty, salary_content)
         driver = Strategy(policy, salary_game.run.seed)
@@ -42,13 +69,13 @@ init python:
             driver.act(salary_game)
         raise AssertionError("Run did not end")
 
-label salary_test_target:
-    $ salary_test_fixture("target")
+label salary_test_sort:
+    $ salary_test_fixture("sort")
     call screen salary_table
     return
 
-label salary_test_sort:
-    $ salary_test_fixture("sort")
+label salary_test_draw(mode, encounter="rain:1"):
+    $ salary_test_fixture(mode, encounter)
     call screen salary_table
     return
 
@@ -58,59 +85,188 @@ testsuite salary:
             run MainMenu(confirm=False)
         click "เริ่มเกมใหม่"
         pause until screen "salary_difficulty"
+        click "เสาหลักของบ้าน"
+        assert eval (renpy.get_screen_variable("preview", "salary_difficulty") == "expert" and salary_game is None)
         click "มนุษย์เงินเดือน"
-        advance until screen "salary_table"
+        click "ยืนยันความยาก"
+        pause until screen "salary_phone"
+        click "ข้ามไปยอดคงเหลือ"
+        click "ออกไปเริ่มวัน"
+        pause until screen "salary_new_month"
+        click "เริ่มวันแรก"
+        pause until screen "salary_table"
         assert eval (salary_game.run.current_money == 3000)
         assert eval (len(salary_game.run.available_crises) == 2)
 
     testcase draw_and_save:
+        move id "salary_ui_wallet"
+        pause until eval (GetTooltip("salary_table") == "เงินคงเหลือ 3,000 บาท")
+        keysym "K_RIGHT" id "salary_ui_wallet"
+        pause until eval (GetTooltip("salary_table") == "สัปดาห์ 1 / 4")
         click id "salary_offer_0"
-        click "จั่วฟรี"
-        click "จ่าย 150 บาท เพื่อจั่ว"
-        assert eval (salary_game.run.current_money == 2850 and len(salary_game.battle.active_cards) == 2)
-        click "กองการ์ด"
-        click "ปิด"
-        click "บันทึก"
+        pause until eval (salary_game.run.current_state == State.PLAYER_ACTION)
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_draw_paid") is None)
+        move id "salary_ui_draw_free"
+        run CaptureFocus("salary_test_action")
+        assert eval (GetTooltip("salary_table") is None)
+        assert eval (GetFocusRect("salary_test_action")[0] > 1200 and GetFocusRect("salary_test_action")[1] > 660)
+        click id "salary_ui_draw_free"
+        pause until screen "salary_card_dialog"
+        pause .42
+        assert eval (renpy.get_screen_variable("cause", "salary_card_dialog") == "free")
+        move id "salary_ui_keep_card"
+        assert eval (GetTooltip("salary_card_dialog") is None)
+        click id "salary_ui_keep_card"
+        pause until not screen "salary_card_dialog"
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_draw_paid") is None)
+        while eval (salary_game.can_draw_free):
+            click id "salary_ui_draw_free"
+            pause until screen "salary_card_dialog"
+            pause .42
+            click id "salary_ui_keep_card"
+            pause until not screen "salary_card_dialog"
+        assert eval (salary_game.free_draw_remaining == 0)
+        pause until eval (renpy.get_displayable("salary_table", "salary_ui_draw_free") is None)
+        click "จั่วเพิ่ม ฿150"
+        pause until screen "salary_card_dialog"
+        pause .42
+        assert eval (renpy.get_screen_variable("cause", "salary_card_dialog") == "paid")
+        assert eval (renpy.get_screen_variable("message", "notify") == "ค่าจั่วเพิ่ม −150 บาท")
+        click id "salary_ui_keep_card"
+        pause until not screen "salary_card_dialog"
+        assert eval (salary_game.run.current_money == 2850 and len(salary_game.battle.active_cards) == salary_game.battle.free_draw_limit + 1)
+        click id "salary_ui_owned"
+        click id "salary_ui_close_overlay"
+        move id "salary_ui_history"
+        pause until eval (GetTooltip("salary_table") == "ประวัติการเล่น")
+        assert eval (GetFocusRect("tooltip")[0] < 200 and GetFocusRect("tooltip")[1] > 680)
+        click id "salary_ui_history"
+        assert eval (salary_popup == "history")
+        click id "salary_ui_close_overlay"
+        click id "salary_ui_save"
         pause until screen "save"
         run FileSave(1, confirm=False, page="salary-smoke")
         click "Return"
         pause until not screen "save"
         pause until screen "salary_table"
-        click "จ่าย 150 บาท เพื่อจั่ว"
+        click id "salary_ui_draw_paid"
         assert eval (salary_game.run.current_money == 2700)
+        pause until screen "salary_card_dialog"
+        pause .42
+        click id "salary_ui_keep_card"
+        pause until not screen "salary_card_dialog"
         run FileLoad(1, confirm=False, page="salary-smoke")
-        assert eval (salary_game.run.current_money == 2850 and len(salary_game.battle.active_cards) == 2)
-        click "ยืนยันจบเหตุการณ์"
+        pause until eval (salary_game.run.current_money == 2850 and len(salary_game.battle.active_cards) == salary_game.battle.free_draw_limit + 1)
+        click id "salary_ui_end"
         assert eval (salary_game.battle.result is not None)
 
-    testcase pending_target_reload:
-        run Jump("salary_test_target")
+    testcase pass_and_surrender:
+        click id "salary_offer_0"
+        pause until eval (salary_game.run.current_state == State.PLAYER_ACTION)
+        run Call("salary_test_draw", "draw")
         pause until screen "salary_table"
+        click "ผ่านเหตุการณ์"
+        assert eval (salary_game.battle.result["won"] and not salary_game.battle.active_cards)
+        run Call("salary_test_draw", "draw", "bbq:1")
+        pause until screen "salary_table"
+        click "ยอมแพ้"
+        assert eval (salary_game.run.current_state == State.CARD_REMOVAL_SELECTION and salary_game.run.current_money == 2700)
+        click "ไปต่อ"
+        pause until eval (salary_game.run.current_state == State.ENCOUNTER_SELECTION)
+
+    testcase mandatory_cost_ends_game:
+        run Function(salary_test_fixture, "unaffordable")
+        pause until eval (salary_game.run.current_money == 0)
+        assert eval (salary_game.resolution_totals()["shortfall"] == 0)
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_draw_free") is None)
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_draw_paid") is None)
+        click "จบเกม"
+        assert eval (salary_game.run.failure_reason == "unaffordable_penalty" and salary_game.run.last_result["total"] == 150)
+
+    testcase crisis_draw_and_surrender:
+        run Function(salary_test_crisis, "illness:1")
+        click id "salary_ui_draw_free"
+        pause until screen "salary_card_dialog"
+        assert eval (renpy.get_displayable("salary_card_dialog", "salary_ui_use_card") is None)
+        click id "salary_ui_keep_card"
+        pause until not screen "salary_card_dialog"
+        assert eval (salary_game.free_draw_remaining > 0 and salary_game.free_blocked)
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_draw_free") is None)
+        click "จั่วเพิ่ม ฿300"
+        pause until screen "salary_card_dialog"
+        click id "salary_ui_keep_card"
+        pause until not screen "salary_card_dialog"
+        assert eval (salary_game.run.current_money == 2700)
+        click "ยอมแพ้วิกฤต"
+        assert eval (salary_game.run.failure_reason == "crisis_shortfall")
+
+    testcase crisis_count_then_pass:
+        run Function(salary_test_crisis, "broken_phone:1")
+        click "เลือกการ์ดนับพลัง"
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_confirm_count") is None)
+        click id "salary_hand_car:1"
+        click id "salary_hand_loan:1"
+        click id "salary_hand_wedding:1"
+        click "ผ่านวิกฤต"
+        assert eval (salary_game.battle.result["won"] and salary_game.battle.result["power"] == 9)
+
+    testcase draw_now_or_keep:
+        run Call("salary_test_draw", "draw")
+        pause until screen "salary_table"
+        click id "salary_ui_draw_free"
+        pause until screen "salary_card_dialog"
+        assert eval (renpy.get_screen_variable("cid", "salary_card_dialog") == "side_job:1")
+        click id "salary_ui_keep_card"
+        pause until not screen "salary_card_dialog"
+        assert eval (salary_game.run.current_money == 3000 and salary_game.can_activate("side_job:1"))
+        click id "salary_hand_side_job:1"
+        pause until screen "salary_card_dialog"
+        assert eval (renpy.get_screen_variable("cause", "salary_card_dialog") is None)
+        click id "salary_ui_use_card"
+        pause until not screen "salary_card_dialog"
+        assert eval (salary_game.run.current_money == 3300 and salary_game.run.cards["side_job:1"].effect_used)
+        assert eval (renpy.get_screen_variable("message", "notify") == "รับเงิน +300 บาท")
+
+    testcase effect_draw_opens_card:
+        run Call("salary_test_draw", "effect_draw")
+        pause until screen "salary_table"
+        click id "salary_ui_draw_effect"
+        pause until screen "salary_card_dialog"
+        assert eval (renpy.get_screen_variable("cause", "salary_card_dialog") == "effect" and salary_game.can_activate("side_job:1"))
+        click id "salary_ui_use_card"
+        pause until not screen "salary_card_dialog"
+        assert eval (salary_game.run.current_money == 3300 and salary_game.run.cards["side_job:1"].effect_used)
+
+    testcase pending_target_reload:
+        run Function(salary_test_fixture, "target")
+        pause until screen "salary_table"
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_confirm_effect") is None)
+        click id "salary_hand_coffee:1"
         assert eval (salary_game.battle.pending_effect.selected == "coffee:1")
-        click "บันทึก"
+        click id "salary_ui_save"
         pause until screen "save"
         run FileSave(2, confirm=False, page="salary-smoke")
         click "Return"
         pause until not screen "save"
-        click "ยืนยันกำจัดถาวร"
+        click id "salary_ui_confirm_effect"
         assert eval salary_game.run.cards["coffee:1"].is_destroyed
         run FileLoad(2, confirm=False, page="salary-smoke")
         assert eval (salary_game.battle.pending_effect.selected == "coffee:1")
         assert eval (not salary_game.run.cards["coffee:1"].is_destroyed)
         assert eval (salary_game.run.cards["side_job:1"].effect_used and salary_game.run.current_money == 3300)
-        click "ยืนยันกำจัดถาวร"
+        click id "salary_ui_confirm_effect"
         assert eval salary_game.run.cards["coffee:1"].is_destroyed
 
     testcase sort_reload:
         run Jump("salary_test_sort")
         pause until screen "salary_table"
         assert eval (len(salary_game.battle.pending_effect.sort_order) == 1)
-        click "บันทึก"
+        click id "salary_ui_save"
         pause until screen "save"
         run FileSave(3, confirm=False, page="salary-smoke")
         click "Return"
         pause until not screen "save"
-        click "เริ่มจัดใหม่"
+        click id "salary_ui_reset_sort"
         assert eval (len(salary_game.battle.pending_effect.sort_order) == 0)
         run FileLoad(3, confirm=False, page="salary-smoke")
         assert eval (salary_game.run.current_state == State.CARD_SORTING and len(salary_game.battle.pending_effect.sort_order) == 1)
@@ -118,15 +274,32 @@ testsuite salary:
     testcase victory_ending:
         run Function(salary_test_replay, "easy", "deck_thinning")
         assert eval (salary_game.run.is_victory and salary_game.run.crises_defeated == 2)
-        click "ดูฉากจบและสถิติ"
+        click id "salary_ui_terminal"
         advance until screen "salary_summary"
-        click "เริ่มเดือนใหม่"
+        click id "salary_ui_restart"
         pause until screen "salary_difficulty"
 
     testcase game_over_ending:
         run Function(salary_test_replay, "expert", "random")
         assert eval salary_game.run.is_game_over
-        click "ดูฉากจบและสถิติ"
+        click id "salary_ui_terminal"
         advance until screen "salary_summary"
-        click "กลับเมนูหลัก"
+        click id "salary_ui_return_menu"
         pause until screen "main_menu"
+
+    testcase payday_auto_progress:
+        run MainMenu(confirm=False)
+        pause until screen "main_menu"
+        click "เริ่มเกมใหม่"
+        pause until screen "salary_difficulty"
+        click "เด็กจบใหม่"
+        click "ยืนยันความยาก"
+        pause until screen "salary_phone"
+        assert eval (salary_game.run.difficulty_level == "easy")
+        pause until eval (renpy.get_screen_variable("step", "salary_phone") == len(SALARY_PAYDAY_STATEMENT) - 1) timeout 12
+        assert eval (sum(amount for name, amount in SALARY_PAYDAY_STATEMENT) == 3000)
+        click "ออกไปเริ่มวัน"
+        pause until screen "salary_new_month"
+        assert eval (salary_game.run.current_money == 3600)
+        click "เริ่มวันแรก"
+        pause until screen "salary_table"

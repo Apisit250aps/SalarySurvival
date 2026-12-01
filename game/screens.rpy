@@ -23,6 +23,7 @@ style hyperlink_text:
 
 style gui_text:
     properties gui.text_properties("interface")
+    color "#e5edf5"
 
 
 style button:
@@ -213,8 +214,6 @@ screen choice(items):
 
 
 style choice_vbox is vbox
-style choice_button is button
-style choice_button_text is button_text
 
 style choice_vbox:
     xalign 0.5
@@ -223,11 +222,11 @@ style choice_vbox:
 
     spacing gui.choice_spacing
 
-style choice_button is default:
-    properties gui.button_properties("choice_button")
+style choice_button is salary_system_button:
+    padding (18, 7)
 
-style choice_button_text is default:
-    properties gui.text_properties("choice_button")
+style choice_button_text is salary_system_button_text:
+    size 30
 
 
 ## Quick Menu screen ###########################################################
@@ -264,18 +263,18 @@ init python:
 default quick_menu = True
 
 style quick_menu is hbox
-style quick_button is default
-style quick_button_text is button_text
+style quick_button is salary_system_button
+style quick_button_text is salary_system_button_text
 
 style quick_menu:
     xalign 0.5
     yalign 1.0
 
 style quick_button:
-    properties gui.button_properties("quick_button")
+    padding (18, 7)
 
 style quick_button_text:
-    properties gui.text_properties("quick_button")
+    size gui.quick_button_text_size
 
 
 ################################################################################
@@ -333,15 +332,15 @@ screen navigation():
             textbutton _("Quit") action Quit(confirm=not main_menu)
 
 
-style navigation_button is gui_button
-style navigation_button_text is gui_button_text
+style navigation_button is salary_system_button
+style navigation_button_text is salary_system_button_text
 
 style navigation_button:
     size_group "navigation"
-    properties gui.button_properties("navigation_button")
+    padding (18, 7)
 
 style navigation_button_text:
-    properties gui.text_properties("navigation_button")
+    size 30
 
 
 ## Main Menu screen ############################################################
@@ -358,10 +357,7 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
 
     style_prefix "game_menu"
 
-    if main_menu:
-        add gui.main_menu_background
-    else:
-        add gui.game_menu_background
+    add Solid("#111d25")
 
     frame:
         style "game_menu_outer_frame"
@@ -442,7 +438,7 @@ style game_menu_outer_frame:
     bottom_padding 45
     top_padding 180
 
-    background "gui/overlay/game_menu.png"
+    background Solid("#192933")
 
 style game_menu_navigation_frame:
     xsize 420
@@ -468,7 +464,7 @@ style game_menu_label:
 
 style game_menu_label_text:
     size 75
-    color gui.accent_color
+    color "#fff6e9"
     yalign 0.5
 
 style return_button:
@@ -567,7 +563,7 @@ screen file_slots(title):
                 style_prefix "slot"
 
                 xalign 0.5
-                yalign 0.5
+                yalign 0.41
 
                 spacing gui.slot_spacing
 
@@ -600,7 +596,7 @@ screen file_slots(title):
                 hbox:
                     xalign 0.5
 
-                    spacing gui.page_spacing
+                    spacing max(4, gui.page_spacing)
 
                     textbutton _("<") action FilePagePrevious()
                     key "save_page_prev" action FilePagePrevious()
@@ -631,35 +627,39 @@ screen file_slots(title):
 
 style page_label is gui_label
 style page_label_text is gui_label_text
-style page_button is gui_button
-style page_button_text is gui_button_text
+style page_button is salary_system_button
+style page_button_text is salary_system_button_text
 
-style slot_button is gui_button
-style slot_button_text is gui_button_text
+style slot_button is salary_system_button
+style slot_button_text is salary_system_button_text
 style slot_time_text is slot_button_text
 style slot_name_text is slot_button_text
 
 style page_label:
+    background salary_button_surface("#344954")
+    hover_background salary_button_surface("#466877")
     xpadding 75
     ypadding 5
     xalign 0.5
 
 style page_label_text:
+    color "#fff6e9"
     textalign 0.5
     layout "subtitle"
-    hover_color gui.hover_color
+    hover_color "#d1edf5"
 
 style page_button:
-    properties gui.button_properties("page_button")
+    padding (18, 7)
 
 style page_button_text:
-    properties gui.text_properties("page_button")
+    size 30
 
 style slot_button:
-    properties gui.button_properties("slot_button")
+    xysize (gui.slot_button_width, gui.slot_button_height)
+    padding gui.slot_button_borders.padding
 
 style slot_button_text:
-    properties gui.text_properties("slot_button")
+    size 25
 
 
 ## Preferences screen ##########################################################
@@ -756,21 +756,21 @@ style pref_vbox is vbox
 
 style radio_label is pref_label
 style radio_label_text is pref_label_text
-style radio_button is gui_button
-style radio_button_text is gui_button_text
+style radio_button is salary_system_button
+style radio_button_text is salary_system_button_text
 style radio_vbox is pref_vbox
 
 style check_label is pref_label
 style check_label_text is pref_label_text
-style check_button is gui_button
-style check_button_text is gui_button_text
+style check_button is salary_system_button
+style check_button_text is salary_system_button_text
 style check_vbox is pref_vbox
 
 style slider_label is pref_label
 style slider_label_text is pref_label_text
 style slider_slider is gui_slider
-style slider_button is gui_button
-style slider_button_text is gui_button_text
+style slider_button is salary_system_button
+style slider_button_text is salary_system_button_text
 style slider_pref_vbox is pref_vbox
 
 style mute_all_button is check_button
@@ -781,41 +781,43 @@ style pref_label:
     bottom_margin 3
 
 style pref_label_text:
+    color "#a7d8f0"
     yalign 1.0
 
 style pref_vbox:
     xsize 338
 
 style radio_vbox:
-    spacing gui.pref_button_spacing
+    spacing max(7, gui.pref_button_spacing)
 
 style radio_button:
-    properties gui.button_properties("radio_button")
-    foreground "gui/button/radio_[prefix_]foreground.png"
+    padding (18, 7)
 
 style radio_button_text:
-    properties gui.text_properties("radio_button")
+    size 30
 
 style check_vbox:
-    spacing gui.pref_button_spacing
+    spacing max(7, gui.pref_button_spacing)
 
 style check_button:
-    properties gui.button_properties("check_button")
-    foreground "gui/button/check_[prefix_]foreground.png"
+    padding (18, 7)
 
 style check_button_text:
-    properties gui.text_properties("check_button")
+    size 30
 
 style slider_slider:
     xsize 525
+    left_bar salary_button_surface("#7fcdbb")
+    right_bar salary_button_surface("#889a9e")
+    thumb salary_button_surface("#ffc98b")
 
 style slider_button:
-    properties gui.button_properties("slider_button")
+    padding (18, 7)
     yalign 0.5
     left_margin 15
 
 style slider_button_text:
-    properties gui.text_properties("slider_button")
+    size 30
 
 style slider_vbox:
     xsize 675
@@ -1049,18 +1051,18 @@ screen gamepad_help():
     textbutton _("Calibrate") action GamepadCalibrate()
 
 
-style help_button is gui_button
-style help_button_text is gui_button_text
+style help_button is salary_system_button
+style help_button_text is salary_system_button_text
 style help_label is gui_label
 style help_label_text is gui_label_text
 style help_text is gui_text
 
 style help_button:
-    properties gui.button_properties("help_button")
+    padding (18, 7)
     xmargin 12
 
 style help_button_text:
-    properties gui.text_properties("help_button")
+    size 30
 
 style help_label:
     xsize 375
@@ -1094,7 +1096,7 @@ screen confirm(message, yes_action, no_action):
 
     style_prefix "confirm"
 
-    add "gui/overlay/confirm.png"
+    add Solid("#05080bc0")
 
     frame:
 
@@ -1121,24 +1123,25 @@ screen confirm(message, yes_action, no_action):
 style confirm_frame is gui_frame
 style confirm_prompt is gui_prompt
 style confirm_prompt_text is gui_prompt_text
-style confirm_button is gui_medium_button
-style confirm_button_text is gui_medium_button_text
+style confirm_button is salary_system_button
+style confirm_button_text is salary_system_button_text
 
 style confirm_frame:
-    background Frame([ "gui/confirm_frame.png", "gui/frame.png"], gui.confirm_frame_borders, tile=gui.frame_tile)
+    background salary_button_surface("#263740")
     padding gui.confirm_frame_borders.padding
     xalign .5
     yalign .5
 
 style confirm_prompt_text:
+    color "#fff6e9"
     textalign 0.5
     layout "subtitle"
 
 style confirm_button:
-    properties gui.button_properties("confirm_button")
+    padding (18, 7)
 
 style confirm_button_text:
-    properties gui.text_properties("confirm_button")
+    size 30
 
 
 ## Skip indicator screen #######################################################
@@ -1205,35 +1208,37 @@ style skip_triangle:
 ## https://www.renpy.org/doc/html/screen_special.html#notify-screen
 
 screen notify(message):
-
     zorder 100
     style_prefix "notify"
 
     frame at notify_appear:
+        ypos (gui.notify_ypos if renpy.get_screen("salary_table") else 24)
         text "[message!tq]"
 
-    timer 3.25 action Hide('notify')
+    timer 4 action Hide("notify")
 
 
 transform notify_appear:
     on show:
-        alpha 0
-        linear .25 alpha 1.0
+        alpha 0.0
+        xoffset 16
+        easeout .18 alpha 1.0 xoffset 0
     on hide:
-        linear .5 alpha 0.0
+        easeout .18 alpha 0.0
 
 
-style notify_frame is empty
-style notify_text is gui_text
+style notify_frame is salary_panel:
+    xpos (config.screen_width - 64)
+    xanchor 1.0
+    xsize 450
+    padding (24, 17)
 
-style notify_frame:
-    ypos gui.notify_ypos
-
-    background Frame("gui/notify.png", gui.notify_frame_borders, tile=gui.frame_tile)
-    padding gui.notify_frame_borders.padding
-
-style notify_text:
-    properties gui.text_properties("notify")
+style notify_text is salary_body:
+    size max(27, gui.notify_text_size)
+    color "#fff8eb"
+    xmaximum 402
+    line_spacing 4
+    language "anywhere"
 
 
 ## NVL screen ##################################################################
@@ -1479,14 +1484,6 @@ style window:
     variant "small"
     background "gui/phone/textbox.png"
 
-style radio_button:
-    variant "small"
-    foreground "gui/phone/button/radio_[prefix_]foreground.png"
-
-style check_button:
-    variant "small"
-    foreground "gui/phone/button/check_[prefix_]foreground.png"
-
 style nvl_window:
     variant "small"
     background "gui/phone/nvl.png"
@@ -1497,7 +1494,7 @@ style main_menu_frame:
 
 style game_menu_outer_frame:
     variant "small"
-    background "gui/phone/overlay/game_menu.png"
+    background Solid("#192933")
 
 style game_menu_navigation_frame:
     variant "small"

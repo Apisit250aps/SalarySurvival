@@ -21,7 +21,7 @@
 ```sh
 python3 -m unittest discover -s tests
 ../renpy.sh "$PWD" test salary --report-detailed
-python3 tools/simulate.py --runs 1000 --seed 20261201
+python3 game/core/scripts/simulate.py --runs 1000 --seed 20261201
 ```
 
 - [กติกา](docs/game-rules.md) และ [ทะเบียนการ์ด](docs/card-catalog.md)

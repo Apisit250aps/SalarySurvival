@@ -1,5 +1,5 @@
 style salary_body is default:
-    font "fonts/NotoSansThai.ttf"
+    font gui.interface_text_font
     size 26
     color "#e5edf5"
 
@@ -19,54 +19,75 @@ style salary_heading is salary_body:
     size 34
     color "#f7f5e9"
 
-style salary_chrome is empty:
-    background Solid("#0a1422")
-    xfill True
-    yfill True
-
 style salary_panel is empty:
-    background Solid("#142438")
+    background Frame(Transform("gui/salary-panel.png", xysize=(78, 78)), 27, 27)
     padding (24, 18)
     xfill True
 
+init -1 python:
+    def salary_button_surface(color):
+        return Frame(Transform("gui/salary-button.png", matrixcolor=TintMatrix(color)), 25, 25)
+
 style salary_button is button:
-    background Solid("#21374c")
-    hover_background Solid("#36536d")
-    selected_background Solid("#395e51")
-    insensitive_background Solid("#172638")
-    padding (16, 9)
+    background salary_button_surface("#a7d8f0")
+    hover_background salary_button_surface("#d2edf8")
+    selected_background salary_button_surface("#7fcdbb")
+    selected_hover_background salary_button_surface("#a4e5d3")
+    insensitive_background salary_button_surface("#555f62")
+    padding (18, 10)
+    yminimum 56
     keyboard_focus True
 
 style salary_button_text is salary_body:
-    size 24
-    hover_color "#ffffff"
-    selected_color "#b9ffdb"
-    insensitive_color "#8292a0"
+    size 26
+    align (.5, .5)
+    text_align .5
+    color "#2b2118"
+    hover_color "#241c16"
+    selected_color "#241c16"
+    insensitive_color "#e0e6e7"
 
 style salary_primary is salary_button:
-    background Solid("#9aebbd")
-    hover_background Solid("#c4ffda")
+    background salary_button_surface("#7fcdbb")
+    hover_background salary_button_surface("#b7edda")
 
-style salary_primary_text is salary_button_text:
-    color "#0d271e"
-    hover_color "#0d271e"
+style salary_primary_text is salary_button_text
 
 style salary_danger is salary_button:
-    background Solid("#583645")
-    hover_background Solid("#774659")
+    background salary_button_surface("#f4978e")
+    hover_background salary_button_surface("#ffc1b6")
 
-style salary_danger_text is salary_button_text:
-    color "#ffe5ea"
-    hover_color "#ffffff"
+style salary_danger_text is salary_button_text
+
+style salary_system_button is salary_button:
+    background salary_button_surface("#fff6e9")
+    hover_background salary_button_surface("#a7d8f0")
+    selected_idle_background salary_button_surface("#7fcdbb")
+    selected_hover_background salary_button_surface("#a4e5d3")
+    insensitive_background salary_button_surface("#a7aeaf")
+    padding (18, 7)
+
+style salary_system_button_text is salary_button_text:
+    size 30
+    insensitive_color "#3f4849"
 
 style window:
-    background Solid("#101e2ded")
+    background Solid("#101e2dd4")
 
 style namebox:
     background Solid("#1e3547")
 
 style say_dialogue:
     color "#e5edf5"
+
+transform salary_title_motion:
+    alpha 0.0
+    yoffset 14
+    easeout .45 alpha 1.0 yoffset 0
+    block:
+        ease 1.9 yoffset -6
+        ease 1.9 yoffset 0
+        repeat
 
 screen salary_main():
     add Solid("#0a1422")
@@ -88,37 +109,85 @@ screen salary_main():
     vbox:
         xpos 132
         yalign .51
-        spacing 24
-        text "SALARY SURVIVOR" style "salary_title" size 94
-        text "สิ้นเดือนสิ้นใจ" style "salary_heading" size 54
-        null height 10
-        text "เงินมีเท่านี้ แต่เดือนยังอีกยาว" style "salary_muted" size 32
-        null height 28
+        spacing 18
+        fixed:
+            xysize (720, 312)
+            add "images/gui/salary-wordmark.webp":
+                xysize (720, 312)
+                fit "contain"
+                at salary_title_motion
+        null height 16
         textbutton "เริ่มเกมใหม่" style "salary_primary" action Start() xsize 367
         textbutton "โหลดเกม" style "salary_button" action ShowMenu("load") xsize 367
         textbutton "ตั้งค่า" style "salary_button" action ShowMenu("preferences") xsize 367
         textbutton "ออกจากเกม" style "salary_button" action Quit(confirm=True) xsize 367
 
+define SALARY_DIFFICULTY_ART = {
+    "easy": ("#ffd79b", "เริ่มงานใหม่ มีเงินสำรองให้ลองผิดลองถูก"),
+    "normal": ("#9ae8cd", "ชีวิตคนทำงานในกรุงเทพฯ จัดเงินให้พอถึงสิ้นเดือน"),
+    "hard": ("#ffae9b", "เงินสำรองน้อยลง สัปดาห์ท้ายรับมือยากขึ้น"),
+    "expert": ("#b3ccf4", "มีภาระที่บ้าน เงินสำรองน้อยและวิกฤตหนักขึ้น"),
+}
+
 screen salary_difficulty():
-    add Solid("#0a1422")
-    frame:
-        style "salary_panel"
-        xsize 1120
-        align (.5, .5)
-        padding (46, 38)
+    on "show" action Function(salary_stop_score)
+    default preview = "normal"
+    $ config_data, profiles = salary_content[:2]
+    $ profile = profiles[preview]
+    $ accent, caption = SALARY_DIFFICULTY_ART[preview]
+    $ starting = min(config_data["maximum_money"], config_data["starting_money"] + profile["starting_money_offset"])
+    $ modifiers = profile["encounter_modifiers"]
+    $ adjustment = "{:+d}".format(modifiers[0]) if min(modifiers) == max(modifiers) else "{:+d} ถึง {:+d}".format(min(modifiers), max(modifiers))
+    $ art = salary_asset("images/gui/difficulty/{}.webp".format(preview))
+
+    add Solid("#101b24")
+    hbox:
+        xalign .5
+        yalign .5
+        spacing 120
         vbox:
+            xsize 640
             spacing 16
-            text "เริ่มเดือนใหม่" style "salary_title"
-            text "เลือกภาระที่ต้องรับมือในเดือนนี้" style "salary_muted"
-            for level, profile in salary_content[1].items():
-                $ starting = min(salary_content[0]["maximum_money"], salary_content[0]["starting_money"] + profile["starting_money_offset"])
-                $ stress_desc = " · ความเครียดเริ่มต้น {}".format(profile["starting_stress"]) if profile["starting_stress"] else ""
-                $ profile_desc = "{} · {}{}".format(profile["name"], salary_cash(starting), stress_desc)
-                $ modifiers = profile["encounter_modifiers"]
-                $ modifiers_label = "{:+d}".format(modifiers[0]) if modifiers[0] == modifiers[-1] else "{:+d} ถึง {:+d}".format(modifiers[0], modifiers[-1])
-                $ adjustment = "เหตุการณ์ {} · วิกฤต {:+d}".format(modifiers_label, profile["crisis_modifier"])
-                hbox:
-                    spacing 22
-                    textbutton profile_desc style ("salary_primary" if level == "normal" else "salary_button") action Return(level) xsize 650
-                    text adjustment style "salary_muted" yalign .5
+            yalign .5
+            text "เริ่มเดือนใหม่" style "salary_title" size 68
+            text "เลือกระดับความยาก" style "salary_muted" size 30
+            null height 20
+            for level, item in profiles.items():
+                textbutton item["name"]:
+                    style "salary_difficulty_choice"
+                    action SetScreenVariable("preview", level)
+                    selected (level == preview)
+                    xsize 610
+            null height 18
+            textbutton "ยืนยันความยาก" style "salary_primary" action Return(preview) xsize 330
             textbutton "กลับเมนูหลัก" style "salary_button" action MainMenu(confirm=False)
+        frame:
+            background salary_button_surface("#fef5e6")
+            xysize (720, 864)
+            padding (16, 16)
+            fixed:
+                xysize (688, 832)
+                add Solid(accent) ysize 596
+                if art:
+                    add art fit "cover" xysize (688, 596)
+                else:
+                    text profile["name"] style "salary_heading" color "#182630" align (.5, .36)
+                vbox:
+                    xpos 24
+                    ypos 614
+                    xsize 640
+                    spacing 5
+                    text profile["name"] style "salary_heading" size 42 color "#222a30"
+                    text caption style "salary_body" size 24 color "#37454c"
+                    text ("เงินเริ่มต้น {}  ·  ความเครียด {} ใบ".format(salary_cash(starting), profile["starting_stress"])) style "salary_body" size 24 color "#243d39"
+                    text ("เป้าเหตุการณ์ {}  ·  เป้าวิกฤต {:+d}".format(adjustment, profile["crisis_modifier"])) style "salary_body" size 22 color "#4a5660"
+
+style salary_difficulty_choice is salary_button:
+    background salary_button_surface("#fff6e9")
+    hover_background salary_button_surface("#a7d8f0")
+    selected_background salary_button_surface("#ffc98b")
+    selected_hover_background salary_button_surface("#ffdcad")
+    padding (24, 15)
+
+style salary_difficulty_choice_text is salary_button_text:
+    size 30
