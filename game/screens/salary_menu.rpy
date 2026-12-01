@@ -29,6 +29,7 @@ init -1 python:
         return Frame(Transform("gui/salary-button.png", matrixcolor=TintMatrix(color)), 25, 25)
 
 style salary_button is button:
+    activate_sound SALARY_UI_CLICK
     background salary_button_surface("#a7d8f0")
     hover_background salary_button_surface("#d2edf8")
     selected_background salary_button_surface("#7fcdbb")
@@ -130,7 +131,7 @@ define SALARY_DIFFICULTY_ART = {
 }
 
 screen salary_difficulty():
-    on "show" action Function(salary_stop_score)
+    on "show" action Function(salary_music, "main-menu")
     default preview = "normal"
     $ config_data, profiles = salary_content[:2]
     $ profile = profiles[preview]
@@ -155,34 +156,41 @@ screen salary_difficulty():
             for level, item in profiles.items():
                 textbutton item["name"]:
                     style "salary_difficulty_choice"
-                    action SetScreenVariable("preview", level)
+                    action [SetScreenVariable("preview", level), Function(salary_cue, "difficulty-" + level, "salary_ui")]
                     selected (level == preview)
                     xsize 610
             null height 18
-            textbutton "ยืนยันความยาก" style "salary_primary" action Return(preview) xsize 330
             textbutton "กลับเมนูหลัก" style "salary_button" action MainMenu(confirm=False)
         frame:
             background salary_button_surface("#fef5e6")
-            xysize (720, 864)
+            xsize 720
             padding (16, 16)
-            fixed:
-                xysize (688, 832)
-                add Solid(accent) ysize 596
-                if art:
-                    add art fit "cover" xysize (688, 596)
-                else:
-                    text profile["name"] style "salary_heading" color "#182630" align (.5, .36)
+            vbox:
+                spacing 16
+                fixed:
+                    xysize (688, 596)
+                    add Solid(accent)
+                    if art:
+                        add art fit "cover" xysize (688, 596)
+                    else:
+                        text profile["name"] style "salary_heading" color "#182630" align (.5, .5)
                 vbox:
-                    xpos 24
-                    ypos 614
+                    xalign .5
                     xsize 640
                     spacing 5
                     text profile["name"] style "salary_heading" size 42 color "#222a30"
                     text caption style "salary_body" size 24 color "#37454c"
                     text ("เงินเริ่มต้น {}  ·  ความเครียด {} ใบ".format(salary_cash(starting), profile["starting_stress"])) style "salary_body" size 24 color "#243d39"
                     text ("เป้าเหตุการณ์ {}  ·  เป้าวิกฤต {:+d}".format(adjustment, profile["crisis_modifier"])) style "salary_body" size 22 color "#4a5660"
+                textbutton "ยืนยันความยาก":
+                    id "salary_ui_confirm_difficulty"
+                    style "salary_primary"
+                    action Return(preview)
+                    xalign .5
+                    xsize 330
 
 style salary_difficulty_choice is salary_button:
+    activate_sound None
     background salary_button_surface("#fff6e9")
     hover_background salary_button_surface("#a7d8f0")
     selected_background salary_button_surface("#ffc98b")

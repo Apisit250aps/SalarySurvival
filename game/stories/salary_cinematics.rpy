@@ -80,7 +80,7 @@ transform salary_transaction_enter:
     easeout .26 alpha 1.0 yoffset 0
 
 screen salary_phone():
-    on "show" action Function(salary_room_ambient)
+    on "show" action Function(salary_start_payday_audio)
     default step = 0
     $ last_step = len(SALARY_PAYDAY_STATEMENT) - 1
     $ balance = sum(amount for name, amount in SALARY_PAYDAY_STATEMENT[:step+1])

@@ -133,7 +133,7 @@ screen salary_hud(g):
 
 screen salary_offer(g, crisis):
     $ offers = g.run.available_crises if crisis else g.run.encounter_offer
-    $ title = "วิกฤตก่อนวันเงินเดือนออก" if crisis else "เลือกเหตุการณ์"
+    $ title = "วิกฤตก่อนวันเงินเดือนออก" if crisis else "เหตุการณ์สัปดาห์ {}".format(g.run.current_week)
     $ prompt = "เลือกวิกฤตที่จะรับมือก่อน" if crisis and len(offers) > 1 else ("รับมือวิกฤตใบสุดท้าย" if crisis else ("เหลือเหตุการณ์นี้เพียงใบเดียว" if len(offers) == 1 else "เลือกหนึ่งใบ อีกใบจะเข้ากองทิ้งเหตุการณ์"))
     vbox:
         xalign .5
@@ -149,30 +149,6 @@ screen salary_offer(g, crisis):
         for index, cid index cid in enumerate(offers):
             use salary_offer_card(g, cid, index, crisis)
 
-    frame:
-        style "salary_panel"
-        xsize 1160
-        xalign .5
-        ypos 796
-        padding (23, 17)
-        hbox:
-            xalign .5
-            spacing 30
-            for cid in offers:
-                $ definition = g.definition(cid)
-                vbox:
-                    xsize (540 if len(offers) > 1 else 1020)
-                    spacing 5
-                    text definition.name style "salary_label" color "#b8e0fa"
-                    text definition.description style "salary_body" size 23
-                    if crisis:
-                        $ rule = g.crisis_preview(cid)[2]
-                        if rule:
-                            text effect_text(rule) style "salary_muted" size 20
-                    else:
-                        text ("ทักษะเมื่อชนะ · {} {:+d}".format(definition.reward_name, definition.base_power)) style "salary_muted" size 20
-                        for effect in definition.effects:
-                            text effect_text(effect) style "salary_muted" size 20
 
 style salary_scene_body is salary_body:
     color "#fffaf2"
@@ -307,10 +283,10 @@ screen salary_player_actions(g):
         spacing 10
         $ draw_tone = "salary_primary" if tone == "salary_danger" else "salary_button"
         if g.can_draw_free:
-            textbutton "จั่วฟรี" id "salary_ui_draw_free" style draw_tone action salary_button("draw_free_card")
+            textbutton "จั่วฟรี" id "salary_ui_draw_free" style draw_tone activate_sound None action salary_button("draw_free_card")
         elif g.can_draw_paid:
-            textbutton ("จั่วเพิ่ม ฿{:,}".format(g.paid_draw_cost)) id "salary_ui_draw_paid" style draw_tone action salary_button("draw_paid_card")
-        textbutton label id "salary_ui_end" style tone action salary_button("end_encounter")
+            textbutton ("จั่วเพิ่ม ฿{:,}".format(g.paid_draw_cost)) id "salary_ui_draw_paid" style draw_tone activate_sound None action salary_button("draw_paid_card")
+        textbutton label id "salary_ui_end" style tone activate_sound None action salary_button("end_encounter")
 
 screen salary_action_controls(g):
     $ b = g.battle
@@ -325,7 +301,7 @@ screen salary_action_controls(g):
         hbox:
             spacing 10
             if g.can_draw:
-                textbutton "จั่วจากความสามารถ" id "salary_ui_draw_effect" style "salary_primary" action salary_button("draw_effect_card")
+                textbutton "จั่วจากความสามารถ" id "salary_ui_draw_effect" style "salary_primary" activate_sound None action salary_button("draw_effect_card")
             use salary_finish_effect(pending)
     elif phase in (State.ENCOUNTER_RESOLUTION, State.CRISIS_RESOLUTION):
         if b.resolution_input == "half_count":
@@ -336,24 +312,37 @@ screen salary_action_controls(g):
                 $ label, tone, detail = salary_end_choice(g, g.resolution_totals())
                 if detail:
                     text detail style "salary_scene_muted" xmaximum 542
-                textbutton label id "salary_ui_confirm_count" style tone action salary_button("confirm_counted_cards")
+                textbutton label id "salary_ui_confirm_count" style tone activate_sound None action salary_button("confirm_counted_cards")
         else:
             text "เลือกการ์ดที่จะกลายเป็น 0" style "salary_scene_heading"
             text ("{} ทำให้พลังบวกสูงสุดหนึ่งใบเป็นศูนย์".format(g.display_name(b.resolution_input))) style "salary_scene_body"
     elif phase == State.CARD_SORTING:
         use salary_sort(g)
     elif phase == State.CARD_REMOVAL_SELECTION:
-        use salary_result(b.result)
-        if b.removal_selection or any(g.removal_cost(cid) <= g.removal_remaining for cid in g.live_cards):
-            text ("แต้มกำจัดเหลือ {}".format(g.removal_remaining)) style "salary_scene_label"
-            text "เลือกใบที่ต้องการกำจัดถาวรจากมือ" style "salary_scene_muted"
-            textbutton ("ยืนยันกำจัด {} ใบ".format(len(b.removal_selection)) if b.removal_selection else "ไปต่อโดยเก็บการ์ดไว้") style ("salary_danger" if b.removal_selection else "salary_primary") action salary_button("confirm_removal")
-        else:
-            text ("แต้มกำจัดไม่พอ" if g.live_cards else "ไม่มีการ์ดในมือให้กำจัด") style "salary_scene_muted"
-            textbutton "ไปต่อ" style "salary_primary" action salary_button("confirm_removal")
+        use salary_removal_controls(g)
     elif phase == State.ENCOUNTER_CLEANUP:
         use salary_result(b.result)
-        textbutton "ไปต่อ" style "salary_primary" action salary_button("continue_result")
+        textbutton "ไปต่อ" style "salary_primary" activate_sound None action salary_button("continue_result")
+
+screen salary_removal_controls(g):
+    $ selected = len(g.battle.removal_selection)
+    $ fee = g.removal_fee
+    $ affordable = fee <= g.run.current_money
+    use salary_result(g.battle.result)
+    if g.live_cards:
+        text ("แต้มลบฟรีเหลือ {} จาก {}".format(max(0, g.removal_remaining), g.battle.removal_budget)) style "salary_scene_label"
+        if fee:
+            text ("เกินโควตา {} แต้ม · จ่ายเพิ่ม {}".format(-g.removal_remaining, salary_cash(fee))) style "salary_scene_label" color "#ffd0c4"
+        if not affordable:
+            text "เงินไม่พอ แตะใบที่เลือกเพื่อเอาออก" style "salary_scene_muted"
+        elif not selected:
+            text "แตะการ์ดในมือเพื่อเลือกลบถาวร" style "salary_scene_muted"
+    else:
+        text "ไม่มีการ์ดในมือให้ลบ" style "salary_scene_muted"
+    if selected:
+        textbutton ("ลบถาวร {} ใบ".format(selected)) id "salary_ui_confirm_removal" style "salary_danger" activate_sound None sensitive affordable action salary_button("confirm_removal")
+    else:
+        textbutton "ไปต่อ" style "salary_button" activate_sound None action salary_button("confirm_removal")
 
 screen salary_target_controls(g):
     $ p = g.battle.pending_effect
@@ -369,11 +358,11 @@ screen salary_target_controls(g):
     hbox:
         spacing 10
         if selected:
-            textbutton ("ยืนยันกำจัดถาวร" if removing else "ยืนยันเป้าหมาย") id "salary_ui_confirm_effect" style ("salary_danger" if removing else "salary_primary") action salary_button("confirm_effect")
+            textbutton ("ยืนยันกำจัดถาวร" if removing else "ยืนยันเป้าหมาย") id "salary_ui_confirm_effect" style ("salary_danger" if removing else "salary_primary") activate_sound None action salary_button("confirm_effect")
         use salary_finish_effect(p)
 
 screen salary_finish_effect(p):
-    textbutton ("จบความสามารถ" if p.committed else "ยกเลิก") style "salary_button" action salary_button("finish_effect" if p.committed else "cancel_target_selection")
+    textbutton ("จบความสามารถ" if p.committed else "ยกเลิก") style "salary_button" activate_sound None action salary_button("finish_effect" if p.committed else "cancel_target_selection")
 
 screen salary_sort(g):
     $ p = g.battle.pending_effect
@@ -388,14 +377,14 @@ screen salary_sort(g):
                 text g.display_name(cid) style "salary_scene_body" size 20 xmaximum 226 language "anywhere"
                 text place style "salary_scene_muted" size 18
             if cid not in p.sort_order and cid != p.sort_discard:
-                textbutton "ต่อคิว" style "salary_button" action salary_button("sort_next", cid)
-            textbutton ("เก็บใบนี้" if p.sort_discard == cid else "ทิ้งใบนี้") style "salary_button" action salary_button("set_sort_discard", "" if p.sort_discard == cid else cid)
+                textbutton "ต่อคิว" style "salary_button" activate_sound None action salary_button("sort_next", cid)
+            textbutton ("เก็บใบนี้" if p.sort_discard == cid else "ทิ้งใบนี้") style "salary_button" activate_sound None action salary_button("set_sort_discard", "" if p.sort_discard == cid else cid)
     hbox:
         spacing 8
         if p.sort_order:
-            textbutton "เริ่มจัดใหม่" id "salary_ui_reset_sort" style "salary_button" action salary_button("reset_sort_order")
+            textbutton "เริ่มจัดใหม่" id "salary_ui_reset_sort" style "salary_button" activate_sound None action salary_button("reset_sort_order")
         if len(p.sort_order) == len(p.sort_cards) - bool(p.sort_discard):
-            textbutton "ยืนยันลำดับ" style "salary_primary" action salary_button("confirm_sort_order")
+            textbutton "ยืนยันลำดับ" style "salary_primary" activate_sound None action salary_button("confirm_sort_order")
         use salary_finish_effect(p)
 
 screen salary_result(result):
@@ -403,6 +392,8 @@ screen salary_result(result):
     text heading style "salary_scene_heading"
     text ("พลัง {} / {} · ขาด {} แต้ม".format(result["power"], result["difficulty"], result["shortfall"])) style "salary_scene_body"
     text ("ค่าแต้มที่ขาด {} + ความเครียด {}".format(salary_cash(result["penalty"]), salary_cash(result["passive"]))) style "salary_scene_muted"
+    if result.get("removal_fee"):
+        text ("ค่าลบการ์ดเพิ่ม " + salary_cash(result["removal_fee"])) style "salary_scene_muted"
     text ("ยอดที่ต้องจ่าย {} · จ่ายจริง {}".format(salary_cash(result["total"]), salary_cash(result["paid"]))) style "salary_scene_label"
     if result["reward"]:
         text ("ทักษะใหม่ · " + result["reward"]) style "salary_scene_body"
@@ -421,7 +412,7 @@ screen salary_week(g):
             text ("ผ่านสัปดาห์ {} · {}".format(summary["week"], label_week)) style "salary_title"
             text ("รับมือ {} เหตุการณ์ · เหลือเงิน {}".format(summary["encounters"], salary_cash(summary["money"]))) style "salary_body"
             text ("กองการ์ด {} ใบ · เคยได้รับความเครียด {} ใบ".format(summary["deck_size"], summary["stress"])) style "salary_muted"
-            textbutton ("เข้าสู่วิกฤต" if g.run.completed_weeks == g.config["total_weeks"] else "เริ่มสัปดาห์ถัดไป") style "salary_primary" action salary_button("continue_week")
+            textbutton ("เข้าสู่วิกฤต" if g.run.completed_weeks == g.config["total_weeks"] else "เริ่มสัปดาห์ถัดไป") style "salary_primary" activate_sound None action salary_button("continue_week")
 
 screen salary_terminal(g):
     frame:
@@ -523,10 +514,10 @@ screen salary_deck_view(g, tab):
 
 screen salary_rules(g):
     text "ชี้ไอคอนด้านบนหรือไอคอนประวัติเพื่ออ่านชื่อ ใช้ปุ่มลูกศรเลื่อนโฟกัสได้" style "salary_body"
-    text "หลังจั่ว เลือกใช้ความสามารถทันทีหรือเก็บไว้ในมือ แตะการ์ดในมือเพื่อใช้ในเหตุการณ์นั้นภายหลัง พลังนับทันทีที่จั่ว" style "salary_body"
+    text "การ์ดเข้ามือและนับพลังทันทีที่จั่ว แตะการ์ดหรือพื้นที่ว่างเพื่อปิดป๊อปอัป แล้วเปิดจากมือเพื่อใช้ความสามารถภายหลังในเหตุการณ์นั้น" style "salary_body"
     text ("เมื่อจั่วฟรีไม่ได้และมีเงินพอ จะจั่วเพิ่มได้ครั้งละ {} บางวิกฤตเปลี่ยนราคานี้".format(salary_cash(g.config["paid_draw_cost"]))) style "salary_body"
     text ("พลังถึงเป้าให้กดผ่านเหตุการณ์ ถ้าพลังขาดจะยอมแพ้ได้โดยจ่าย {} ต่อแต้มที่ขาด และจ่ายค่าความเครียดตามการ์ด".format(salary_cash(g.config["money_per_point"]))) style "salary_body"
-    text "ชนะแล้วการ์ดเหตุการณ์จะกลายเป็นทักษะในกองทิ้ง แพ้แล้วใช้แต้มที่ขาดกำจัดการ์ดบนสนามได้" style "salary_body"
+    text "ชนะแล้วได้การ์ดทักษะ แพ้แล้วใช้แต้มที่ขาดลบการ์ดในมือ แต้มลบส่วนเกินจ่ายเพิ่มในอัตราเดียวกับค่าแต้มที่ขาด" style "salary_body"
     text "จั่วจากกองว่างแล้วสับกองทิ้งพร้อมเพิ่มความเครียดเมื่อยังมีเหลือ" style "salary_body"
     text ("สัปดาห์จะเปลี่ยนหลังจบเหตุการณ์ ถ้ามีการสับกองผู้เล่นระหว่างเหตุการณ์นั้นและรับมือครบอย่างน้อย {} เหตุการณ์แล้ว".format(g.config["minimum_encounters_per_week"])) style "salary_body"
     text ("ผ่านครบ {} สัปดาห์ แล้วรับมือวิกฤต {} ใบเพื่อชนะ".format(g.config["total_weeks"], g.config["required_crisis_count"])) style "salary_body"

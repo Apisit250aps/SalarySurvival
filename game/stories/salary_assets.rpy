@@ -1,9 +1,12 @@
+define SALARY_UI_CLICK = "audio/sfx/ui-click.ogg"
+
 init python:
     renpy.music.register_channel("salary_ambient", mixer="music", loop=True)
     renpy.music.register_channel("salary_card", mixer="sfx")
     renpy.music.register_channel("salary_shuffle", mixer="sfx")
     renpy.music.register_channel("salary_notification", mixer="sfx")
     renpy.music.register_channel("salary_ui", mixer="sfx")
+    config.play_channel = "salary_ui"
     renpy.music.register_channel("salary_victory", mixer="music")
     renpy.music.register_channel("salary_failure", mixer="music")
 
@@ -11,8 +14,8 @@ init python:
     config.main_menu_stop_channels.extend((*SALARY_SCORE_CHANNELS, "salary_ambient"))
 
     SALARY_CUES = {
-        "ENCOUNTER_SELECTED": "select",
-        "CRISIS_SELECTED": "select",
+        "ENCOUNTER_SELECTED": "ui-click",
+        "CRISIS_SELECTED": "ui-click",
         "CARD_DRAWN": "draw",
         "DECK_SHUFFLED": "shuffle",
         "EFFECT_ACTIVATED": "effect",
@@ -26,7 +29,7 @@ init python:
     }
 
     SALARY_CUE_CHANNELS = {
-        "select": "salary_ui",
+        "ui-click": "salary_ui",
         "shuffle": "salary_shuffle",
         "credit": "salary_notification",
         "debit": "salary_notification",
@@ -79,6 +82,10 @@ init python:
         for channel in SALARY_SCORE_CHANNELS:
             renpy.music.stop(channel=channel, fadeout=.3)
 
+    def salary_start_payday_audio():
+        salary_stop_score()
+        salary_room_ambient()
+
     def salary_room_ambient():
         path = salary_asset("audio/ambience/rental-room.ogg")
         if path:
@@ -93,7 +100,7 @@ init python:
             if renpy.get_screen("salary_new_month"):
                 salary_start_first_week_audio()
             else:
-                salary_room_ambient()
+                salary_start_payday_audio()
         elif game.run.current_state == State.VICTORY or game.run.current_state == State.GAME_OVER:
             renpy.music.stop(channel="salary_ambient")
         else:
@@ -101,10 +108,12 @@ init python:
             salary_music("crisis" if game.in_crisis or game.run.current_state == State.CRISIS_SELECTION else "week-{:02d}".format(game.run.current_week))
 
     def salary_play_events(events):
-        for event in events:
-            cue = SALARY_CUES.get(event.event_type)
-            if cue:
+        cues = [SALARY_CUES[event.event_type] for event in events if event.event_type in SALARY_CUES]
+        if cues:
+            for cue in cues:
                 salary_cue(cue, SALARY_CUE_CHANNELS.get(cue, "salary_card"))
+        else:
+            salary_cue("ui-click", "salary_ui")
         if salary_game.run.current_state == State.CRISIS_SELECTION or any(event.event_type == "CRISIS_SELECTED" for event in events):
             salary_music("crisis")
         elif any(event.event_type == "WEEK_COMPLETED" for event in events):

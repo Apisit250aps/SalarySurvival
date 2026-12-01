@@ -32,7 +32,8 @@ init python:
         elif any(event.event_type == "MONEY_GAINED" for event in events):
             messages.append("เงินคงเหลือถึงเพดานแล้ว")
         if spending:
-            label = "ค่าจั่วเพิ่ม" if spending[0].payload["reason"] == "paid_draw" else "หักเงิน"
+            reason = spending[0].payload["reason"]
+            label = {"paid_draw": "ค่าจั่วเพิ่ม", "removal_over_budget": "ค่าลบการ์ดเพิ่ม"}.get(reason, "หักเงิน")
             messages.append(label + " −" + salary_cash(sum(event.payload["amount"] for event in spending)))
 
         stress = sum(event.event_type == "STRESS_ADDED" for event in events)

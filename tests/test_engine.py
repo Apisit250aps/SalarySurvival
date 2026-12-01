@@ -152,11 +152,33 @@ class EngineTest(unittest.TestCase):
         self.action("select_removal_card", stress)
         self.assertEqual(self.g.removal_remaining, 2)
         self.action("select_removal_card", cash)
-        self.denied("select_removal_card", weak)
+        self.assertEqual(self.g.removal_fee, 0)
         self.action("confirm_removal")
+        self.assertIn(weak, self.r.player_discard_pile)
         self.assertIn(stress, self.r.destroyed_cards)
         self.assertIn("bbq:1", self.r.encounter_discard_pile)
         self.assertEqual(self.r.stress_cards_destroyed, 2)
+
+    def test_removal_overflow_requires_cash_before_destroying(self):
+        self.battle("bbq:1")
+        self.r.current_money = 450
+        cards = self.put("routine:1", "routine:2", "routine:3", "routine:4")
+        self.action("end_encounter")
+        self.assertEqual(self.r.current_money, 150)
+        for cid in cards:
+            self.action("select_removal_card", cid)
+        self.assertEqual(self.g.removal_fee, 300)
+        self.assertEqual(self.denied("confirm_removal"), "INSUFFICIENT_REMOVAL_FUNDS")
+
+        self.action("select_removal_card", cards[-1])
+        self.assertEqual(self.g.removal_fee, 150)
+        self.action("confirm_removal")
+        self.assertEqual(self.r.current_money, 0)
+        self.assertEqual(self.r.last_result["removal_fee"], 150)
+        self.assertEqual(self.r.last_result["paid"], 450)
+        self.assertTrue(set(cards[:3]).issubset(self.r.destroyed_cards))
+        self.assertIn(cards[-1], self.r.player_discard_pile)
+        self.denied("confirm_removal")
 
     def test_unaffordable_penalty_is_atomic_and_terminal(self):
         self.battle("bbq:1")

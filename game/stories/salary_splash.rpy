@@ -31,5 +31,7 @@ screen salary_splash():
     key "game_menu" action Return()
 
 label splashscreen:
+    $ salary_cue("splash", "salary_ui")
     call screen salary_splash
+    $ renpy.music.stop(channel="salary_ui", fadeout=.12)
     return

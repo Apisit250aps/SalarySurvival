@@ -12,6 +12,7 @@ style salary_icon_control is salary_button:
     yminimum 56
 
 style salary_icon_readout is salary_icon_control:
+    activate_sound None
     background None
     hover_background salary_card_corner(8, "#2c4658")
     padding (9, 3)

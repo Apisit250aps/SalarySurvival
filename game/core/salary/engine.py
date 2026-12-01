@@ -527,22 +527,33 @@ class Engine(Effects):
     def removal_remaining(self):
         return self.battle.removal_budget - sum(map(self.removal_cost, self.battle.removal_selection))
 
+    @property
+    def removal_fee(self):
+        return max(0, -self.removal_remaining) * self.config["money_per_point"]
+
     def _toggle_removal(self, cid):
         if cid not in self.live_cards:
             self._reject("INVALID_TARGET", "กำจัดได้เฉพาะการ์ดที่ยังหงายอยู่")
         selected = self.battle.removal_selection
         if cid in selected:
             selected.remove(cid)
-        elif self.removal_cost(cid) <= self.removal_remaining:
-            selected.append(cid)
         else:
-            self._reject("INSUFFICIENT_REMOVAL_BUDGET", "แต้มกำจัดไม่พอ")
+            selected.append(cid)
 
     def _confirm_removal(self):
-        for cid in self.battle.removal_selection:
+        fee = self.removal_fee
+        if fee > self.run.current_money:
+            self._reject("INSUFFICIENT_REMOVAL_FUNDS", "เงินไม่พอสำหรับแต้มลบที่เกินโควตา")
+        battle = self.battle
+        if fee:
+            self._spend(fee, "removal_over_budget", battle.card_id)
+            battle.result["removal_fee"] = fee
+            battle.result["total"] += fee
+            battle.result["paid"] += fee
+        for cid in battle.removal_selection:
             self._destroy(cid, "", "loss_removal")
-        self.battle.removal_selection.clear()
-        self.battle.removal_budget = 0
+        battle.removal_selection.clear()
+        battle.removal_budget = 0
         self._cleanup_encounter()
 
     def _clean_field(self):
