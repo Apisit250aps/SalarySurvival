@@ -11,10 +11,20 @@
 ```sh
 ../renpy.sh "$PWD"
 ../renpy.sh "$PWD" lint
-../renpy.sh ../launcher distribute "$PWD" --package mac --dest ../SalarySurvival-0.1.0-dists
+../renpy.sh ../launcher distribute "$PWD" --package mac
 ```
 
 ถ้า SDK อยู่ที่อื่น ให้แทน `../renpy.sh` และ `../launcher` ด้วยพาธของ SDK นั้น ชื่อ executable และแพ็กเกจใช้ `SalarySurvival` ส่วนชื่อหน้าต่างใช้ `Salary Survivor`
+
+## เวอร์ชันและชื่อเกม
+
+แก้ `version` ใน [game/app_config.json](game/app_config.json) แล้วปิดและเปิดโปรแกรมใหม่ หรือสั่งบิลด์ใหม่ Ren’Py ใช้เลขนี้ในหน้า About ชื่อไฟล์บิลด์เดสก์ท็อป และเลขเวอร์ชันของแอป Android กับโปรเจกต์ Xcode ที่สร้างใหม่ ไฟล์นี้ยังเก็บ `name` สำหรับชื่อเกมใน Ren’Py และ `build_name` สำหรับชื่อไฟล์บิลด์และ executable
+
+สำหรับโปรเจกต์ Xcode ที่สร้างไว้แล้ว ให้กด **Update Xcode Project** ใน Ren’Py Launcher เพื่ออัปเดตไฟล์เกม จากนั้นใช้คำสั่งนี้เพื่อคัดลอกเลขเวอร์ชันไปที่ `Info.plist` ก่อนบิลด์ใน Xcode แก้พาธท้ายคำสั่งให้ตรงกับโปรเจกต์ของคุณ
+
+```sh
+python3 game/core/scripts/sync_ios_version.py ../IOS/SalarySurvival/Info.plist
+```
 
 ## พัฒนา
 
