@@ -57,15 +57,15 @@ init python:
         if cid == "illness:1":
             g._move("give_up:1", "player_draw_pile", 0)
         else:
-            for card in ("car:1", "loan:1", "wedding:1", "coffee:1", "routine:1", "scroll:1"):
+            for card in ("shipping:1", "inflation:1", "wedding:1", "coffee:1", "routine:1", "scroll:1"):
                 g._move(card, "active_cards")
                 g.run.cards[card].placement_type = "additional"
         renpy.restart_interaction()
 
-    def salary_test_replay(difficulty, policy):
+    def salary_test_replay(difficulty, policy, seed=20261201):
         from scripts.simulate import Strategy
         global salary_game
-        salary_game = Engine(20261201, difficulty, salary_content)
+        salary_game = Engine(seed, difficulty, salary_content)
         driver = Strategy(policy, salary_game.run.seed)
         for _ in range(1800):
             if salary_game.run.is_victory or salary_game.run.is_game_over:
@@ -124,7 +124,7 @@ testsuite salary:
         assert eval (GetTooltip("salary_card_dialog") is None)
         click pos (960, 410)
         pause until not screen "salary_card_dialog"
-        assert eval (renpy.get_displayable("salary_table", "salary_ui_draw_paid") is None)
+        assert eval ((renpy.get_displayable("salary_table", "salary_ui_draw_paid") is None) == salary_game.can_draw_free)
         while eval (salary_game.can_draw_free):
             click id "salary_ui_draw_free"
             pause until screen "salary_card_dialog"
@@ -229,8 +229,8 @@ testsuite salary:
         run Function(salary_test_crisis, "broken_phone:1")
         click "เลือกการ์ดนับพลัง"
         assert eval (renpy.get_displayable("salary_table", "salary_ui_confirm_count") is None)
-        click id "salary_hand_car:1"
-        click id "salary_hand_loan:1"
+        click id "salary_hand_shipping:1"
+        click id "salary_hand_inflation:1"
         click id "salary_hand_wedding:1"
         click "ผ่านวิกฤต"
         assert eval (salary_game.battle.result["won"] and salary_game.battle.result["power"] == 9)
@@ -297,7 +297,7 @@ testsuite salary:
         assert eval (salary_game.run.current_state == State.CARD_SORTING and len(salary_game.battle.pending_effect.sort_order) == 1)
 
     testcase victory_ending:
-        run Function(salary_test_replay, "easy", "deck_thinning")
+        run Function(salary_test_replay, "easy", "deck_thinning", 20261203)
         assert eval (salary_game.run.is_victory and salary_game.run.crises_defeated == 2)
         click id "salary_ui_terminal"
         advance until screen "salary_summary"

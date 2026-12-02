@@ -4,6 +4,7 @@
   "money_per_point": 150,
   "paid_draw_cost": 150,
   "total_weeks": 4,
+  "encounter_difficulty_steps": [1, 1, 2, 3],
   "starting_deck_size": 18,
   "encounter_deck_size": 30,
   "stress_deck_size": 11,

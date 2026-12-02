@@ -3,15 +3,14 @@
     "definition_id": "bbq",
     "name": "เพื่อนชวนกินหมูกระทะ",
     "description": "แชตกลุ่มถามว่าเอาโต๊ะกี่คน ทุกคนรอชื่อคุณ",
-    "free_draw": 2,
+    "free_draw": 3,
     "difficulties": [
       2,
-      4,
-      6,
+      5,
       8
     ],
     "reward_name": "ศิลปะการปฏิเสธ",
-    "base_power": 2,
+    "base_power": 3,
     "effects": [
       [
         "DESTROY_CARD",
@@ -24,15 +23,14 @@
     "definition_id": "flash",
     "name": "Flash Sale เที่ยงคืน",
     "description": "มือถือสั่นพร้อมตัวจับเวลาสิบวินาที",
-    "free_draw": 3,
+    "free_draw": 5,
     "difficulties": [
-      0,
-      2,
-      4,
-      6
+      5,
+      9,
+      14
     ],
     "reward_name": "ภูมิคุ้มกันการตลาด",
-    "base_power": 1,
+    "base_power": 0,
     "effects": [
       [
         "EXCHANGE_CARD",
@@ -47,13 +45,12 @@
     "description": "ไฟเตือนขึ้นก่อนถึงที่ทำงานสองซอย",
     "free_draw": 4,
     "difficulties": [
-      2,
       4,
-      6,
-      8
+      7,
+      11
     ],
     "reward_name": "เบอร์ช่างข้างทาง",
-    "base_power": 3,
+    "base_power": 1,
     "effects": [
       [
         "MOVE_TO_BOTTOM",
@@ -66,19 +63,18 @@
     "definition_id": "ot",
     "name": "หัวหน้าสั่ง OT",
     "description": "หัวหน้าพิมพ์ว่าแป๊บเดียวตอนหกโมงเย็น",
-    "free_draw": 3,
+    "free_draw": 1,
     "difficulties": [
       0,
-      2,
-      4,
-      6
+      1,
+      3
     ],
     "reward_name": "เงินโอที",
-    "base_power": 2,
+    "base_power": 1,
     "effects": [
       [
         "GAIN_MONEY",
-        450
+        150
       ]
     ],
     "artwork_path": "images/cards/encounters/ot.webp"
@@ -87,33 +83,26 @@
     "definition_id": "rain",
     "name": "ฝนตกตอนเลิกงาน",
     "description": "ฝนลงเม็ดทันทีที่คุณแตะบัตรออก",
-    "free_draw": 3,
+    "free_draw": 1,
     "difficulties": [
       0,
       1,
-      3,
-      5
+      3
     ],
     "reward_name": "วางแผนเผื่อฝน",
-    "base_power": 1,
-    "effects": [
-      [
-        "SORT_TOP_CARDS",
-        3
-      ]
-    ],
+    "base_power": 2,
+    "effects": [],
     "artwork_path": "images/cards/encounters/rain.webp"
   },
   {
     "definition_id": "forgot",
     "name": "ลืมเอาข้าวกล่อง",
     "description": "ข้าวกล่องอยู่บนเคาน์เตอร์ คุณอยู่บนรถ",
-    "free_draw": 3,
+    "free_draw": 1,
     "difficulties": [
       0,
-      2,
-      3,
-      5
+      1,
+      3
     ],
     "reward_name": "เมนูสำรอง",
     "base_power": 2,
@@ -132,12 +121,11 @@
     "free_draw": 2,
     "difficulties": [
       1,
-      2,
-      4,
+      3,
       6
     ],
     "reward_name": "กาแฟชงเอง",
-    "base_power": 2,
+    "base_power": 1,
     "effects": [
       [
         "DESTROY_CARD",
@@ -150,15 +138,14 @@
     "definition_id": "wedding",
     "name": "งานแต่งเพื่อน",
     "description": "การ์ดเชิญสวยจนซองด้านในดูบางไปทันที",
-    "free_draw": 4,
+    "free_draw": 3,
     "difficulties": [
-      1,
-      3,
+      2,
       5,
-      7
+      8
     ],
     "reward_name": "หารของขวัญ",
-    "base_power": 3,
+    "base_power": 1,
     "effects": [
       [
         "COPY_EFFECT",
@@ -171,12 +158,11 @@
     "definition_id": "birthday",
     "name": "วันเกิดเพื่อนร่วมงาน",
     "description": "กลุ่มรวบเงินซื้อเค้กเพิ่งแท็กชื่อคุณ",
-    "free_draw": 3,
+    "free_draw": 1,
     "difficulties": [
       0,
-      2,
-      4,
-      5
+      1,
+      3
     ],
     "reward_name": "เค้กแบ่งกัน",
     "base_power": 2,
@@ -194,13 +180,12 @@
     "description": "คนจัดทริปบอกว่าค่าที่พักยังไม่รวมรถ",
     "free_draw": 4,
     "difficulties": [
-      2,
-      3,
-      5,
-      7
+      4,
+      7,
+      11
     ],
     "reward_name": "ตั้งงบทริป",
-    "base_power": 3,
+    "base_power": 0,
     "effects": [
       [
         "REDUCE_DIFFICULTY_STEP",
@@ -215,10 +200,9 @@
     "description": "ร้านบอกว่าผ่อนเท่าเดิม ถ้าผ่อนนานขึ้น",
     "free_draw": 3,
     "difficulties": [
-      1,
       2,
-      4,
-      6
+      5,
+      8
     ],
     "reward_name": "ใช้เครื่องเดิม",
     "base_power": 2,
@@ -234,40 +218,33 @@
     "definition_id": "shipping",
     "name": "ค่าส่งแพงกว่าค่าของ",
     "description": "ของราคา 39 บาท ค่าส่ง 45 บาท",
-    "free_draw": 2,
+    "free_draw": 1,
     "difficulties": [
       0,
       1,
-      3,
-      5
+      3
     ],
     "reward_name": "รับเองหน้าร้าน",
-    "base_power": 1,
-    "effects": [
-      [
-        "REDUCE_DIFFICULTY_STEP",
-        1
-      ]
-    ],
+    "base_power": 4,
+    "effects": [],
     "artwork_path": "images/cards/encounters/shipping.webp"
   },
   {
     "definition_id": "bogo",
     "name": "ซื้อหนึ่งแถมหนึ่ง",
     "description": "ป้ายหน้าร้านทำให้ของที่ไม่ได้ตั้งใจซื้อมีกำไรขึ้นมา",
-    "free_draw": 3,
+    "free_draw": 5,
     "difficulties": [
-      0,
-      2,
-      4,
-      6
+      5,
+      9,
+      14
     ],
     "reward_name": "ใช้คูปองให้คุ้ม",
-    "base_power": 1,
+    "base_power": 0,
     "effects": [
       [
-        "DOUBLE_POWER",
-        1
+        "EXCHANGE_CARD",
+        2
       ]
     ],
     "artwork_path": "images/cards/encounters/bogo.webp"
@@ -276,15 +253,14 @@
     "definition_id": "subscription",
     "name": "สมาชิกแอปต่ออายุ",
     "description": "อีเมลขอบคุณมาเร็วกว่าที่คุณจะกดยกเลิก",
-    "free_draw": 3,
+    "free_draw": 2,
     "difficulties": [
-      0,
-      2,
-      4,
+      1,
+      3,
       6
     ],
     "reward_name": "ล้างรายการสมาชิก",
-    "base_power": 1,
+    "base_power": 0,
     "effects": [
       [
         "DESTROY_CARD",
@@ -297,15 +273,14 @@
     "definition_id": "late",
     "name": "ตื่นสายต้องเรียกรถ",
     "description": "แอปขึ้นราคาช่วงเร่งด่วนพร้อมข้อความจากหัวหน้า",
-    "free_draw": 4,
+    "free_draw": 3,
     "difficulties": [
-      1,
-      3,
+      2,
       5,
-      7
+      8
     ],
     "reward_name": "เผื่อเวลา",
-    "base_power": 2,
+    "base_power": 0,
     "effects": [
       [
         "DRAW_CARDS",
@@ -318,12 +293,11 @@
     "definition_id": "shop_closed",
     "name": "ร้านข้าวประจำปิด",
     "description": "ป้ายเขียนว่าหยุดหนึ่งวันในวันที่คุณหิวที่สุด",
-    "free_draw": 3,
+    "free_draw": 2,
     "difficulties": [
-      0,
       1,
       3,
-      5
+      6
     ],
     "reward_name": "ร้านข้าวแผนสอง",
     "base_power": 2,
@@ -341,17 +315,16 @@
     "description": "น้ำยาล้างจานหยดสุดท้ายหมดก่อนจานสุดท้าย",
     "free_draw": 3,
     "difficulties": [
-      0,
       2,
-      4,
-      5
+      5,
+      8
     ],
     "reward_name": "ซื้อแบบเติม",
-    "base_power": 2,
+    "base_power": 0,
     "effects": [
       [
         "GAIN_MONEY",
-        300
+        150
       ]
     ],
     "artwork_path": "images/cards/encounters/supplies.webp"
@@ -360,15 +333,14 @@
     "definition_id": "fuel",
     "name": "น้ำมันใกล้หมด",
     "description": "ไฟเตือนติดก่อนเจอทางขึ้นสะพาน",
-    "free_draw": 4,
+    "free_draw": 2,
     "difficulties": [
       1,
       3,
-      5,
-      7
+      6
     ],
     "reward_name": "แชร์ทางกลับบ้าน",
-    "base_power": 2,
+    "base_power": 0,
     "effects": [
       [
         "COPY_EFFECT",
@@ -383,13 +355,12 @@
     "description": "ป้ายราคาสีแดงอยู่ตรงระดับสายตาพอดี",
     "free_draw": 2,
     "difficulties": [
-      0,
-      2,
+      1,
       3,
-      5
+      6
     ],
     "reward_name": "เทียบราคาก่อนซื้อ",
-    "base_power": 1,
+    "base_power": 2,
     "effects": [
       [
         "SORT_TOP_CARDS",
@@ -404,13 +375,12 @@
     "description": "อีกฝ่ายเริ่มแชตด้วยคำว่า สะดวกไหม",
     "free_draw": 3,
     "difficulties": [
-      1,
-      3,
-      4,
-      6
+      2,
+      5,
+      8
     ],
     "reward_name": "ตั้งขอบเขต",
-    "base_power": 3,
+    "base_power": 0,
     "effects": [
       [
         "MOVE_TO_BOTTOM",
@@ -423,19 +393,18 @@
     "definition_id": "delivery",
     "name": "อาหารเดลิเวอรี",
     "description": "ยอดขั้นต่ำสูงกว่าราคาจานเดียวที่อยากกิน",
-    "free_draw": 3,
+    "free_draw": 2,
     "difficulties": [
-      0,
-      2,
+      1,
       3,
-      5
+      6
     ],
     "reward_name": "เดินไปรับเอง",
-    "base_power": 2,
+    "base_power": 0,
     "effects": [
       [
         "GAIN_MONEY",
-        300
+        150
       ]
     ],
     "artwork_path": "images/cards/encounters/delivery.webp"
@@ -444,15 +413,14 @@
     "definition_id": "department",
     "name": "งานเลี้ยงแผนก",
     "description": "ฝ่ายบัญชีถามว่าจะหารแบบเท่ากันไหม",
-    "free_draw": 4,
+    "free_draw": 1,
     "difficulties": [
-      2,
-      3,
-      5,
-      7
+      0,
+      1,
+      3
     ],
     "reward_name": "แยกบิล",
-    "base_power": 3,
+    "base_power": 1,
     "effects": [
       [
         "DOUBLE_POWER",
@@ -465,15 +433,14 @@
     "definition_id": "comfort",
     "name": "ซื้อของแก้เครียด",
     "description": "สินค้าที่ค้างในตะกร้าดูเข้าใจคุณกว่าหัวหน้า",
-    "free_draw": 3,
+    "free_draw": 1,
     "difficulties": [
       0,
-      2,
-      4,
-      6
+      1,
+      3
     ],
     "reward_name": "ตั้งสติก่อนจ่าย",
-    "base_power": 2,
+    "base_power": 3,
     "effects": [
       [
         "DRAW_CARDS",
@@ -486,15 +453,14 @@
     "definition_id": "mall",
     "name": "ออกไปเดินห้าง",
     "description": "ตั้งใจมาตากแอร์ แต่ผ่านร้านโปรดสามร้าน",
-    "free_draw": 3,
+    "free_draw": 1,
     "difficulties": [
       0,
       1,
-      3,
-      5
+      3
     ],
     "reward_name": "เดินเล่นไม่ติดถุง",
-    "base_power": 2,
+    "base_power": 3,
     "effects": [
       [
         "EXCHANGE_CARD",
@@ -507,36 +473,29 @@
     "definition_id": "inflation",
     "name": "ค่าอาหารขึ้นราคา",
     "description": "เมนูเดิมมีสติกเกอร์ราคาใหม่ปิดทับ",
-    "free_draw": 4,
+    "free_draw": 1,
     "difficulties": [
+      0,
       1,
-      3,
-      5,
-      7
+      3
     ],
     "reward_name": "สลับเมนูตามงบ",
-    "base_power": 3,
-    "effects": [
-      [
-        "REDUCE_DIFFICULTY_STEP",
-        1
-      ]
-    ],
+    "base_power": 4,
+    "effects": [],
     "artwork_path": "images/cards/encounters/inflation.webp"
   },
   {
     "definition_id": "cod",
     "name": "พัสดุเก็บเงินปลายทาง",
     "description": "คนส่งถามยอดที่คุณจำไม่ได้ว่าเคยกดสั่ง",
-    "free_draw": 3,
+    "free_draw": 1,
     "difficulties": [
+      0,
       1,
-      2,
-      4,
-      6
+      3
     ],
     "reward_name": "เช็กรายการสั่งซื้อ",
-    "base_power": 2,
+    "base_power": 3,
     "effects": [
       [
         "SORT_TOP_CARDS",
@@ -551,13 +510,12 @@
     "description": "รถเที่ยวสุดท้ายออกไปตอนคุณลงบันได",
     "free_draw": 4,
     "difficulties": [
-      2,
       4,
-      5,
-      7
+      7,
+      11
     ],
     "reward_name": "รู้ทางลัดกลับบ้าน",
-    "base_power": 3,
+    "base_power": 0,
     "effects": [
       [
         "DRAW_CARDS",
@@ -570,19 +528,18 @@
     "definition_id": "sew",
     "name": "เสื้อทำงานขาด",
     "description": "ตะเข็บยอมแพ้ก่อนคุณขึ้นนำเสนอ",
-    "free_draw": 3,
+    "free_draw": 2,
     "difficulties": [
-      0,
-      2,
+      1,
       3,
-      5
+      6
     ],
     "reward_name": "เย็บซ่อมเอง",
-    "base_power": 2,
+    "base_power": 1,
     "effects": [
       [
         "GAIN_MONEY",
-        300
+        150
       ]
     ],
     "artwork_path": "images/cards/encounters/sew.webp"
@@ -593,17 +550,16 @@
     "description": "ข้อความขอโทษที่รบกวนมาพร้อมไฟล์ห้าไฟล์",
     "free_draw": 4,
     "difficulties": [
-      1,
-      3,
-      5,
-      7
+      4,
+      7,
+      11
     ],
     "reward_name": "เก็บค่าทำงานวันหยุด",
     "base_power": 2,
     "effects": [
       [
         "GAIN_MONEY",
-        450
+        150
       ]
     ],
     "artwork_path": "images/cards/encounters/weekend.webp"
@@ -614,19 +570,13 @@
     "description": "ร้านส่งแจ้งเตือนโปรสุดท้ายเป็นวันที่สามติดกัน",
     "free_draw": 2,
     "difficulties": [
-      0,
-      2,
-      4,
-      5
+      1,
+      3,
+      6
     ],
     "reward_name": "รอให้พ้นโปร",
     "base_power": 2,
-    "effects": [
-      [
-        "MOVE_TO_BOTTOM",
-        1
-      ]
-    ],
+    "effects": [],
     "artwork_path": "images/cards/encounters/today.webp"
   }
 ]

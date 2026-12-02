@@ -186,10 +186,17 @@ class Engine(Effects):
             self._move(cid, "encounter_offer")
         self._state(State.ENCOUNTER_SELECTION)
 
+    def encounter_difficulty_step(self):
+        week = self.run.current_week
+        steps = self.config.get("encounter_difficulty_steps")
+        return steps[min(week, len(steps)) - 1] if steps else week
+
     def encounter_difficulty(self, cid, step=None):
-        step = self.run.current_week if step is None else step
+        current_step = self.encounter_difficulty_step()
+        step = current_step if step is None else step
+        modifier_week = self.run.current_week - (current_step - step)
         modifiers = self.profile["encounter_modifiers"]
-        adjustment = modifiers[min(step, len(modifiers)) - 1]
+        adjustment = modifiers[min(modifier_week, len(modifiers)) - 1]
         return max(0, difficulty_for(self.definition(cid), step) + adjustment)
 
     def _select_encounter(self, cid):
@@ -200,9 +207,11 @@ class Engine(Effects):
             if other != cid:
                 self._move(other, "encounter_discard_pile")
         week = self.run.current_week
+        definition = self.definition(cid)
         difficulty = self.encounter_difficulty(cid)
+        step = self.encounter_difficulty_step()
         self._move(cid, "current_encounter")
-        self.run.current_encounter = Encounter(cid, week, week, difficulty, difficulty, self.definition(cid).free_draw)
+        self.run.current_encounter = Encounter(cid, week, step, difficulty, difficulty, definition.free_draw)
         self._event("ENCOUNTER_SELECTED", cid, difficulty=difficulty, week=week)
         self._state(State.PLAYER_ACTION)
 

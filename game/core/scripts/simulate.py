@@ -47,7 +47,7 @@ class Strategy:
 
     def ordinary_choice(self, game, cid):
         card = game.definition(cid)
-        reward = REWARD_VALUE.get(card.effects[0].id, 0)
+        reward = sum(REWARD_VALUE.get(effect.id, 0) for effect in card.effects)
         weight = 1.6 if self.name == "deck_thinning" else 1
         return game.encounter_difficulty(cid) - card.free_draw * .6 - weight * (card.base_power * .5 + reward)
 

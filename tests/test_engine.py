@@ -1,4 +1,5 @@
 """Regression tests for rules, effect sequencing, persistence and complete runs."""
+from collections import Counter
 import pickle
 from pathlib import Path
 import sys
@@ -85,6 +86,33 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(Engine(120, "hard").run.stress_cards_introduced, 1)
         self.assertEqual(Engine(120, "expert").run.stress_cards_introduced, 2)
 
+    def test_encounter_catalog_matches_reference_distribution(self):
+        cards = [self.g.definition(cid) for cid in self.r.encounter_draw_pile]
+        self.assertEqual(Counter((card.free_draw, card.difficulties) for card in cards), {
+            (1, (0, 1, 3)): 10,
+            (2, (1, 3, 6)): 8,
+            (3, (2, 5, 8)): 6,
+            (4, (4, 7, 11)): 4,
+            (5, (5, 9, 14)): 2,
+        })
+        self.assertEqual(Counter(card.base_power for card in cards), {0: 10, 1: 6, 2: 8, 3: 4, 4: 2})
+        self.assertEqual(Counter((effect.id, effect.amount) for card in cards for effect in card.effects), {
+            ("GAIN_MONEY", 150): 5,
+            ("DESTROY_CARD", 1): 4,
+            ("EXCHANGE_CARD", 1): 2,
+            ("EXCHANGE_CARD", 2): 2,
+            ("DRAW_CARDS", 1): 2,
+            ("DRAW_CARDS", 2): 2,
+            ("MOVE_TO_BOTTOM", 1): 2,
+            ("SORT_TOP_CARDS", 3): 2,
+            ("DOUBLE_POWER", 1): 2,
+            ("COPY_EFFECT", 1): 2,
+            ("REDUCE_DIFFICULTY_STEP", 1): 1,
+        })
+        gain_powers = [card.base_power for card in cards if any(effect.id == "GAIN_MONEY" for effect in card.effects)]
+        self.assertEqual(sorted(gain_powers), [0, 0, 1, 1, 2])
+        self.assertEqual(sorted(card.base_power for card in cards if not card.effects), [2, 2, 4, 4])
+
     def test_offer_and_paid_draw_before_free(self):
         self.battle()
         self.assertEqual(len(self.r.encounter_discard_pile), 1)
@@ -98,7 +126,7 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.r.current_money, 2850)
 
     def test_last_card_only_refills_on_next_draw(self):
-        b = self.battle("rain:1")
+        b = self.battle("bbq:1")
         survivor = self.r.player_draw_pile[0]
         for cid in self.r.player_draw_pile[1:]:
             self.g._move(cid, "player_discard_pile")
@@ -269,15 +297,23 @@ class EngineTest(unittest.TestCase):
         self.assertTrue(self.r.cards[passive].is_destroyed)
         self.assertFalse(self.r.cards[destroy].effect_used)
 
-    def test_reduce_stops_at_week_one_without_altering_quota(self):
-        self.r.current_week = 2
+    def test_reduce_stops_at_first_stage_without_altering_quota(self):
+        self.r.current_week = 3
         b = self.battle("bbq:1")
-        one, two = self.put("trip", "shipping")
+        (source,) = self.put("trip")
         free = b.free_draw_limit
-        self.action("activate_effect", one)
-        self.denied("activate_effect", two)
+        self.action("activate_effect", source)
+        self.assertFalse(self.g._effect_can_reduce())
         self.assertEqual((b.base_difficulty, b.effective_difficulty, b.free_draw_limit, self.r.current_week),
-                         (4, 2, free, 2))
+                         (5, 2, free, 3))
+
+    def test_reduce_in_week_four_starts_from_the_last_printed_stage(self):
+        self.r.current_week = 4
+        battle = self.battle("bbq:1")
+        (source,) = self.put("trip")
+        self.assertEqual((battle.difficulty_step, battle.effective_difficulty), (3, 8))
+        self.action("activate_effect", source)
+        self.assertEqual((battle.difficulty_step, battle.effective_difficulty, self.r.current_week), (2, 5, 4))
 
     def test_reduce_cannot_activate_in_crisis(self):
         self.crisis("rent")
@@ -495,7 +531,7 @@ class EngineTest(unittest.TestCase):
         first = self.crisis("rent")
         second = self.r.available_crises[0]
         self.r.current_money = 0
-        self.put("cook", "car", "wedding", "loan", "trip", "urgent_ride")
+        self.put("cook", "shipping", "inflation")
         self.action("end_encounter")
         self.assertTrue(first.result["won"])
         self.action("continue_result")
@@ -548,7 +584,7 @@ class EngineTest(unittest.TestCase):
 
     def test_seeded_complete_victory_and_game_over(self):
         content = load_content()
-        victory = play(20261201, "easy", "deck_thinning", content)
+        victory = play(20261203, "easy", "deck_thinning", content)
         self.assertTrue(victory.run.is_victory)
         self.assertEqual((victory.run.completed_weeks, victory.run.current_week, victory.run.crises_defeated), (4, 4, 2))
         loss = play(20261201, "expert", "random", content)
