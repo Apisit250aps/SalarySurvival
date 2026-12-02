@@ -270,8 +270,11 @@ screen salary_hand(g):
                 text "การ์ดที่จั่วจะมาอยู่ตรงนี้" style "salary_scene_muted"
 
 screen salary_player_actions(g):
+    $ first_draw_required = g.first_free_draw_required
     $ pending, _ = g.next_resolution_choice()
-    if pending == "half_count":
+    if first_draw_required:
+        $ label, tone, detail = "", "salary_primary", "จั่วฟรี 1 ใบก่อนสรุปผล"
+    elif pending == "half_count":
         $ label, tone, detail = "เลือกการ์ดนับพลัง", "salary_primary", "เลือกการ์ดก่อนสรุปผลวิกฤต"
     elif pending:
         $ label, tone, detail = "เลือกการ์ดพลังสูงสุด", "salary_primary", "เลือกใบที่จะถูกลดพลังเป็น 0 ก่อนสรุปผล"
@@ -281,12 +284,13 @@ screen salary_player_actions(g):
         text detail style "salary_scene_muted" xmaximum 542
     hbox:
         spacing 10
-        $ draw_tone = "salary_primary" if tone == "salary_danger" else "salary_button"
+        $ draw_tone = "salary_primary" if first_draw_required or tone == "salary_danger" else "salary_button"
         if g.can_draw_free:
             textbutton "จั่วฟรี" id "salary_ui_draw_free" style draw_tone activate_sound None action salary_button("draw_free_card")
         elif g.can_draw_paid:
             textbutton ("จั่วเพิ่ม ฿{:,}".format(g.paid_draw_cost)) id "salary_ui_draw_paid" style draw_tone activate_sound None action salary_button("draw_paid_card")
-        textbutton label id "salary_ui_end" style tone activate_sound None action salary_button("end_encounter")
+        if not first_draw_required:
+            textbutton label id "salary_ui_end" style tone activate_sound None action salary_button("end_encounter")
 
 screen salary_action_controls(g):
     $ b = g.battle

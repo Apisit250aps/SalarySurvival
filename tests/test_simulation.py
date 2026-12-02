@@ -34,8 +34,10 @@ class SimulationTests(unittest.TestCase):
         game = Engine(82, "normal")
         self.assertTrue(game.dispatch("begin").success)
         self.assertTrue(game.dispatch("select_encounter", game.run.encounter_offer[0]).success)
-        self.assertIn(("draw_free_card",), choices_for(game))
-        self.assertNotIn(("draw_paid_card",), choices_for(game))
+        self.assertEqual(choices_for(game), [("draw_free_card",)])
+        Strategy("deck_thinning", 82).step(game)
+        self.assertEqual(game.battle.free_draw_used, 1)
+        self.assertIn(("end_encounter",), choices_for(game))
         while game.can_draw_free:
             self.assertTrue(game.dispatch("draw_free_card").success)
         self.assertIn(("draw_paid_card",), choices_for(game))
@@ -46,6 +48,7 @@ class SimulationTests(unittest.TestCase):
         driver.command(game, "begin")
         encounter = next(cid for cid in game.run.encounter_offer if cid != "phone:1")
         driver.command(game, "select_encounter", encounter)
+        driver.command(game, "draw_free_card")
         game._move("phone:1", "active_cards")
         game._move("cook:1", "active_cards")
         action = ("activate_effect", "phone:1")
@@ -55,7 +58,7 @@ class SimulationTests(unittest.TestCase):
         driver.command(game, "cancel_target_selection")
         self.assertTrue(game.can_activate("phone:1"))
         self.assertNotIn(action, driver.choices(game))
-        driver.command(game, "draw_free_card")
+        driver.command(game, "draw_paid_card")
         self.assertIn(action, driver.choices(game))
 
     def test_milestones_distinguish_unreached_cash_from_zero(self):

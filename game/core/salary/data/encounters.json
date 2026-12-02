@@ -30,13 +30,8 @@
       14
     ],
     "reward_name": "ภูมิคุ้มกันการตลาด",
-    "base_power": 0,
-    "effects": [
-      [
-        "EXCHANGE_CARD",
-        2
-      ]
-    ],
+    "base_power": 4,
+    "effects": [],
     "artwork_path": "images/cards/encounters/flash.webp"
   },
   {
@@ -225,8 +220,13 @@
       3
     ],
     "reward_name": "รับเองหน้าร้าน",
-    "base_power": 4,
-    "effects": [],
+    "base_power": 0,
+    "effects": [
+      [
+        "EXCHANGE_CARD",
+        2
+      ]
+    ],
     "artwork_path": "images/cards/encounters/shipping.webp"
   },
   {
@@ -240,13 +240,8 @@
       14
     ],
     "reward_name": "ใช้คูปองให้คุ้ม",
-    "base_power": 0,
-    "effects": [
-      [
-        "EXCHANGE_CARD",
-        2
-      ]
-    ],
+    "base_power": 4,
+    "effects": [],
     "artwork_path": "images/cards/encounters/bogo.webp"
   },
   {
@@ -480,8 +475,13 @@
       3
     ],
     "reward_name": "สลับเมนูตามงบ",
-    "base_power": 4,
-    "effects": [],
+    "base_power": 0,
+    "effects": [
+      [
+        "EXCHANGE_CARD",
+        2
+      ]
+    ],
     "artwork_path": "images/cards/encounters/inflation.webp"
   },
   {

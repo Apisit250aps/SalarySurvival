@@ -18,6 +18,8 @@ def choices_for(game):
         case State.ENCOUNTER_CLEANUP:
             return [("continue_result",)]
         case State.PLAYER_ACTION:
+            if game.first_free_draw_required:
+                return [("draw_free_card",)]
             choices = [("end_encounter",)]
             if game.can_draw_free:
                 choices.append(("draw_free_card",))

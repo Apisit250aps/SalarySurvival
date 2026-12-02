@@ -330,8 +330,17 @@ class Engine(Effects):
         return bool(self.run.current_state == State.PLAYER_ACTION and self.free_draw_remaining and not self.free_blocked and self.can_draw)
 
     @property
+    def first_free_draw_required(self):
+        return self.config.get("require_first_free_draw", False) and self.can_draw_free and self.battle.free_draw_used == 0
+
+    @property
     def can_draw_paid(self):
-        return self.run.current_state == State.PLAYER_ACTION and self.run.current_money >= self.paid_draw_cost and self.can_draw
+        return (
+            self.run.current_state == State.PLAYER_ACTION
+            and not self.first_free_draw_required
+            and self.run.current_money >= self.paid_draw_cost
+            and self.can_draw
+        )
 
     def _draw_free(self):
         if not self.can_draw_free:
@@ -340,6 +349,8 @@ class Engine(Effects):
         self.battle.free_draw_used += 1
 
     def _draw_paid(self):
+        if self.first_free_draw_required:
+            self._reject("FIRST_FREE_DRAW_REQUIRED", "จั่วฟรี 1 ใบก่อนจั่วเพิ่ม")
         if not self.can_draw_paid:
             self._reject("PAID_DRAW_UNAVAILABLE", "เงินหรือการ์ดไม่พอสำหรับจั่วเพิ่ม")
         cid = self._draw("additional", "paid")
@@ -424,6 +435,8 @@ class Engine(Effects):
         return sum(effect.amount for cid in self.live_cards for effect in self.definition(cid).effects if effect.id == "LOSE_MONEY")
 
     def _end_encounter(self):
+        if self.first_free_draw_required:
+            self._reject("FIRST_FREE_DRAW_REQUIRED", "จั่วฟรี 1 ใบก่อนสรุปผล")
         self._state(State.CRISIS_RESOLUTION if self.in_crisis else State.ENCOUNTER_RESOLUTION)
         self._resolution_step()
 

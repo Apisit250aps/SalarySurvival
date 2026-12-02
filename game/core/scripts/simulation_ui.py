@@ -12,6 +12,7 @@ import traceback
 
 from scripts.simulate import STRATEGIES, Progress, RunResult, run_simulation, validate_args
 from scripts.simulation_history import DIFFICULTIES, MODE_LABELS, SavedRun, read_history
+from scripts.simulation_labels import strategy_label
 from scripts.simulation_summary import existing_visuals, prepare_legacy_visuals
 
 STAGE_LABELS = {
@@ -88,13 +89,15 @@ class RunOptions:
         self.levels = {level: tk.BooleanVar(value=not args.difficulty or level in args.difficulty)
                        for level in DIFFICULTIES}
         self.plots = tk.BooleanVar(value=args.plots)
-        self.choices = {strategy: [strategy] for strategy in ("learned", *STRATEGIES)}
-        self.choices["กลยุทธ์เดิมทั้งหมด"] = None
+        all_strategies = "กลยุทธ์เดิมทั้งหมด"
+        self.choices = {strategy_label(strategy): [strategy] for strategy in ("learned", *STRATEGIES)}
+        self.choices[all_strategies] = None
+        strategy = ", ".join(map(strategy_label, args.strategy)) if args.strategy else all_strategies
         if args.strategy and len(args.strategy) > 1:
-            self.choices[", ".join(args.strategy)] = args.strategy
-        strategy = ", ".join(args.strategy) if args.strategy else "กลยุทธ์เดิมทั้งหมด"
+            self.choices[strategy] = args.strategy
+        self.baseline_choices = {strategy_label(strategy): strategy for strategy in STRATEGIES}
         self.strategy = tk.StringVar(value=strategy)
-        self.baseline = tk.StringVar(value=args.baseline)
+        self.baseline = tk.StringVar(value=strategy_label(args.baseline))
 
         def label(row, text):
             field = ttk.Label(frame, text=text)
@@ -142,7 +145,7 @@ class RunOptions:
         self.strategy_label.configure(text="กลยุทธ์ที่ใช้เทียบ" if evaluating else "กลยุทธ์")
         self.strategy_input.configure(
             textvariable=self.baseline if evaluating else self.strategy,
-            values=STRATEGIES if evaluating else tuple(self.choices),
+            values=tuple(self.baseline_choices if evaluating else self.choices),
             state="disabled" if training_only else "readonly",
         )
         self.runs_input.configure(state="disabled" if training_only else "normal")
@@ -169,7 +172,7 @@ class RunOptions:
             return
         args.difficulty = levels or None
         args.strategy = None if args.evaluate else self.choices[self.strategy.get()]
-        args.baseline = self.baseline.get()
+        args.baseline = self.baseline_choices[self.baseline.get()]
         args.plots = self.plots.get()
         if args.evaluate:
             args.exploration = 0.0
@@ -450,7 +453,8 @@ class SimulatorWindow:
             text = f"จบ {update.completed:,}/{update.total:,} เกม   ·   ชนะ {update.wins:,}"
             if update.difficulty:
                 outcome = "ชนะ" if update.game_won else "แพ้"
-                text += f"   ·   ล่าสุด {update.difficulty.title()} / {update.strategy} · {outcome} · ฿{update.remaining_money:,}"
+                strategy = strategy_label(update.strategy)
+                text += f"   ·   ล่าสุด {update.difficulty.title()} / {strategy} · {outcome} · ฿{update.remaining_money:,}"
             self.detail.configure(text=text)
         elif self.progress["mode"] != "indeterminate":
             self.progress.configure(mode="indeterminate")

@@ -10,8 +10,8 @@ init python:
         if encounter not in g.run.encounter_offer:
             g._move(encounter, "encounter_offer")
         assert g.dispatch("select_encounter", encounter).success
-        if mode in ("draw", "effect_draw"):
-            g._move("side_job:1", "player_draw_pile", 0)
+        if mode in ("draw", "effect_draw", "zero_draw"):
+            g._move("routine:1" if mode == "zero_draw" else "side_job:1", "player_draw_pile", 0)
             if mode == "effect_draw":
                 g._move("forgot:1", "active_cards")
                 g.run.cards["forgot:1"].placement_type = "additional"
@@ -19,7 +19,9 @@ init python:
             renpy.restart_interaction()
             return
         if mode == "removal":
-            for cid in ("routine:1", "routine:2", "routine:3"):
+            g._move("routine:1", "player_draw_pile", 0)
+            assert g.dispatch("draw_free_card").success
+            for cid in ("routine:2", "routine:3"):
                 g._move(cid, "active_cards")
                 g.run.cards[cid].placement_type = "additional"
             renpy.restart_interaction()
@@ -57,7 +59,9 @@ init python:
         if cid == "illness:1":
             g._move("give_up:1", "player_draw_pile", 0)
         else:
-            for card in ("shipping:1", "inflation:1", "wedding:1", "coffee:1", "routine:1", "scroll:1"):
+            g._move("flash:1", "player_draw_pile", 0)
+            assert g.dispatch("draw_free_card").success
+            for card in ("bogo:1", "wedding:1", "coffee:1", "routine:1", "scroll:1"):
                 g._move(card, "active_cards")
                 g.run.cards[card].placement_type = "additional"
         renpy.restart_interaction()
@@ -112,6 +116,7 @@ testsuite salary:
         click id "salary_offer_0"
         pause until eval (salary_game.run.current_state == State.PLAYER_ACTION)
         assert eval (renpy.get_displayable("salary_table", "salary_ui_draw_paid") is None)
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_end") is None)
         move id "salary_ui_draw_free"
         run CaptureFocus("salary_test_action")
         assert eval (GetTooltip("salary_table") is None)
@@ -124,6 +129,7 @@ testsuite salary:
         assert eval (GetTooltip("salary_card_dialog") is None)
         click pos (960, 410)
         pause until not screen "salary_card_dialog"
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_end") is not None)
         assert eval ((renpy.get_displayable("salary_table", "salary_ui_draw_paid") is None) == salary_game.can_draw_free)
         while eval (salary_game.can_draw_free):
             click id "salary_ui_draw_free"
@@ -174,12 +180,22 @@ testsuite salary:
         click pos (1199, 817)
         pause until eval (salary_game.run.current_state == State.PLAYER_ACTION)
         assert eval (salary_game.battle.card_id == salary_test_offer_choice)
-        run Call("salary_test_draw", "draw")
+        run Call("salary_test_draw", "zero_draw")
         pause until screen "salary_table"
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_end") is None)
+        click id "salary_ui_draw_free"
+        pause until screen "salary_card_dialog"
+        click pos (1730, 900)
+        pause until not screen "salary_card_dialog"
         click "ผ่านเหตุการณ์"
-        assert eval (salary_game.battle.result["won"] and not salary_game.battle.active_cards)
-        run Call("salary_test_draw", "draw", "bbq:1")
+        assert eval (salary_game.battle.result["won"] and salary_game.battle.result["power"] == 0)
+        run Call("salary_test_draw", "zero_draw", "bbq:1")
         pause until screen "salary_table"
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_end") is None)
+        click id "salary_ui_draw_free"
+        pause until screen "salary_card_dialog"
+        click pos (1730, 900)
+        pause until not screen "salary_card_dialog"
         click "ยอมแพ้"
         assert eval (salary_game.run.current_state == State.CARD_REMOVAL_SELECTION and salary_game.run.current_money == 2700)
         click "ไปต่อ"
@@ -210,6 +226,7 @@ testsuite salary:
 
     testcase crisis_draw_and_surrender:
         run Function(salary_test_crisis, "illness:1")
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_end") is None)
         click id "salary_ui_draw_free"
         pause until screen "salary_card_dialog"
         assert eval (renpy.get_displayable("salary_card_dialog", "salary_ui_use_card") is None)
@@ -229,8 +246,8 @@ testsuite salary:
         run Function(salary_test_crisis, "broken_phone:1")
         click "เลือกการ์ดนับพลัง"
         assert eval (renpy.get_displayable("salary_table", "salary_ui_confirm_count") is None)
-        click id "salary_hand_shipping:1"
-        click id "salary_hand_inflation:1"
+        click id "salary_hand_flash:1"
+        click id "salary_hand_bogo:1"
         click id "salary_hand_wedding:1"
         click "ผ่านวิกฤต"
         assert eval (salary_game.battle.result["won"] and salary_game.battle.result["power"] == 9)

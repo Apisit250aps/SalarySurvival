@@ -2,6 +2,8 @@
 from statistics import median, quantiles
 from threading import RLock
 
+from scripts.simulation_labels import THAI_FONT_PATH, strategy_label
+
 PLOT_LOCK = RLock()
 
 
@@ -55,6 +57,7 @@ def milestone_statistics(by_strategy, weeks):
 def save_chart(path, difficulty, statistics, *, paired, ceiling):
     from matplotlib.backends.backend_agg import FigureCanvasAgg
     from matplotlib.figure import Figure
+    from matplotlib.font_manager import FontProperties
     from matplotlib.ticker import PercentFormatter, StrMethodFormatter
 
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -78,7 +81,7 @@ def save_chart(path, difficulty, statistics, *, paired, ceiling):
             "color": color, "linestyle": lines[index % len(lines)],
             "marker": markers[index % len(markers)], "linewidth": 2.1, "markersize": 5.5,
         }
-        label = strategy.replace("_", " ").title()
+        label = strategy_label(strategy)
         line, = money.plot(points, [row["cash_median"] for row in rows], **style,
                            label=f"{label} (n={rows[0]['runs']})")
         legend.append(line)
@@ -89,7 +92,7 @@ def save_chart(path, difficulty, statistics, *, paired, ceiling):
         progression.plot(points, [row["reach_rate"] for row in rows], **style)
 
     figure.legend(handles=legend, loc="upper left", bbox_to_anchor=(.092, .899),
-                  ncols=min(3, len(legend)), frameon=False, fontsize=10)
+                  ncols=min(3, len(legend)), frameon=False, prop=FontProperties(fname=THAI_FONT_PATH, size=11))
     money.set_title("Cash at each milestone", loc="left", fontsize=13, weight="bold", color="#172635")
     money.set_ylabel("Cash (THB)", fontsize=10)
     money.set_ylim(0, ceiling * 1.06)

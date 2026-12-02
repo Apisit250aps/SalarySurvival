@@ -75,6 +75,10 @@ class EngineTest(unittest.TestCase):
         self.action("select_target", target)
         self.action("confirm_effect")
 
+    def draw_first(self, card="routine:1"):
+        self.g._move(card, "player_draw_pile", 0)
+        self.action("draw_free_card")
+
     def test_setup_counts_identity_stress_order_and_crises(self):
         self.assertTrue(self.g.validate())
         self.assertEqual((len(self.r.player_draw_pile), len(self.r.encounter_draw_pile),
@@ -112,11 +116,21 @@ class EngineTest(unittest.TestCase):
         gain_powers = [card.base_power for card in cards if any(effect.id == "GAIN_MONEY" for effect in card.effects)]
         self.assertEqual(sorted(gain_powers), [0, 0, 1, 1, 2])
         self.assertEqual(sorted(card.base_power for card in cards if not card.effects), [2, 2, 4, 4])
+        for name in ("flash", "bogo"):
+            card = self.g.definitions[name]
+            self.assertEqual((card.base_power, card.effects), (4, ()))
+        for name in ("shipping", "inflation"):
+            card = self.g.definitions[name]
+            self.assertEqual(card.base_power, 0)
+            self.assertEqual([(effect.id, effect.amount) for effect in card.effects], [("EXCHANGE_CARD", 2)])
 
-    def test_offer_and_paid_draw_before_free(self):
+    def test_legacy_save_allows_paid_draw_before_free(self):
+        del self.g.config["require_first_free_draw"]
         self.battle()
+        self.reload()
         self.assertEqual(len(self.r.encounter_discard_pile), 1)
         first = self.r.player_draw_pile[0]
+        self.assertFalse(self.g.first_free_draw_required)
         self.action("draw_paid_card")
         self.assertEqual(self.r.current_money, 2850)
         self.assertEqual(self.r.cards[first].placement_type, "additional")
@@ -145,7 +159,7 @@ class EngineTest(unittest.TestCase):
         source, victim = self.put("bbq", "coffee")
         self.target(source, victim)
         self.empty_player(stress=True)
-        self.action("draw_paid_card")
+        self.action("draw_free_card")
         self.assertEqual(self.r.deck_cycles, 1)
         self.assertNotIn(victim, self.r.player_draw_pile)
         self.assertIn(victim, b.active_cards)
@@ -160,8 +174,13 @@ class EngineTest(unittest.TestCase):
 
     def test_optional_cost_rejected_at_zero_and_zero_can_win(self):
         b = self.battle("rain:1")
+        self.assertEqual(b.effective_difficulty, 0)
+        self.assertEqual(self.denied("end_encounter"), "FIRST_FREE_DRAW_REQUIRED")
+        self.assertEqual(self.denied("draw_paid_card"), "FIRST_FREE_DRAW_REQUIRED")
         self.r.current_money = 0
-        self.denied("draw_paid_card")
+        self.draw_first()
+        self.assertFalse(self.g.first_free_draw_required)
+        self.assertEqual(self.denied("draw_paid_card"), "PAID_DRAW_UNAVAILABLE")
         self.action("end_encounter")
         self.assertEqual(b.result["power"], 0)
         self.assertTrue(b.result["won"])
@@ -171,6 +190,7 @@ class EngineTest(unittest.TestCase):
     def test_shortfall_and_passives_charge_once_then_removal(self):
         b = self.battle("bbq:1")
         weak, stress, cash = self.put("coffee", "sleepy", "snack_stress")
+        self.draw_first()
         self.action("end_encounter")
         self.assertEqual(b.result["power"], -2)
         self.assertEqual(b.removal_budget, 4)
@@ -190,7 +210,8 @@ class EngineTest(unittest.TestCase):
     def test_removal_overflow_requires_cash_before_destroying(self):
         self.battle("bbq:1")
         self.r.current_money = 450
-        cards = self.put("routine:1", "routine:2", "routine:3", "routine:4")
+        self.draw_first()
+        cards = ["routine:1", *self.put("routine:2", "routine:3", "routine:4")]
         self.action("end_encounter")
         self.assertEqual(self.r.current_money, 150)
         for cid in cards:
@@ -211,6 +232,7 @@ class EngineTest(unittest.TestCase):
     def test_unaffordable_penalty_is_atomic_and_terminal(self):
         self.battle("bbq:1")
         self.r.current_money = 100
+        self.draw_first()
         self.action("end_encounter")
         self.assertTrue(self.r.is_game_over)
         self.assertEqual(self.r.failure_reason, "unaffordable_penalty")
@@ -220,6 +242,7 @@ class EngineTest(unittest.TestCase):
 
     def test_reward_only_enters_its_one_player_zone(self):
         b = self.battle("bbq:1")
+        self.draw_first()
         self.put("cook", "curry")
         self.action("end_encounter")
         self.assertGreater(b.result["power"], b.effective_difficulty)
@@ -349,8 +372,8 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.g.battle.active_cards[-1], first_three[-1])
 
     def test_exchange_source_and_replacement_keep_slot_without_extra_quota(self):
-        b = self.battle()
-        source, stable = self.put("flash", "cook", placement="free")
+        b = self.battle("bbq:1")
+        source, stable = self.put("shipping", "cook", placement="free")
         replacement = self.r.player_draw_pile[0]
         self.target(source, source)
         self.assertEqual(b.active_cards, [replacement, stable])
@@ -403,6 +426,7 @@ class EngineTest(unittest.TestCase):
         doubler, cook, curry, bus, lunchbox, first, second = self.put(
             "birthday", "cook", "curry", "bus", "lunchbox", "brain_fog:1", "brain_fog:2"
         )
+        self.draw_first()
         self.target(doubler, bus)
         self.action("end_encounter")
         self.assertEqual(set(b.pending_targets), {cook, bus, doubler})
@@ -416,7 +440,7 @@ class EngineTest(unittest.TestCase):
         b = self.battle("rain:1")
         self.r.encounters_resolved_this_week = 2
         self.empty_player()
-        self.action("draw_paid_card")
+        self.action("draw_free_card")
         self.assertFalse(b.pending_week_transition)
         self.assertEqual(b.effective_difficulty, 0)
         self.action("end_encounter")
@@ -428,7 +452,7 @@ class EngineTest(unittest.TestCase):
     def test_refill_without_minimum_adds_stress_without_week_change(self):
         b = self.battle("rain:1")
         self.empty_player()
-        self.action("draw_paid_card")
+        self.action("draw_free_card")
         self.action("end_encounter")
         self.action("confirm_removal" if b.result["shortfall"] else "continue_result")
         self.assertEqual((self.r.stress_cards_introduced, self.r.completed_weeks), (1, 0))
@@ -437,7 +461,7 @@ class EngineTest(unittest.TestCase):
         b = self.battle("rain:1")
         self.r.encounters_resolved_this_week = 3
         self.empty_player()
-        self.action("draw_paid_card")
+        self.action("draw_free_card")
         self.empty_player()
         self.action("draw_paid_card")
         self.assertEqual(self.r.deck_cycles, 2)
@@ -452,6 +476,7 @@ class EngineTest(unittest.TestCase):
         self.action("begin")
         self.assertEqual(len(self.r.encounter_offer), 1)
         self.action("select_encounter", self.r.encounter_offer[0])
+        self.draw_first()
         self.action("end_encounter")
         self.action("confirm_removal" if self.g.battle.result["shortfall"] else "continue_result")
         self.assertEqual(self.r.current_week, 1)
@@ -468,6 +493,8 @@ class EngineTest(unittest.TestCase):
     def test_crisis_cost_and_failed_crisis_are_terminal(self):
         self.crisis("illness")
         self.assertEqual(self.g.paid_draw_cost, 300)
+        self.assertEqual(self.denied("end_encounter"), "FIRST_FREE_DRAW_REQUIRED")
+        self.draw_first()
         self.action("draw_paid_card")
         self.assertEqual(self.r.current_money, 2700)
         self.action("end_encounter")
@@ -477,7 +504,9 @@ class EngineTest(unittest.TestCase):
 
     def test_half_count_rounds_up_and_enforces_stress_first(self):
         self.crisis("broken_phone")
-        stress, cost, *normal = self.put("sleepy", "snack_stress", "cook", "bus", "curry", "lunchbox", "routine")
+        self.draw_first("sleepy:1")
+        cost, *normal = self.put("snack_stress", "cook", "bus", "curry", "lunchbox", "routine")
+        stress = "sleepy:1"
         self.assertEqual(self.g.half_count(), ([stress, cost], normal, 2))
         self.action("end_encounter")
         self.denied("toggle_counted_card", stress)
@@ -490,7 +519,8 @@ class EngineTest(unittest.TestCase):
 
     def test_half_counts_all_stress_when_above_quota(self):
         self.crisis("broken_phone")
-        self.put("sleepy", "insomnia:1", "insomnia:2", "cook")
+        self.draw_first("sleepy:1")
+        self.put("insomnia:1", "insomnia:2", "cook")
         self.assertEqual(self.g.half_count()[2], 0)
         self.action("end_encounter")
         self.assertEqual(self.r.last_result["power"], -5)
@@ -507,7 +537,7 @@ class EngineTest(unittest.TestCase):
         b = self.crisis("body")
         self.assertEqual(b.effective_difficulty, 12)
         self.empty_player()
-        self.action("draw_paid_card")
+        self.action("draw_free_card")
         self.assertEqual(self.r.stress_cards_introduced, 5)
         self.assertEqual(b.stress_snapshot, 4)
         self.assertEqual(b.effective_difficulty, 12)
@@ -525,13 +555,18 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.g.crisis_preview("delayed_pay:1")[:2], (0, 0))
         fresh = Engine(120)
         self.assertEqual(fresh.crisis_preview("delayed_pay:1")[:2], (16, 10))
+        battle = self.crisis("delayed_pay")
+        self.assertFalse(self.g.first_free_draw_required)
+        self.action("end_encounter")
+        self.assertTrue(battle.result["won"])
 
     def test_first_crisis_is_not_victory_second_can_win_at_zero(self):
         one = "rent:1"
         first = self.crisis("rent")
         second = self.r.available_crises[0]
         self.r.current_money = 0
-        self.put("cook", "shipping", "inflation")
+        self.draw_first("cook:1")
+        self.put("flash", "bogo")
         self.action("end_encounter")
         self.assertTrue(first.result["won"])
         self.action("continue_result")
@@ -539,6 +574,8 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.r.current_state, State.CRISIS_SELECTION)
         self.action("select_crisis", second)
         self.g.battle.effective_difficulty = 0
+        if self.g.first_free_draw_required:
+            self.draw_first()
         self.action("end_encounter")
         self.action("continue_result")
         self.assertTrue(self.r.is_victory)
@@ -570,7 +607,7 @@ class EngineTest(unittest.TestCase):
         old = self.g
         self.reload()
         for engine in (old, self.g):
-            self.assertTrue(engine.dispatch("draw_paid_card").success)
+            self.assertTrue(engine.dispatch("draw_free_card").success)
         self.assertEqual(old.snapshot(), self.g.snapshot())
 
     def test_same_seed_and_actions_repeat(self):

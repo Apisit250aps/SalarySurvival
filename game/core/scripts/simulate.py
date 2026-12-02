@@ -220,6 +220,9 @@ class Strategy:
             raise RuntimeError(f"Unhandled simulation state: {phase}")
 
     def player_action(self, game):
+        if game.first_free_draw_required:
+            self.command(game, "draw_free_card")
+            return
         battle = game.battle
         gap = battle.effective_difficulty - game.current_power
         command = lambda name, *args: self.command(game, name, *args)

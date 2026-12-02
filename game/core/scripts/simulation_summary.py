@@ -7,6 +7,7 @@ import re
 from tempfile import NamedTemporaryFile
 
 from scripts.simulation_history import BANGKOK, DIFFICULTIES, MODE_LABELS
+from scripts.simulation_labels import THAI_FONT_PATH, strategy_label
 from scripts.simulation_plots import PLOT_LOCK
 from scripts.simulation_report import MONEY_FIELDS, SECTIONS
 
@@ -15,7 +16,7 @@ MUTED = "#4d6174"
 BLUE = "#1766a6"
 ORANGE = "#b94c16"
 GREEN = "#087968"
-PALETTE = (BLUE, ORANGE, GREEN, "#795195")
+PALETTE = (BLUE, ORANGE, GREEN, "#795195", "#846216", "#6e4e3c")
 CASH_SERIES = (("starting", "ตั้งต้น"), ("received", "ได้รับ"), ("spent", "ใช้ไป"), ("remaining", "เหลือ"))
 
 COMMAND_LABELS = {
@@ -162,7 +163,7 @@ def _figure(summary, title):
     from matplotlib.figure import Figure
     from matplotlib.font_manager import FontProperties
 
-    thai = FontProperties(fname=Path(__file__).resolve().parents[2] / "fonts" / "Itim-Regular.ttf")
+    thai = FontProperties(fname=THAI_FONT_PATH)
     figure = Figure(figsize=(12.8, 8.6), dpi=145, facecolor="#f4f7fb")
     FigureCanvasAgg(figure)
     figure.text(.06, .95, title, fontproperties=thai, fontsize=29, color=INK)
@@ -263,13 +264,13 @@ def _overview(summary, path):
             bars = win_axis.bar(
                 positions, [item[1] / item[0] if item else float("nan") for item in metrics],
                 width=width * .94, color=PALETTE[index % len(PALETTE)],
-                hatch=("", "//", "..", "xx")[index % 4], label=strategy.replace("_", " "),
+                hatch=("", "//", "..", "xx")[index % 4], label=strategy_label(strategy),
             )
             if len(strategies) == 2:
                 win_axis.bar_label(bars, labels=[f"{item[1]}/{item[0]}" if item else "" for item in metrics],
                                    padding=3, fontsize=9, color=INK)
         win_axis.set_xticks(range(len(labels)), labels)
-        win_axis.legend(frameon=False, ncols=2, fontsize=9, loc="best")
+        win_axis.legend(frameon=False, ncols=2, prop=thai, loc="best")
     else:
         bars = win_axis.bar(labels, [row.wins / row.runs for row in data], width=.57, color=BLUE)
         win_axis.bar_label(bars, labels=[f"{row.wins}/{row.runs}" for row in data], padding=5, fontsize=10, color=INK)
