@@ -15,6 +15,19 @@
   "minimum_encounters_per_week": 3,
   "remaining_crisis_max_difficulty": 16,
   "remaining_crisis_max_free_draw": 10,
-  "score": {"money": 5, "encounter": 3, "crisis": 20, "week": 10, "stress_destroyed": 3, "stress_retained": -5},
-  "ending_tiers": [[2000, "เซียนการเงิน"], [1000, "มนุษย์เงินเดือนผู้มีวินัย"], [500, "รอดแบบมีศักดิ์ศรี"], [1, "รอดแบบปาฏิหาริย์"], [0, "ผู้รอดชีวิตในตำนาน"]]
+  "score": {
+    "money": 5,
+    "encounter": 3,
+    "crisis": 20,
+    "week": 10,
+    "stress_destroyed": 3,
+    "stress_retained": -5
+  },
+  "ending_tiers": [
+    [2000, "เซียนการเงิน"],
+    [1000, "มนุษย์เงินเดือนผู้มีวินัย"],
+    [500, "รอดแบบมีศักดิ์ศรี"],
+    [1, "รอดแบบปาฏิหาริย์"],
+    [0, "ผู้รอดชีวิตในตำนาน"]
+  ]
 }

@@ -1,7 +1,7 @@
 {
   "build_update": false,
   "packages": [
-    "pc"
+    "market"
   ],
   "add_from": true,
   "force_recompile": true,
