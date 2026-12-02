@@ -5,12 +5,18 @@
 | ชิ้นงาน | ต้นฉบับ ImageGen | ไฟล์ใช้งาน |
 | --- | --- | --- |
 | ไอคอนแอป | [PNG 1254 × 1254 มีอัลฟา](../../../assets/images/gui/salary-app-icon.png) | [PNG 512 × 512](../../../game/images/gui/salary-app-icon.png) สำหรับหน้าต่างและ Splash |
+| ไอคอน Android | การ์ดและกระเป๋าเงินจากต้นฉบับไอคอนเดียวกัน | [Foreground PNG โปร่งใส](../../../android-icon_foreground.png) และ [Background PNG ทึบ](../../../android-icon_background.png) ขนาด 432 × 432 สำหรับ Adaptive Icon |
 | ไอคอน macOS | ต้นฉบับไอคอนเดียวกัน | [ICNS](../../../icon.icns) ขนาดสูงสุด 1024 × 1024 |
 | ไอคอน Windows | ต้นฉบับไอคอนเดียวกัน | [ICO](../../../icon.ico) ขนาด 16, 24, 32, 48, 64, 128 และ 256 |
 | ไอคอน iOS | ต้นฉบับไอคอนเดียวกัน | [PNG 1024 × 1024 แบบ RGB](../../../ios-icon.png) ที่รากโปรเจกต์สำหรับสร้าง AppIcon ใน Xcode |
+| ไอคอน Web | ไอคอนหน้าต่างและ Splash | [PNG 512 × 512](../../../web-icon.png) สำหรับไอคอนหน้าเว็บและ PWA |
 | ภาพชื่อเกม | [PNG 1536 × 1024 มีอัลฟา](../../../assets/images/gui/salary-wordmark.png) | [WebP 1152 × 499 มีอัลฟา](../../../game/images/gui/salary-wordmark.webp) ตัดขอบว่างและย่อสำหรับใช้ในเกม |
 
 [ฉากเปิด](../../../game/stories/salary_splash.rpy) ใช้ไอคอนและภาพชื่อเกมบนพื้นกรมท่า เล่นก่อนเข้าเมนูตอนเปิดแอปประมาณ 2.1 วินาที กดคลิกหรือปุ่มยืนยันเพื่อข้ามได้ [เมนูหลัก](../../../game/screens/salary_menu.rpy) ใช้ภาพชื่อเกมที่ลอยขึ้นลงเบา ๆ เหนือปุ่มทั้งสี่
+
+## บิลด์ Android, Web และ Windows
+
+Ren’Py อ่านไฟล์ไอคอนจากรากโปรเจกต์ เลเยอร์ Android ใช้พื้นกรมท่าเต็มภาพและจัดสัญลักษณ์ไว้กลางภาพเพื่อให้เห็นทั้งการ์ดเมื่อ Launcher ครอบเป็นวงกลม เมื่อบิลด์ Web ตัว Launcher ใช้ `web-icon.png` สร้างไอคอนตามขนาดของ PWA และฝัง `icon.ico` ในไฟล์ `.exe` เมื่อบิลด์ Windows
 
 ## บิลด์ iOS
 
