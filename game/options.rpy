@@ -191,6 +191,8 @@ init python:
     build.classify('tests/**', None)
     build.classify('game/tests/**', None)
     build.classify('game/core/scripts/**', None)
+    build.classify('test.py', None)
+    build.classify('simulate.py', None)
     build.classify('AGENTS.md', None)
     build.classify('**/__pycache__/**', None)
     build.classify('game/fonts/OFL-Itim.txt', 'all')

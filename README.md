@@ -21,8 +21,37 @@
 ```sh
 python3 -m unittest discover -s tests
 ../renpy.sh "$PWD" test salary --report-detailed
-python3 game/core/scripts/simulate.py --runs 1000 --seed 20261201
+python3 simulate.py
 ```
+
+### ตัวจำลองที่เรียนจากการเล่น
+
+ติดตั้ง dependencies จากรากโปรเจกต์บน macOS หรือ Linux [ไฟล์กำหนดเวอร์ชัน](game/core/scripts/requirements.txt)
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r game/core/scripts/requirements.txt
+```
+
+`python3 simulate.py` ใช้ Python ใน `.venv` อัตโนมัติและเปิดหน้าโปรแกรมสำหรับเลือกดูกราฟสรุปและกราฟรายระดับจากรอบก่อนหน้า กด **Simulate** เพื่อตั้งค่า แล้วกด **เริ่มจำลอง** เมื่อพร้อม ค่าเริ่มต้นคือจำลอง 100 เกมต่อระดับและ train จากประวัติ ถ้าเว้น Seed ว่าง ระบบจะสุ่ม seed ใหม่เมื่อกดเริ่ม
+
+เมื่อรอบใหม่เสร็จ ผลจะเพิ่มในประวัติและเปิดแท็บ **ภาพรวม** แสดงอัตราชนะ เงิน และการไปถึงแต่ละช่วง แท็บ **คำสั่งและการ์ด** แสดงความถี่ โปรแกรมสร้างกราฟสรุปจาก log ของรอบเก่าเมื่อเปิดดู และอ่านกราฟรายระดับที่เก็บไว้เดิมได้
+
+ตั้งค่าล่วงหน้าให้หน้าต่างได้ด้วยอาร์กิวเมนต์ หรือใช้ `--headless` เพื่อเริ่มรันทันทีในเทอร์มินัล
+
+```sh
+python3 simulate.py --difficulty normal --runs 100 --strategy learned --train --seed 20261202
+python3 simulate.py --train-only
+python3 simulate.py --evaluate --difficulty normal --runs 100 --baseline deck_thinning
+python3 simulate.py --headless --difficulty normal --runs 1000 --seed 20261201
+```
+
+- `.simulation/decisions.csv` เก็บสถานะและตัวเลือกก่อนตัดสินใจ คำสั่งที่ใช้ ผลทันที และเลขแถวสถานะถัดไปในเกมเดียวกัน `.simulation/episodes.csv` เก็บผลจบเกมและที่มาของข้อมูล การจำลองเพิ่มข้อมูลท้ายไฟล์ทุกครั้ง รวมถึงการประเมิน
+- `.simulation/episode_stats.csv` เก็บสถิติรายเกมแยกตามรอบทดสอบ เช่น เงินเข้า เงินที่ใช้ เงินเหลือ คำสั่งที่ใช้และที่มีให้เลือก การ์ดที่จั่วกับเหตุการณ์ที่เปิดเจอ และความสามารถที่เริ่มทำงาน รายงานสรุปความถี่แยกตามระดับและกลยุทธ์
+- การ train ใช้ Fitted Q Iteration กับ Extra Trees เรียนจากเกมที่เล่นจบและใช้กติกาตรงกับโมเดล เก็บโมเดลล่าสุดที่ `.simulation/model.joblib` และเก็บ seed ไว้ในประวัติเพื่อรันซ้ำ
+- การประเมินให้โมเดลและกลยุทธ์เดิมเล่น seed ชุดเดียวกันโดยปิดการสุ่มสำรวจ ประมาณ 20% ของ seed ถูกกันไว้สำหรับประเมินตั้งแต่ตอนเก็บข้อมูล เทอร์มินัลแสดงผลแบบข้อความและเก็บรายละเอียดใน `summary.log`
+- ผลแต่ละรอบอยู่ใน `.simulation/runs/YYYY-MM-DD/HH-MM-SS-microseconds_โหมด/` ตามเวลาเริ่มรันของกรุงเทพฯ ไฟล์ `summary.png` เป็นภาพรวม และ `activity.png` เป็นกราฟคำสั่งและการ์ดเมื่อมีข้อมูล ส่วน `plots/` เก็บกราฟรายสัปดาห์แยกตามระดับ
+- หน้าต่างต้องใช้ Python ที่มี Tkinter ใช้ `--headless` สำหรับรันผ่านเทอร์มินัล และเพิ่ม `--no-plots` เมื่อต้องการผลสรุปเป็นข้อความอย่างเดียว
 
 - [กติกา](docs/game-rules.md) และ [ทะเบียนการ์ด](docs/card-catalog.md)
 - [เอนจินและข้อมูล](docs/architecture.md) และ [ผลทดสอบ](docs/implementation-progress.md)
