@@ -119,6 +119,7 @@ screen salary_main():
                 at salary_title_motion
         null height 16
         textbutton "เริ่มเกมใหม่" style "salary_primary" action Start() xsize 367
+        textbutton "วิธีเล่น" id "salary_ui_tutorial" style "salary_button" action ShowMenu("salary_tutorial", _transition=None) xsize 367
         textbutton "โหลดเกม" style "salary_button" action ShowMenu("load") xsize 367
         textbutton "ตั้งค่า" style "salary_button" action ShowMenu("preferences") xsize 367
         textbutton "ออกจากเกม" style "salary_button" action Quit(confirm=True) xsize 367

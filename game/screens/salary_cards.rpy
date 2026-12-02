@@ -135,7 +135,18 @@ screen salary_card_face(definition, kind, name, metric, value, art_size, compact
 screen salary_card_rule(width):
     add Frame("gui/salary-card-rule.png", 0, 0, tile=True) xysize (width, 3)
 
-screen salary_offer_card(g, cid, index, crisis):
+screen salary_deck_card(g, cid, tab):
+    $ definition = g.definition(cid)
+    $ active = g.active_effect(cid)
+    $ skill = SALARY_EFFECT_ICONS.get(active.id) if active else None
+    button:
+        id ("salary_deck_card_" + cid)
+        style "salary_hand_tile"
+        xysize (254, 232)
+        action Show("salary_card_dialog", cid=cid, collection=tab)
+        use salary_card_face(definition, g.card_kind(cid), g.display_name(cid), "", "{:+d}".format(definition.base_power), (230, 128), compact=True, skill=skill)
+
+screen salary_offer_card(g, cid, index, crisis, guide=None):
     $ definition = g.definition(cid)
     $ target, free, rule = g.crisis_preview(cid) if crisis else (g.encounter_difficulty(cid), definition.free_draw, None)
     $ kind = "crisis" if crisis else "encounter"
@@ -144,10 +155,10 @@ screen salary_offer_card(g, cid, index, crisis):
         id ("salary_offer_{}".format(index))
         style "salary_offer_button"
         xsize 430
-        action salary_button("select_crisis" if crisis else "select_encounter", cid)
-        at salary_card_pop(.08 + index * .09)
+        action salary_button("select_crisis" if crisis else "select_encounter", cid, guide=guide)
+        at ([] if guide else [salary_card_pop(.08 + index * .09)])
         vbox:
-            at salary_offer_bounce
+            at ([] if guide else [salary_offer_bounce])
             spacing 14
             frame:
                 background salary_card_stock()
@@ -203,7 +214,7 @@ screen salary_crisis_details(g, cid):
                 if rule:
                     text effect_text(rule) style "salary_muted" size 19 xmaximum 356 language "anywhere"
 
-screen salary_hand_card(g, cid):
+screen salary_hand_card(g, cid, guide=None):
     $ card = g.run.cards[cid]
     $ b = g.battle
     $ phase = g.run.current_state
@@ -225,7 +236,7 @@ screen salary_hand_card(g, cid):
         elif phase == State.CARD_REMOVAL_SELECTION:
             $ selected = cid in b.removal_selection
             $ cost = g.removal_cost(cid)
-            $ pick = salary_button("select_removal_card", cid)
+            $ pick = salary_button("select_removal_card", cid, guide=guide)
             $ status = ("เลือก · {} แต้ม" if selected else "ลบ · {} แต้ม").format(cost)
         elif phase in (State.ENCOUNTER_RESOLUTION, State.CRISIS_RESOLUTION):
             if b.resolution_input == "half_count":
@@ -242,7 +253,7 @@ screen salary_hand_card(g, cid):
             elif cid in b.pending_targets:
                 $ pick = salary_button("resolve_choice", cid)
                 $ status = "เลือกให้พลังเป็น 0"
-        else:
+        elif guide is None:
             $ pick = Show("salary_card_dialog", cid=cid)
 
     $ power = None if card.is_destroyed else "{:+d}".format(g.effective_card_power(cid))
@@ -273,53 +284,63 @@ screen salary_hand_card(g, cid):
                 else:
                     text status style "salary_card_note" size 18 xmaximum 184 language "anywhere"
 
-screen salary_card_dialog(cid, cause=None):
+screen salary_card_dialog(cid, cause=None, collection=None):
     modal True
     zorder 90
     key "game_menu" action Hide("salary_card_dialog")
     $ g = salary_game
-    if g and cid in g.live_cards:
-        $ d = g.definition(cid)
-        $ kind = g.card_kind(cid)
-        $ active = g.active_effect(cid)
-        $ skill = SALARY_EFFECT_ICONS.get(active.id) if active else None
-        $ usable = g.can_activate(cid)
-        $ held = g.run.cards[cid]
+    if g and (collection is not None or cid in g.live_cards):
         button:
             background Solid("#070f1bd0")
             xfill True
             yfill True
             keyboard_focus False
             action Hide("salary_card_dialog")
-        frame:
-            background salary_card_stock()
-            xsize 694
-            align (.5, .5)
-            padding (38, 34)
-            at salary_card_pop()
-            vbox:
-                xsize 618
-                spacing 12
-                text SALARY_DRAW_LABELS.get(cause, "การ์ดในมือ") style "salary_card_note" size 24
-                use salary_card_face(d, kind, g.display_name(cid), "พลัง", "{:+d}".format(g.effective_card_power(cid)), (618, 392), skill=skill)
-                use salary_card_rule(618)
-                for effect in d.effects:
-                    text effect_text(effect) style "salary_card_ink" size 24 xmaximum 618 language "anywhere"
-                if active and held.effect_used:
-                    text "ใช้ความสามารถของใบนี้แล้ว" style "salary_card_note" size 22
-                elif active and not usable:
-                    if g.run.current_state != State.PLAYER_ACTION:
-                        text "ใช้ความสามารถได้ระหว่างตัดสินใจก่อนสรุปผล" style "salary_card_note" size 22
-                    elif active.id == "REDUCE_DIFFICULTY_STEP":
-                        text ("ลดเป้าหมายวิกฤตด้วยใบนี้ไม่ได้" if g.in_crisis else "เป้าหมายต่ำสุดแล้ว") style "salary_card_note" size 22
-                    else:
-                        text SALARY_UNAVAILABLE_EFFECTS.get(active.id, "ใช้ความสามารถไม่ได้ในตอนนี้") style "salary_card_note" size 22
-                elif not active and d.effects:
-                    text "ผลของการ์ดทำงานอัตโนมัติตามเงื่อนไข" style "salary_card_note" size 22
-                elif d.flavor_text:
-                    text d.flavor_text style "salary_card_note" size 22 xmaximum 618 language "anywhere"
-                if usable:
-                    textbutton "ใช้ความสามารถ" id "salary_ui_use_card" style "salary_primary" xalign 1.0 xminimum 156 activate_sound None action salary_button("activate_effect", cid, dismiss_card=True)
+        use salary_card_preview(g, cid, cause, collection=collection)
     else:
         timer 0.01 action Hide("salary_card_dialog")
 
+screen salary_card_preview(g, cid, cause, guide=None, collection=None):
+    $ d = g.definition(cid)
+    $ kind = g.card_kind(cid)
+    $ active = g.active_effect(cid)
+    $ skill = SALARY_EFFECT_ICONS.get(active.id) if active else None
+    $ inspecting_deck = collection is not None
+    $ usable = not inspecting_deck and g.can_activate(cid)
+    $ power = d.base_power if inspecting_deck else g.effective_card_power(cid)
+    $ held = g.run.cards[cid]
+    frame:
+        background salary_card_stock()
+        xsize 694
+        align (.5, .5)
+        padding (38, 34)
+        at ([] if guide else [salary_card_pop()])
+        vbox:
+            xsize 618
+            spacing 12
+            text (SALARY_POPUPS[collection] if inspecting_deck else SALARY_DRAW_LABELS.get(cause, "การ์ดในมือ")) style "salary_card_note" size 24
+            use salary_card_face(d, kind, g.display_name(cid), ("พลังพื้นฐาน" if inspecting_deck else "พลัง"), "{:+d}".format(power), (618, 392), skill=skill)
+            use salary_card_rule(618)
+            for effect in d.effects:
+                text effect_text(effect) style "salary_card_ink" size 24 xmaximum 618 language "anywhere"
+            if inspecting_deck:
+                if d.flavor_text:
+                    text d.flavor_text style "salary_card_note" size 22 xmaximum 618 language "anywhere"
+                textbutton "ปิดการ์ด" id "salary_ui_close_deck_card" style "salary_button" xalign 1.0 action Hide("salary_card_dialog")
+            elif active and held.effect_used:
+                text "ใช้ความสามารถของใบนี้แล้ว" style "salary_card_note" size 22
+            elif active and not usable:
+                if g.run.current_state != State.PLAYER_ACTION:
+                    text "ใช้ความสามารถได้ระหว่างตัดสินใจก่อนสรุปผล" style "salary_card_note" size 22
+                elif active.id == "REDUCE_DIFFICULTY_STEP":
+                    text ("ลดเป้าหมายวิกฤตด้วยใบนี้ไม่ได้" if g.in_crisis else "เป้าหมายต่ำสุดแล้ว") style "salary_card_note" size 22
+                else:
+                    text SALARY_UNAVAILABLE_EFFECTS.get(active.id, "ใช้ความสามารถไม่ได้ในตอนนี้") style "salary_card_note" size 22
+            elif not active and d.effects:
+                text "ผลของการ์ดทำงานอัตโนมัติตามเงื่อนไข" style "salary_card_note" size 22
+            elif d.flavor_text:
+                text d.flavor_text style "salary_card_note" size 22 xmaximum 618 language "anywhere"
+            if usable:
+                textbutton "ใช้ความสามารถ" id "salary_ui_use_card" style "salary_primary" xalign 1.0 xminimum 156 activate_sound None action salary_button("activate_effect", cid, dismiss_card=True, guide=guide)
+            if guide is not None and not usable:
+                textbutton "ปิดการ์ด" id "salary_tutorial_close_card" style "salary_primary" xalign 1.0 action guide.action("close_card")

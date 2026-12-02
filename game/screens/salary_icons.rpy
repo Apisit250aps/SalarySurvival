@@ -29,12 +29,12 @@ screen salary_icon_button(icon, label, operation):
         alt label
         add salary_icon(icon, 32, "#241e27") align (.5, .5)
 
-screen salary_icon_value(icon, value, hint):
+screen salary_icon_value(icon, value, hint, interactive=True):
     button:
         id ("salary_ui_" + icon)
         style "salary_icon_readout"
-        action Notify(hint)
-        tooltip hint
+        action (Notify(hint) if interactive else None)
+        tooltip (hint if interactive else None)
         alt hint
         hbox:
             spacing 7

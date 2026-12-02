@@ -172,6 +172,43 @@ testsuite salary:
         click id "salary_ui_end"
         assert eval (salary_game.battle.result is not None)
 
+    testcase inspect_deck_grid:
+        run Call("salary_test_draw", "draw")
+        click id "salary_ui_draw_free"
+        pause until screen "salary_card_dialog"
+        click pos (1730, 900)
+        pause until not screen "salary_card_dialog"
+        assert eval salary_game.can_activate("side_job:1")
+
+        click id "salary_ui_owned"
+        move id "salary_deck_card_no_cook:1"
+        run CaptureFocus("salary_deck_first")
+        move id "salary_deck_card_curry:1"
+        run CaptureFocus("salary_deck_second")
+        move id "salary_deck_card_coffee:2"
+        run CaptureFocus("salary_deck_next_row")
+        assert eval (GetFocusRect("salary_deck_first")[1] == GetFocusRect("salary_deck_second")[1])
+        assert eval (GetFocusRect("salary_deck_first")[0] == GetFocusRect("salary_deck_next_row")[0])
+        assert eval (GetFocusRect("salary_deck_first")[1] < GetFocusRect("salary_deck_next_row")[1])
+
+        click id "salary_deck_card_side_job:1"
+        pause until screen "salary_card_dialog"
+        assert eval (renpy.get_screen_variable("collection", "salary_card_dialog") == "owned")
+        assert eval (renpy.get_displayable("salary_card_dialog", "salary_ui_use_card") is None)
+        click id "salary_ui_close_deck_card"
+        scroll amount 8 pos (1100, 690)
+        click id "salary_deck_card_routine:2"
+        pause until screen "salary_card_dialog"
+        assert eval (renpy.get_screen_variable("cid", "salary_card_dialog") == "routine:2")
+        keysym "K_ESCAPE"
+        pause until not screen "salary_card_dialog"
+        click id "salary_ui_deck_discard"
+        assert id "salary_ui_empty_deck"
+        click id "salary_ui_deck_owned"
+        move id "salary_deck_card_no_cook:1"
+        click id "salary_ui_close_overlay"
+        assert eval (salary_game.run.current_money == 3000 and salary_game.can_activate("side_job:1"))
+
     testcase pass_and_surrender:
         run SetVariable("salary_test_offer_choice", salary_game.run.encounter_offer[1])
         pause .55
@@ -214,6 +251,13 @@ testsuite salary:
         assert eval (salary_game.run.current_money == 2550)
         assert eval ("ค่าลบการ์ดเพิ่ม −150 บาท" in renpy.get_screen_variable("message", "notify"))
         assert eval (set(("routine:1", "routine:2", "routine:3")).issubset(salary_game.run.destroyed_cards))
+        click id "salary_ui_owned"
+        click id "salary_ui_deck_destroyed"
+        click id "salary_deck_card_routine:1"
+        pause until screen "salary_card_dialog"
+        assert eval (renpy.get_screen_variable("collection", "salary_card_dialog") == "destroyed")
+        click id "salary_ui_close_deck_card"
+        click id "salary_ui_close_overlay"
 
     testcase mandatory_cost_ends_game:
         run Function(salary_test_fixture, "unaffordable")
@@ -348,3 +392,54 @@ testsuite salary:
         assert eval (salary_game.run.current_money == 3600)
         click "เริ่มวันแรก"
         pause until screen "salary_table"
+
+    testcase complete_guided_practice_from_menu:
+        run MainMenu(confirm=False)
+        pause until screen "main_menu"
+        click id "salary_ui_tutorial"
+        pause until screen "salary_tutorial"
+        click pos (1200, 500)
+        assert eval (renpy.get_screen_variable("guide", "salary_tutorial").step_index == 0)
+        click id "salary_offer_0"
+        click id "salary_ui_draw_free"
+        click id "salary_ui_use_card"
+        assert eval (renpy.get_screen_variable("guide", "salary_tutorial").game.run.current_money == 3300)
+        click id "salary_ui_end"
+        click id "salary_ui_continue_result"
+        assert eval ("forgot:1" in renpy.get_screen_variable("guide", "salary_tutorial").game.run.player_discard_pile)
+        click id "salary_offer_0"
+        click id "salary_ui_draw_free"
+        click id "salary_tutorial_close_card"
+        click id "salary_ui_draw_free"
+        click id "salary_tutorial_close_card"
+        click id "salary_ui_draw_paid"
+        assert eval (renpy.get_screen_variable("guide", "salary_tutorial").game.run.current_money == 3150)
+        click id "salary_tutorial_close_card"
+        click id "salary_ui_end"
+        assert eval (renpy.get_screen_variable("guide", "salary_tutorial").game.battle.removal_budget == 1)
+        click id "salary_hand_coffee:1"
+        click id "salary_ui_confirm_removal"
+        assert eval ("coffee:1" in renpy.get_screen_variable("guide", "salary_tutorial").game.run.destroyed_cards)
+        assert eval renpy.get_screen_variable("guide", "salary_tutorial").game.validate()
+        assert eval (salary_game is None)
+        click id "salary_tutorial_restart"
+        assert eval (renpy.get_screen_variable("guide", "salary_tutorial").step_index == 0)
+        click id "salary_tutorial_exit"
+        pause until screen "main_menu"
+
+    testcase guided_practice_returns_to_current_game:
+        click "วิธีเล่น"
+        click id "salary_ui_practice"
+        pause until screen "salary_tutorial"
+        click id "salary_offer_0"
+        click id "salary_ui_draw_free"
+        click id "salary_ui_use_card"
+        assert eval (renpy.get_screen_variable("guide", "salary_tutorial").game.run.current_money == 3300)
+        keysym "K_ESCAPE"
+        pause until not screen "salary_tutorial"
+        pause until screen "salary_table"
+        assert eval (salary_popup == "rules" and salary_game.run.current_state == State.ENCOUNTER_SELECTION)
+        assert eval (salary_game.run.current_money == 3000 and not salary_game.battle)
+        click id "salary_ui_close_overlay"
+        click id "salary_offer_0"
+        assert eval (salary_game.run.current_state == State.PLAYER_ACTION)

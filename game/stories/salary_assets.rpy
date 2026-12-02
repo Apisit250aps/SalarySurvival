@@ -107,13 +107,16 @@ init python:
             renpy.music.stop(channel="salary_ambient")
             salary_music("crisis" if game.in_crisis or game.run.current_state == State.CRISIS_SELECTION else "week-{:02d}".format(game.run.current_week))
 
-    def salary_play_events(events):
+    def salary_play_event_cues(events):
         cues = [SALARY_CUES[event.event_type] for event in events if event.event_type in SALARY_CUES]
         if cues:
             for cue in cues:
                 salary_cue(cue, SALARY_CUE_CHANNELS.get(cue, "salary_card"))
         else:
             salary_cue("ui-click", "salary_ui")
+
+    def salary_play_events(events):
+        salary_play_event_cues(events)
         if salary_game.run.current_state == State.CRISIS_SELECTION or any(event.event_type == "CRISIS_SELECTED" for event in events):
             salary_music("crisis")
         elif any(event.event_type == "WEEK_COMPLETED" for event in events):

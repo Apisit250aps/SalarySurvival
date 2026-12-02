@@ -16,6 +16,16 @@
 
 ถ้า SDK อยู่ที่อื่น ให้แทน `../renpy.sh` และ `../launcher` ด้วยพาธของ SDK นั้น ชื่อ executable และแพ็กเกจใช้ `SalarySurvival` ส่วนชื่อหน้าต่างใช้ `Salary Survivor`
 
+### บิลด์เว็บ
+
+ใน Ren’Py Launcher เลือก **Web (Beta) → Build and Open in Browser** หรือรันคำสั่งนี้จากรากโปรเจกต์
+
+```sh
+../renpy.sh ../launcher web_build "$PWD" --destination ../SalarySurvival-web --launch
+```
+
+บิลด์เว็บใช้ [ภาพกำลังโหลดของ Salary Survivor](web-presplash.webp) จากรากโปรเจกต์ ภาพนี้ใช้ไอคอน ภาพชื่อเกม และฟอนต์ Itim จากฉากเปิดของเกม เบราว์เซอร์ซ่อนภาพเมื่อ Ren’Py วาดเฟรมแรกเสร็จ
+
 ## เวอร์ชันและชื่อเกม
 
 แก้ `version` ใน [game/app_config.json](game/app_config.json) แล้วปิดและเปิดโปรแกรมใหม่ หรือสั่งบิลด์ใหม่ Ren’Py ใช้เลขนี้ในหน้า About ชื่อไฟล์บิลด์เดสก์ท็อป และเลขเวอร์ชันของแอป Android กับโปรเจกต์ Xcode ที่สร้างใหม่ ไฟล์นี้ยังเก็บ `name` สำหรับชื่อเกมใน Ren’Py และ `build_name` สำหรับชื่อไฟล์บิลด์และ executable

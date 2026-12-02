@@ -52,7 +52,9 @@ init python:
                 messages.append("ลดเป้าหมายเหลือ {} แต้ม".format(event.payload["difficulty"]))
         return "\n".join(messages)
 
-    def salary_button(command, *args, dismiss_card=False):
+    def salary_button(command, *args, dismiss_card=False, guide=None):
+        if guide is not None:
+            return guide.action(command, *args)
         return Function(salary_command, command, *args, dismiss_card=dismiss_card)
 
     def salary_new_game(difficulty):
