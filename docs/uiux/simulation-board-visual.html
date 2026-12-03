@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salary Survival · กระดานชีวิตแบบภาพ</title>
+<style>
+@font-face{font-family:Itim;src:url("../../game/fonts/Itim-Regular.ttf") format("truetype");font-display:swap}
+:root{color-scheme:light;--pine:#233f36;--ink:#242e2a;--muted:#4b6156;--cream:#f8f5eb;--paper:#fffdf5;--rim:#d8d5c0;--lime:#e1eaad;--peach:#f3c8ad;--rust:#8d3f30;--mint:#dceadf;--shade:#192f27}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Thonburi","Noto Sans Thai",sans-serif}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+button,a,summary{touch-action:manipulation}
+button{cursor:pointer;font:inherit;color:inherit}
+button:disabled{cursor:default;opacity:.6}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #176e55;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1180px,calc(100% - 44px));margin-inline:auto}
+.top{color:var(--paper);background:var(--pine)}
+.top .wrap{min-height:57px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;gap:9px;align-items:center;letter-spacing:.13em;font-size:12px;font-weight:800}
+.brand b{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--lime);color:var(--pine);font-size:18px;letter-spacing:0}
+.top a{font-size:13px;color:inherit;text-underline-offset:4px}
+.board{padding-block:22px 35px}
+.boardTitle{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
+.boardTitle h1{font:clamp(28px,4.8vw,56px)/1.05 Itim,system-ui,sans-serif}
+.boardTitle small{color:var(--muted)}
+.weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:9px 0 5px}
+.weeks span{display:grid;place-items:center;min-height:28px;border-radius:6px;background:var(--cream);font-weight:700;font-size:12px}
+.weeks .current{color:white;background:var(--pine)}
+.action{border:1px solid var(--rim);border-radius:8px;padding:8px 12px;background:var(--paper);font-weight:750;min-height:42px;text-align:center}
+.action:hover:not(:disabled){border-color:var(--pine);background:#eff1e1}
+.action.primary{border-color:var(--pine);background:var(--pine);color:var(--paper)}
+.action.primary:hover:not(:disabled){background:#335748}
+.action.danger{border-color:#ab6e5e;color:var(--rust);background:#fff0e4}
+.scene{background:var(--paper);border:1px solid var(--rim);border-radius:14px;overflow:hidden}
+.city{height:clamp(175px,24vw,300px);position:relative;display:grid;align-items:end;isolation:isolate;background:#3a6250 url("../../game/images/backgrounds/bangkok-morning.webp") center 56%/cover}
+.city::before{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#14251dd1,transparent 66%);content:""}
+.city div{padding:15px;color:white}
+.city h2{font:clamp(29px,5vw,51px)/1.1 Itim,system-ui,sans-serif}
+.city p{font-size:13px}
+.sceneBody{padding:13px}
+.workshot{height:clamp(130px,18vw,233px);width:100%;display:block;object-fit:cover;object-position:center}
+.workhead{display:flex;align-items:start;justify-content:space-between;gap:8px}
+.workhead h2{font:clamp(23px,4vw,34px)/1.1 Itim,system-ui,sans-serif}
+.workhead b{background:var(--mint);border-radius:6px;padding:4px 8px;white-space:nowrap}
+.meter{width:100%;height:10px;display:block;accent-color:#377858;margin-block:8px}
+.tablePanel{margin-top:12px}
+.tableTools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tableTools h3{font:24px/1.05 Itim,system-ui,sans-serif;color:var(--pine)}
+.tableModes{display:flex;flex-wrap:wrap;gap:4px}
+.tableModes button{border:1px solid var(--rim);min-height:38px;border-radius:7px;background:var(--cream);padding:4px 7px;font-size:12px;font-weight:740}
+.tableModes button[aria-pressed=true]{border-color:var(--pine);background:var(--pine);color:var(--paper)}
+.tableMeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:0 0 8px}
+.tableMeta b{color:var(--pine)}
+.felt{border:1px solid #3c5d4e;border-radius:13px;padding:12px;min-height:142px;background:radial-gradient(ellipse at 38% 15%,#557363,#28483d);box-shadow:inset 0 0 0 4px #ffffff12;color:#f8f5e8}
+.tableGrid,.laneGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:9px;padding:0;margin:0;list-style:none;align-items:start}
+.tableGrid > li,.laneGrid > li{min-width:0}
+.tableGrid[data-layout=row],.tableGrid[data-layout=arc]{grid-template-columns:repeat(auto-fill,minmax(min(100%,108px),1fr))}
+.physicalCard{width:100%;min-width:0;min-height:58px;display:grid;grid-template-rows:auto auto 1fr;gap:3px;text-align:left;position:relative;isolation:isolate;border:1px solid #d7d3bc;border-bottom:4px solid #b9ae91;border-radius:9px;padding:5px 6px 5px;color:var(--ink);background:#fff8e9;box-shadow:0 3px 6px #1928218c}
+.physicalCard:hover{border-color:#fff7bc;box-shadow:0 0 0 2px #e5ed8d,0 5px 8px #14281d91}
+.physicalCard:focus-visible{outline-color:#edf7b2}
+.physicalCard.is-new{box-shadow:0 0 0 2px #dce69a,0 5px 8px #14281d91}
+.physicalCard[data-kind=skill]{background:#fff0cf;border-bottom-color:#d4a55b}
+.physicalCard[data-kind=stress]{background:#fff3ee;border-bottom-color:#c7897b}
+.physicalCard img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:5px;background:var(--mint)}
+.cardTop{display:flex;justify-content:space-between;align-items:center;min-width:0;gap:3px}
+.kindBadge,.pointBadge,.drawBadge{display:inline-grid;place-items:center;min-width:24px;height:23px;border-radius:5px;padding:0 4px;line-height:1;font-size:14px;font-weight:830;background:#dceadf;color:#234a39}
+.kindBadge[data-kind=skill]{background:#f6d797;color:#594014}
+.kindBadge[data-kind=stress]{background:#f7c3b5;color:#702d26}
+.pointBadge[data-tone=loss]{background:#f7d5ca;color:#792f26}
+.pointBadge[data-tone=neutral]{background:#e9e6d7;color:#48554d}
+.drawBadge{background:#ede8d8;color:#4e594c;font-size:11px;min-width:20px;height:17px;padding:0 3px;flex:none}
+.cardFoot{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;min-width:0}
+.cardName{font:clamp(13px,1.25vw,17px)/1.04 Itim,system-ui,sans-serif;overflow-wrap:anywhere}
+.tableGrid[data-layout=arc]{padding:6px 1px;gap:12px}
+.tableGrid[data-layout=arc] > li:nth-child(4n+1){rotate:-4deg;translate:0 4px}
+.tableGrid[data-layout=arc] > li:nth-child(4n+2){rotate:-1deg}
+.tableGrid[data-layout=arc] > li:nth-child(4n+3){rotate:2deg}
+.tableGrid[data-layout=arc] > li:nth-child(4n){rotate:4deg;translate:0 4px}
+.splitTable{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.lane{min-width:0;padding:6px;background:#ffffff12;border:1px solid #ffffff4a;border-radius:7px}
+.lane h4{margin:0 0 5px;font-size:13px}
+.laneGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,88px),1fr));gap:5px}
+.laneEmpty{color:#e4eadc;font-size:12px}
+.tableGrid[data-layout=feature]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tableGrid[data-layout=feature] .featured{grid-column:span 2;grid-row:span 2}
+.tableGrid[data-layout=feature] .featured img{aspect-ratio:3/2}
+.tableGrid[data-layout=feature] .featured .cardName{font-size:clamp(16px,2vw,23px)}
+.emptyTable{display:grid;min-height:116px;place-content:center;justify-items:center;color:#eaf0e3;font-size:13px}
+.emptyTable b{display:grid;height:46px;width:36px;place-content:center;border:1px dashed #eaf0e3;border-radius:7px;margin-bottom:4px;font-size:21px}
+#tableFeedback,#tableAnnounce{font-size:12px;color:var(--muted);min-height:1em}
+.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#cardDetail{width:min(470px,calc(100% - 22px))}
+.detailBody{display:grid;grid-template-columns:minmax(96px,1fr) minmax(0,1fr);gap:10px;padding:13px}
+.detailBody img{width:100%;object-fit:cover;aspect-ratio:4/3;border-radius:8px}
+.detailBody p+p{margin-top:6px}
+.detailBody strong{display:block;margin-bottom:4px;color:var(--pine)}
+@media(max-width:540px){
+  .tableGrid[data-layout=row],.tableGrid[data-layout=arc]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tableTools h3{width:100%}.felt{padding:8px}.splitTable{gap:4px}.lane{padding:4px}.lane h4{font-size:11px}
+  .physicalCard{padding:4px}.cardName{font-size:13px}.kindBadge,.pointBadge{min-width:20px;height:20px;font-size:12px}
+}
+@media(max-width:365px){.tableGrid[data-layout=row],.tableGrid[data-layout=arc]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.workactions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sub{font-size:12px;color:var(--muted)}
+.notice{padding:9px 12px;border-inline-start:3px solid var(--pine);background:var(--mint);margin-top:10px}
+.notice.warn{border-color:var(--rust);background:#fae2d5}
+dialog{border:0;padding:0;color:var(--ink);background:var(--paper);border-radius:20px;width:min(900px,calc(100% - 36px));max-height:calc(100dvh - 30px);box-shadow:0 28px 90px #15241f70}
+dialog::backdrop{background:#152b22b7;backdrop-filter:blur(3px)}
+html:has(dialog[open]){overflow:hidden}
+.frame{max-height:calc(100dvh - 30px);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.modalHead{background:var(--pine);color:var(--paper);padding:15px 19px 12px}
+.mast{display:flex;align-items:start;justify-content:space-between;gap:8px}
+.mast h2{font:clamp(26px,4.4vw,43px)/1.1 Itim,system-ui,sans-serif}
+.mast p{font-size:12px;color:#ecf4d6}
+.mast h2:focus{outline:none}
+.close{font-size:24px;line-height:1;width:41px;height:41px;color:var(--paper);background:#ffffff10;border:1px solid #ffffff4a;border-radius:8px;flex:none}
+.close:hover{background:#ffffff24}
+.close:focus-visible,.modes button:focus-visible{outline-color:#e1eaad}
+.modes{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+.modes button{border:1px solid #ffffff4a;border-radius:7px;min-height:36px;color:var(--paper);background:#ffffff0c;padding:4px 9px;font-weight:720;font-size:13px}
+.modes button[aria-pressed=true]{color:var(--pine);background:var(--lime);border-color:var(--lime)}
+.scroll{overflow:auto;overscroll-behavior:contain}
+#variants{padding:13px 17px 15px}
+.modalFoot{display:flex;align-items:center;justify-content:space-between;gap:9px;border-top:1px solid var(--rim);padding:9px 17px;background:#f5f2e6}
+.modalFoot .action{min-height:44px}
+.aux{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.aux button{border:0;border-radius:5px;background:none;text-decoration:underline;text-underline-offset:3px;padding:5px 0;min-height:34px;font-size:12px;font-weight:700;color:var(--pine)}
+.aux button:hover{background:var(--mint)}
+.aux small{font-size:11px;color:var(--muted)}
+.sign{display:inline-grid;width:27px;height:27px;place-items:center;flex:none;background:var(--mint);color:var(--pine);border-radius:6px;font-size:17px;font-weight:800;line-height:1}
+.sign.free{background:var(--lime)}
+.sign.skill{background:#f8dbc3}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 7px;padding-top:4px}
+.metrics > div{min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;align-items:center}
+.metrics .reward{grid-column:1/-1;border-top:1px solid var(--rim);padding-top:5px}
+.metrics dt{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;min-width:0}
+.metrics dd{margin:0;font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.metrics .reward dd{font-size:14px}
+.picture{width:100%;height:clamp(106px,19vw,225px);display:block;object-fit:cover;object-position:50% 49%}
+.details{font-size:12px;margin-top:8px;color:var(--muted)}
+.details summary{cursor:pointer;width:max-content;max-width:100%;font-weight:740;color:var(--pine)}
+.details p{margin-top:3px}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#f7f3e8;border:1px solid var(--rim);border-radius:12px;overflow:hidden}
+.compare section+section{border-inline-start:1px solid var(--rim)}
+.compare section[data-selected=true]{background:#edf0da}
+.compare button{width:100%;padding:0;border:0;background:transparent;display:block;text-align:left}
+.compare button:focus-visible{outline-offset:-4px}
+.photoButton{position:relative;display:block}
+.selectMark{position:absolute;top:7px;right:7px;width:30px;height:30px;display:grid;place-items:center;color:var(--pine);background:var(--paper);border:1px solid var(--rim);border-radius:50%;font-size:17px;font-weight:900}
+[aria-pressed=true] .selectMark{background:var(--pine);color:#fff;border-color:var(--pine)}
+.choiceTitle{font:clamp(18px,3vw,30px)/1.1 Itim,system-ui,sans-serif;display:block;min-height:1.15em;padding:8px 10px 1px}
+.compare .choiceInfo{padding:3px 10px 10px}
+.folder{display:grid;grid-template-columns:minmax(130px,29%) minmax(0,1fr);border:1px solid var(--rim);border-radius:12px;overflow:hidden}
+.tabs{background:#eae6d5;padding:9px;display:flex;flex-direction:column;gap:5px}
+.tabs button{position:relative;text-align:left;border:1px solid transparent;background:transparent;border-radius:6px;padding:8px;line-height:1.3;min-height:50px}
+.tabs button[aria-pressed=true]{background:var(--paper);border-color:var(--rim);box-shadow:inset 3px 0 var(--pine);font-weight:800;color:var(--pine)}
+.feature{background:var(--paper)}
+.feature .picture{object-position:center;height:clamp(128px,20vw,232px)}
+.feature .featureBody{padding:7px 11px 10px}
+.feature h3{font:clamp(22px,4vw,34px)/1.1 Itim,system-ui,sans-serif}
+.inbox{display:grid;gap:8px}
+.message{border:1px solid var(--rim);border-radius:10px;overflow:hidden;background:#f6f2e7}
+.message[data-selected=true]{border-color:#829673;background:#edf1df}
+.message > button{display:grid;grid-template-columns:83px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;text-align:left;padding:0 10px 0 0;border:0;background:none;min-height:67px}
+.message > button:focus-visible{outline-offset:-4px}
+.message img{width:83px;height:67px;object-fit:cover}
+.messageTitle{font:clamp(19px,3vw,26px)/1.08 Itim,system-ui,sans-serif}
+.message button b{font-size:18px;color:var(--pine)}
+.message .messageInfo{padding:3px 10px 10px}
+@media(max-width:540px){
+  .wrap{width:calc(100% - 24px)}.board{padding-top:15px}
+  dialog{border-radius:13px;width:calc(100% - 16px);max-height:calc(100dvh - 16px)}.frame{max-height:calc(100dvh - 16px)}
+  .modalHead{padding:11px 10px 8px}.modalFoot{padding:7px 10px}.mast h2{font-size:27px}.close{width:37px;height:37px}
+  #variants{padding:9px}.picture{height:110px}.choiceTitle{min-height:2.5em;padding:6px 6px 0}.compare .choiceInfo{padding:0 6px 7px}
+  .compare .metrics{grid-template-columns:1fr}.metrics dt{font-size:11px}.metrics dd{font-size:14px}
+  .metrics .reward dd{font-size:12px}.sign{width:18px;height:18px;font-size:13px}
+  .folder{grid-template-columns:minmax(0,1fr)}.tabs{flex-direction:row;padding:5px}.tabs button{flex:1;min-height:38px;padding:5px 8px;font-size:12px}
+  .feature .picture{height:135px}.modalFoot .action{flex:none;max-width:54%;font-size:13px}
+}
+@media(max-height:515px) and (min-width:541px){
+  .modalHead{padding:7px 13px}.mast h2{font-size:28px}.modes{margin-top:5px}.modes button{min-height:29px}.modalFoot{padding:5px 13px}#variants{padding:8px 13px}
+  .picture,.feature .picture{height:97px}
+}
+/* Compare each whole play screen against the same encounter and controls. */
+.board{padding-top:16px}
+.boardTitle{margin-bottom:10px;align-items:end}
+.boardTitle h1{font-size:clamp(27px,3.6vw,44px)}
+.layoutWorkshop{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;margin-bottom:10px;padding:8px 10px;border:1px solid var(--rim);border-radius:10px;background:var(--paper)}
+.layoutButtons,.layoutStep,.boardLinks{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.layoutButtons button,.layoutStep button,.boardLinks button{border:1px solid var(--rim);border-radius:7px;background:var(--cream);padding:5px 8px;font:700 12px/1.32 system-ui,sans-serif;min-height:36px}
+.layoutButtons button[aria-pressed=true]{background:var(--pine);color:var(--paper);border-color:var(--pine)}
+.layoutStep button{min-width:36px;font-size:19px;line-height:1}
+.layoutStep output{min-width:3.2em;text-align:center;font-size:12px;font-weight:780}
+.layoutCaption{grid-column:1/-1;color:var(--muted);font-size:12px;min-height:18px}
+.dashboard[data-board]{display:grid;align-items:start;grid-template-columns:minmax(0,1fr);gap:0;border:1px solid var(--rim);border-radius:14px;isolation:isolate;overflow:hidden;background:var(--paper)}
+.dashboard[data-board] .scene{background:transparent;border:0;border-radius:0;min-width:0}
+.gameHud{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;padding:8px;border-bottom:1px solid var(--rim);background:#eeebda}
+.hudUnit{display:flex;gap:6px;align-items:center;border:1px solid var(--rim);border-radius:7px;padding:5px 8px;background:var(--paper);color:var(--ink);min-height:42px}
+.hudUnit > span:first-child{font-weight:800;font-size:18px;color:var(--pine)}
+.hudUnit small{display:block;color:var(--muted);font-size:10px;line-height:1.1}
+.hudUnit b,.hudUnit output{font-size:16px;line-height:1.16;font-weight:840;white-space:nowrap}
+.hudUnit.wallet{background:#eef1d7}
+.hudUnit .weeks{margin:0 0 0 4px;min-width:84px}
+.hudUnit .weeks span{min-height:19px;font-size:10px}
+.boardLinks{margin-inline-start:auto}
+.boardLinks button:hover,.layoutButtons button:hover:not([aria-pressed=true]),.layoutStep button:hover{border-color:var(--pine);background:#e9efda}
+.playSurface{display:grid;gap:9px;position:relative;padding:10px}
+.playSurface > *{min-width:0}
+.layoutVisual{grid-area:visual;overflow:hidden;border-radius:8px;position:relative;background:#789280;min-height:80px}
+.layoutVisual .workshot{width:100%;height:100%;min-height:80px;position:absolute;inset:0;object-fit:cover}
+.encounterInfo{grid-area:info;padding:9px;background:var(--paper);border:1px solid var(--rim);border-radius:8px}
+.encounterInfo .workhead h2{font-size:clamp(20px,2.6vw,34px)}
+.encounterInfo .meter{margin-block:5px}
+.encounterInfo .sub{line-height:1.35}
+.playControls{grid-area:actions;padding:8px;background:var(--paper);border:1px solid var(--rim);border-radius:8px;align-self:start}
+.playControls .workactions{margin:0}.playControls .notice{margin:0 0 6px}
+.playControls .sub{margin-top:4px}
+.playSurface .tablePanel{grid-area:cards;margin:0;padding:8px;border:1px solid var(--rim);border-radius:8px;background:var(--paper)}
+.playSurface .tablePanel .felt{min-height:128px}
+.playSurface[data-example=true] .encounterInfo h2::before{content:"ตัวอย่าง";display:block;color:var(--muted);font:750 10px/1.1 system-ui,sans-serif;margin-bottom:2px}
+.dashboard[data-board=reference]{background:#111c2a;border-color:#314455}
+.dashboard[data-board=reference] .gameHud{background:#162535;border-color:#35506a}
+.dashboard[data-board=reference] .hudUnit,.dashboard[data-board=reference] .boardLinks button{background:#26394a;border-color:#435a6a;color:#fff9eb}
+.dashboard[data-board=reference] .hudUnit small,.dashboard[data-board=reference] .hudUnit > span:first-child{color:#e6e5bd}
+.dashboard[data-board=reference] .hudUnit .weeks span{background:#415565;color:#fff}
+.dashboard[data-board=reference] .hudUnit .weeks .current{background:#e1eaad;color:#182c2a}
+.dashboard[data-board=reference] .playSurface{grid-template-columns:minmax(180px,1fr) minmax(135px,1.35fr) minmax(190px,1.1fr);grid-template-rows:minmax(99px,auto) minmax(46px,auto) auto;grid-template-areas:"info . ." ". . actions" "cards cards cards";isolation:isolate}
+.dashboard[data-board=reference] .layoutVisual{grid-area:auto;position:absolute;inset:0;z-index:-1;border-radius:0}
+.dashboard[data-board=reference] .layoutVisual::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#111d2aea,#111d2a12 72%)}
+.dashboard[data-board=reference] .layoutVisual .workshot{object-position:center 46%}
+.dashboard[data-board=reference] .encounterInfo{align-self:start;background:#152536ee;border-color:#526374;color:#fff9eb}
+.dashboard[data-board=reference] .encounterInfo .sub,.dashboard[data-board=reference] .encounterInfo h2::before{color:#e8e9d9}
+.dashboard[data-board=reference] .encounterInfo .workhead b{color:#143329}
+.dashboard[data-board=reference] .playControls{background:#172836ef;border-color:#526374}
+.dashboard[data-board=reference] .playControls .sub{color:#e8e9d9}
+.dashboard[data-board=reference] .tablePanel{background:#f0e9d7}
+.dashboard[data-board=desk] .playSurface{grid-template-columns:minmax(190px,.9fr) minmax(0,2.3fr);grid-template-rows:minmax(144px,auto) auto 1fr;grid-template-areas:"visual cards" "info cards" "actions cards";background:#e9dbc7}
+.dashboard[data-board=desk] .tablePanel{background:#fff7e6}
+.dashboard[data-board=desk] .playSurface .felt{min-height:210px}
+.dashboard[data-board=scene] .playSurface{grid-template-columns:minmax(0,1.55fr) minmax(150px,1fr);grid-template-rows:clamp(155px,19vw,220px) auto auto;grid-template-areas:"visual visual" "info actions" "cards cards";background:#f1e8d8}
+.dashboard[data-board=scene] .layoutVisual .workshot{object-position:center 48%}
+.dashboard[data-board=scene] .gameHud{background:#f4e8d5}
+.dashboard[data-board=panel]{grid-template-columns:minmax(142px, .7fr) minmax(0,4fr);background:#e2e9e7}
+.dashboard[data-board=panel] .gameHud{align-self:stretch;align-content:start;border:0;border-inline-end:1px solid #c4d0d1;background:#dce6e6}
+.dashboard[data-board=panel] .hudUnit,.dashboard[data-board=panel] .boardLinks{width:100%}
+.dashboard[data-board=panel] .boardLinks{margin-inline-start:0}
+.dashboard[data-board=panel] .playSurface{grid-template-columns:minmax(165px,1.35fr) minmax(0,1fr);grid-template-rows:minmax(102px,auto) auto auto;grid-template-areas:"info visual" "cards cards" "actions actions"}
+.dashboard[data-board=panel] .encounterInfo{align-self:stretch}
+.dashboard[data-board=panel] .playControls{background:#d8e7e3}
+.dashboard[data-board] .idleSurface .city{width:100%}
+.workshopFooter{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
+.workshopFooter .action{min-height:38px;font-size:12px;padding:5px 8px}
+.workshopFooter #tableFeedback{flex:1}
+.reviewNotes{display:grid;gap:4px;margin-top:10px;max-width:640px}
+.reviewNotes label{font-size:13px;font-weight:740}
+.reviewNotes textarea{resize:vertical;border:1px solid var(--rim);border-radius:8px;background:var(--paper);padding:7px 8px;font:inherit;font-size:13px;min-height:58px}
+.supportBody{padding:12px 15px}
+.supportBody p+p{margin-top:6px}
+.supportBody .felt{margin-top:7px}
+.supportList{margin:5px 0;padding-inline-start:20px}
+@media(max-width:755px){
+  .dashboard[data-board=reference] .playSurface{grid-template-columns:minmax(140px,1fr) minmax(128px,1fr);grid-template-rows:minmax(142px,auto) auto;grid-template-areas:"info actions" "cards cards"}
+  .dashboard[data-board=reference] .playControls{align-self:end}
+  .dashboard[data-board=desk] .playSurface{grid-template-columns:minmax(152px,.8fr) minmax(0,1.6fr)}
+  .dashboard[data-board=panel]{grid-template-columns:minmax(116px,.65fr) minmax(0,3fr)}
+  .hudUnit .weeks{display:none}
+}
+@media(max-width:540px){
+  .board{padding-top:12px}.layoutWorkshop{padding:6px;gap:5px}
+  .layoutButtons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .layoutButtons button{padding-inline:5px;font-size:11px}
+  .layoutStep{gap:2px}.layoutStep button{min-width:28px;min-height:32px}.layoutStep output{min-width:2.3em}
+  .layoutCaption{font-size:11px;line-height:1.25}
+  .gameHud{gap:4px;padding:5px}.hudUnit{min-height:35px;padding:3px 4px;gap:4px}.hudUnit b,.hudUnit output{font-size:13px}
+  .hudUnit > span:first-child{font-size:14px}.hudUnit small{font-size:9px}
+  .boardLinks{margin-inline-start:0}.boardLinks button{min-height:30px;font-size:11px}
+  .playSurface{gap:5px;padding:6px}.encounterInfo,.playControls,.playSurface .tablePanel{padding:5px}
+  .playControls .action{padding:5px 7px;font-size:12px;min-height:37px}.encounterInfo .workhead b{font-size:12px;padding:3px}
+  .dashboard[data-board=reference] .playSurface{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .dashboard[data-board=desk] .playSurface{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(83px,auto) auto auto;grid-template-areas:"visual info" "actions actions" "cards cards"}
+  .dashboard[data-board=scene] .playSurface{grid-template-columns:minmax(0,1fr);grid-template-rows:115px auto auto auto;grid-template-areas:"visual" "info" "actions" "cards"}
+  .dashboard[data-board=panel]{grid-template-columns:minmax(0,1fr)}
+  .dashboard[data-board=panel] .gameHud{border-inline-end:0;border-bottom:1px solid #c4d0d1}
+  .dashboard[data-board=panel] .hudUnit,.dashboard[data-board=panel] .boardLinks{width:auto}
+  .dashboard[data-board=panel] .playSurface{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(80px,auto) auto auto}
+  .playSurface .tablePanel .felt{min-height:96px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><b aria-hidden="true">฿</b> SALARY SURVIVAL</div>
+  <a href="simulation-board.html">ต้นแบบก่อนหน้า</a>
+</div></header>
+<main class="wrap board">
+  <div class="boardTitle"><h1>ลองเลย์เอาต์หน้าเล่น</h1><small>Salary Survival</small></div>
+  <section class="layoutWorkshop" aria-label="เปรียบเทียบเลย์เอาต์ทั้งจอ">
+    <div class="layoutButtons" id="layoutButtons" role="group" aria-label="เลย์เอาต์หน้าเล่น">
+      <button type="button" data-board-mode="reference">แบบเกมปัจจุบัน</button>
+      <button type="button" data-board-mode="desk">โต๊ะนำ</button>
+      <button type="button" data-board-mode="scene">ฉากนำ</button>
+      <button type="button" data-board-mode="panel">แผงสถานะข้างจอ</button>
+    </div>
+    <div class="layoutStep">
+      <button type="button" id="previousLayout" aria-label="เลย์เอาต์ก่อนหน้า">‹</button>
+      <output id="layoutCount" aria-label="ลำดับเลย์เอาต์"></output>
+      <button type="button" id="nextLayout" aria-label="เลย์เอาต์ถัดไป">›</button>
+    </div>
+    <p class="layoutCaption" id="layoutCaption" role="status"></p>
+  </section>
+  <div class="dashboard" id="dashboard" data-board="desk">
+    <aside class="gameHud" aria-label="สถานะในเกม">
+      <div class="hudUnit wallet"><span aria-hidden="true">฿</span><div><small>เงินคงเหลือ</small><output id="cash" aria-live="polite">฿3,000</output></div></div>
+      <div class="hudUnit"><span aria-hidden="true">▦</span><div><small>สัปดาห์</small><b>1 / 4</b></div><div class="weeks" aria-hidden="true"><span class="current">1</span><span>2</span><span>3</span><span>4</span></div></div>
+      <div class="hudUnit"><span aria-hidden="true">▤</span><div><small>บนโต๊ะ</small><b id="activeCardCount">0 ใบ</b></div></div>
+      <div class="hudUnit"><span aria-hidden="true">ϟ</span><div><small>เคยเจอความเครียด</small><b id="stressCount">0 ครั้ง</b></div></div>
+      <nav class="boardLinks" aria-label="ข้อมูลในเกม">
+        <button type="button" data-support="life">สมุดชีวิต</button>
+        <button type="button" data-support="history">ประวัติ</button>
+        <button type="button" data-support="rules">วิธีเล่น</button>
+      </nav>
+    </aside>
+    <section class="scene" id="scene" aria-label="สถานการณ์ปัจจุบัน"></section>
+  </div>
+  <div class="workshopFooter" aria-label="เครื่องมือเปรียบเทียบ">
+    <button class="action" id="open" type="button">เลือกสถานการณ์</button>
+    <button class="action" id="sample" type="button">ดูตัวอย่างทั้งจอ</button>
+    <button class="action primary" id="export-layout" type="button">ดาวน์โหลด UX/UI ที่เลือก</button>
+    <button class="action" id="reset" type="button">เริ่มทดลองใหม่</button>
+    <p id="tableFeedback" role="status"></p>
+  </div>
+  <div class="reviewNotes">
+    <label for="layoutNotes">สิ่งที่อยากปรับ</label>
+    <textarea id="layoutNotes" placeholder="เช่น ชอบโต๊ะนำ แต่อยากย้ายปุ่มจั่วไปด้านขวา"></textarea>
+  </div>
+</main>
+
+<dialog id="picker" aria-labelledby="pickerTitle" aria-describedby="pickerWeek">
+  <div class="frame">
+    <header class="modalHead">
+      <div class="mast">
+        <div><p id="pickerWeek">สัปดาห์ 1 จาก 4</p><h2 id="pickerTitle" tabindex="-1" autofocus>เลือกเรื่องที่จะรับมือ</h2></div>
+        <button class="close" type="button" id="close" aria-label="ปิดหน้าต่าง">×</button>
+      </div>
+      <div class="modes" role="group" aria-label="แบบหน้าต่าง">
+        <button type="button" data-mode="compare"><span aria-hidden="true">◫</span> ภาพคู่</button>
+        <button type="button" data-mode="folder"><span aria-hidden="true">▤</span> แฟ้มภาพ</button>
+        <button type="button" data-mode="inbox"><span aria-hidden="true">▥</span> แจ้งเตือน</button>
+      </div>
+    </header>
+    <div class="scroll"><div id="variants"></div></div>
+    <footer class="modalFoot">
+      <div class="aux"><button type="button" id="sample-from-picker">ดูตัวอย่างทั้งจอ</button><button type="button" id="save">ดาวน์โหลดแบบที่เลือก</button><small id="picked" role="status"></small></div>
+      <button class="action primary" type="button" id="start" disabled><span id="startLabel">รับมือเรื่องนี้</span> <span aria-hidden="true">→</span></button>
+    </footer>
+  </div>
+</dialog>
+
+
+<dialog id="cardDetail" aria-labelledby="cardTitle">
+  <header class="modalHead mast"><h2 id="cardTitle" tabindex="-1"></h2><button class="close" type="button" id="close-card" aria-label="ปิดรายละเอียดการ์ด">×</button></header>
+  <div class="detailBody" id="cardBody"></div>
+</dialog>
+<dialog id="supportDialog" aria-labelledby="supportTitle">
+  <header class="modalHead mast"><h2 id="supportTitle" tabindex="-1"></h2><button class="close" type="button" id="close-support" aria-label="ปิดข้อมูล">×</button></header>
+  <div class="supportBody" id="supportBody"></div>
+</dialog>
+<div id="tableAnnounce" class="srOnly" role="status"></div>
+
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const modal = byId("picker");
+const variants = byId("variants");
+const scene = byId("scene");
+const images = "../../game/images/";
+const modes = {compare:"ภาพคู่",folder:"แฟ้มภาพ",inbox:"แจ้งเตือน"};
+const boardModes = {
+  reference:{name:"แบบเกมปัจจุบัน",description:"อิงหน้าเล่น Ren’Py · สถานะด้านบน เป้าหมายซ้าย คำสั่งขวา และการ์ดด้านล่าง"},
+  desk:{name:"โต๊ะนำ",description:"ขยายพื้นที่การ์ด · ฉาก เป้าหมาย และคำสั่งอยู่ฝั่งซ้าย"},
+  scene:{name:"ฉากนำ",description:"ให้ภาพเหตุการณ์เต็มหน้ากว้าง · เป้าหมายและปุ่มอยู่ใต้ฉาก"},
+  panel:{name:"แผงสถานะข้างจอ",description:"เงินและเวลาอยู่แถบข้าง · การ์ดอยู่กลางและคำสั่งอยู่ขอบล่าง"}
+};
+const boardOrder = Object.keys(boardModes);
+const tableModes = {
+  row:{name:"เรียงบนโต๊ะ",icon:"▤",description:"เรียงตามจังหวะที่จั่ว"},
+  split:{name:"แยกตามผล",icon:"▥",description:"แยกเพิ่ม ไม่เปลี่ยน และลดแต้ม"},
+  arc:{name:"แผ่เป็นโค้ง",icon:"◠",description:"เอียงเล็กน้อยเหมือนวางด้วยมือ"},
+  feature:{name:"ขยายใบล่าสุด",icon:"◩",description:"เน้นสิ่งที่เพิ่งเกิดขึ้น"}
+};
+const cardKinds = {
+  habit:{name:"นิสัย",icon:"♧"},skill:{name:"ทักษะ",icon:"✦"},stress:{name:"ความเครียด",icon:"ϟ"}
+};
+const cards = {
+  coffee:{name:"ติดกาแฟ",points:-1,kind:"habit",file:"habit/coffee.webp",detail:"ความพร้อมลดลง 1 แต้ม"},
+  routine:{name:"ใช้ชีวิตตามปกติ",points:0,kind:"habit",file:"habit/routine.webp",detail:"ความพร้อมเท่าเดิม"},
+  lunchbox:{name:"พกข้าวกล่อง",points:1,kind:"habit",file:"habit/lunchbox.webp",detail:"ความพร้อมเพิ่ม 1 แต้ม"},
+  cook:{name:"ทำอาหารกินเอง",points:2,kind:"habit",file:"habit/cook.webp",detail:"ความพร้อมเพิ่ม 2 แต้ม"},
+  bus:{name:"นั่งรถเมล์",points:1,kind:"habit",file:"habit/bus.webp",detail:"ความพร้อมเพิ่ม 1 แต้ม"},
+  backup:{name:"เมนูสำรอง",points:2,kind:"skill",file:"encounters/forgot.webp",detail:"ใช้ทักษะเพื่อจั่วเพิ่มได้ฟรี 1 ใบ"},
+  sleepy:{name:"ง่วงนอน",points:-1,kind:"stress",file:"stress/sleepy.webp",detail:"ความพร้อมลดลง 1 แต้ม"}
+};
+const cardSources = {
+  free:{name:"จั่วฟรี",icon:"↻"}, paid:{name:"จั่วเพิ่มโดยจ่ายเงิน",icon:"฿"}
+};
+const sampleCards = [
+  {key:"coffee",source:"free"},{key:"routine",source:"free"},{key:"lunchbox",source:"paid"},
+  {key:"backup",source:"paid"},{key:"sleepy",source:"paid"}
+];
+const encounters = {
+  latte:{
+    name:"กาแฟแก้วละร้อย", image:"latte.webp", alt:"กาแฟเย็นบนเคาน์เตอร์ร้าน",
+    background:"events/eatery.webp",altBackground:"บรรยากาศร้านอาหารในกรุงเทพฯ",
+    description:"เมนูแรกที่พนักงานชี้มีชื่อยาวพอ ๆ กับราคา",
+    target:1,free:2,reward:"กาแฟชงเอง",rewardEffect:"ใช้ทักษะเพื่อเลิกนิสัยที่เลือก",
+    factors:["coffee","routine","lunchbox","cook"]
+  },
+  forgot:{
+    name:"ลืมเอาข้าวกล่อง",image:"forgot.webp",alt:"ข้าวกล่องอยู่บนเคาน์เตอร์ที่บ้าน",
+    background:"rental-room.webp",altBackground:"ห้องเช่าตอนเช้า",
+    description:"ข้าวกล่องอยู่บนเคาน์เตอร์ คุณอยู่บนรถ",
+    target:0,free:1,reward:"เมนูสำรอง",rewardEffect:"ใช้ทักษะเพื่อลองเพิ่มได้ฟรี 1 ครั้ง",
+    factors:["routine","lunchbox","bus"]
+  }
+};
+const options = Object.entries(encounters);
+const defaultState = () => ({money:3000,active:null,record:[],result:null,removal:""});
+let run = defaultState();
+let mode = "compare";
+let tableMode = "row";
+let boardMode = "desk";
+let selected = null;
+let showSample = true;
+const cardDialog = byId("cardDetail");
+try {
+  const lastMode = localStorage.getItem("salary-survival-visual-picker");
+  if (Object.hasOwn(modes,lastMode)) mode = lastMode;
+  const lastTable = localStorage.getItem("salary-survival-card-table");
+  if (Object.hasOwn(tableModes,lastTable)) tableMode = lastTable;
+  const lastBoard = localStorage.getItem("salary-survival-board-layout");
+  if (Object.hasOwn(boardModes,lastBoard)) boardMode = lastBoard;
+  byId("layoutNotes").value = localStorage.getItem("salary-survival-layout-notes") || "";
+} catch { /* Local previews can run with storage disabled. */ }
+
+const cash = value => "฿" + value.toLocaleString("th-TH");
+const signed = value => value > 0 ? "+" + value : String(value).replace("-","−");
+const photo = (event,className="picture") => `<img class="${className}" src="${images}cards/encounters/${event.image}" alt="${event.alt}">`;
+const sign = (type,character) => `<span class="sign ${type}" aria-hidden="true">${character}</span>`;
+function metrics({target,free,reward}) {
+  return `<dl class="metrics">
+    <div><dt>${sign("goal","◎")} เป้า</dt><dd>${target} แต้ม</dd></div>
+    <div><dt>${sign("free","↻")} ลองฟรี</dt><dd>${free} ครั้ง</dd></div>
+    <div class="reward"><dt>${sign("skill","✦")} ทักษะ</dt><dd>${reward}</dd></div>
+  </dl>`;
+}
+function details(event) {
+  return `<details class="details"><summary>ดูรายละเอียด</summary><p>${event.description}</p><p>ทักษะเมื่อผ่าน · ${event.rewardEffect}</p></details>`;
+}
+function compareLayout() {
+  return `<div class="compare">${options.map(([id,event]) => `<section data-selected="${selected === id}">
+    <button type="button" data-scenario="${id}" aria-pressed="${selected === id}">
+      <span class="photoButton">${photo(event)}<span class="selectMark" aria-hidden="true">${selected === id ? "✓" : "○"}</span></span>
+      <span class="choiceTitle">${event.name}</span>
+    </button><div class="choiceInfo">${metrics(event)}${details(event)}</div>
+  </section>`).join("")}</div>`;
+}
+function folderLayout() {
+  const event = encounters[selected || options[0][0]];
+  return `<div class="folder">
+    <div class="tabs" role="group" aria-label="สถานการณ์">${options.map(([id,item]) =>
+      `<button type="button" data-scenario="${id}" aria-pressed="${selected === id}">${item.name}</button>`).join("")}</div>
+    <section class="feature" aria-label="รายละเอียดสถานการณ์">${photo(event)}
+      <div class="featureBody"><h3>${event.name}</h3>${metrics(event)}${details(event)}</div>
+    </section>
+  </div>`;
+}
+function inboxLayout() {
+  return `<div class="inbox">${options.map(([id,event]) => `<section class="message" data-selected="${selected === id}">
+    <button type="button" data-scenario="${id}" aria-pressed="${selected === id}" aria-expanded="${selected === id}" aria-controls="info-${id}">
+      ${photo(event,"thumbnail")}<span class="messageTitle">${event.name}</span><b aria-hidden="true">${selected === id ? "−" : "+"}</b>
+    </button>
+    <div class="messageInfo" id="info-${id}" ${selected === id ? "" : "hidden"}>${metrics(event)}${details(event)}</div>
+  </section>`).join("")}</div>`;
+}
+const layouts = {compare:compareLayout,folder:folderLayout,inbox:inboxLayout};
+function renderModal() {
+  modal.querySelectorAll("[data-mode]").forEach(button => button.setAttribute("aria-pressed",String(button.dataset.mode === mode)));
+  variants.innerHTML = layouts[mode]();
+  byId("picked").textContent = selected ? encounters[selected].name : "";
+  byId("start").disabled = !selected;
+  byId("startLabel").textContent = !run.active ? "รับมือเรื่องนี้"
+    : selected === run.active && !run.result ? "กลับไปรับมือต่อ" : "เริ่มการทดลองใหม่";
+}
+function showPicker() {
+  selected = run.active;
+  renderModal();
+  if (!modal.open) modal.showModal();
+  byId("pickerTitle").focus({preventScroll:true});
+}
+function closePicker(returnFocus) {
+  modal.close();
+  returnFocus.focus({preventScroll:true});
+}
+
+function baseScene() {
+  return `<div class="idleSurface"><div class="city"><div><p>เช้าในกรุงเทพฯ</p><h2>เริ่มสัปดาห์</h2></div></div>
+      <div class="sceneBody"><button class="action primary" type="button" data-act="open">เลือกเรื่องที่จะรับมือ <span aria-hidden="true">→</span></button></div></div>`;
+}
+function currentPower() {
+  return run.record.reduce((total,{key}) => total + cards[key].points,0);
+}
+function due(event,power) {
+  return Math.max(0,event.target - power) * 150;
+}
+function sceneActions(event) {
+  const free = Math.max(0,event.free - run.record.length);
+  const estimate = due(event,currentPower());
+  const label = estimate ? "สรุปและจ่าย " + cash(estimate) : "สรุปผล";
+  const disabled = run.record.length >= event.factors.length || (!free && run.money < 150);
+  return `<div class="workactions">
+      <button class="action primary" type="button" data-act="try" ${disabled ? "disabled" : ""}>${free ? `<span aria-hidden="true">↻</span> จั่วฟรี · เหลือ ${free}` : '<span aria-hidden="true">↻</span> จั่วเพิ่ม · ฿150'}</button>
+      <button class="action ${estimate ? "danger" : ""}" type="button" data-act="finish" ${run.record.length ? "" : "disabled"}>${label}</button>
+    </div>${run.record.length ? "" : '<p class="sub">จั่วใบแรกก่อนสรุป</p>'}`;
+}
+function tableCard(entry,position,featured=false) {
+  const {name,points,kind,file} = cards[entry.key];
+  const type = cardKinds[kind];
+  const origin = cardSources[entry.source];
+  const tone = points < 0 ? "loss" : points > 0 ? "gain" : "neutral";
+  return `<li class="${featured ? "featured" : ""}">
+    <button class="physicalCard" type="button" data-kind="${kind}" data-info-card="${entry.key}" data-card-source="${entry.source}" data-card-position="${position}" aria-label="${name} · ${type.name} · ${signed(points)} แต้ม · ${origin.name}">
+      <span class="cardTop"><span class="kindBadge" data-kind="${kind}" title="${type.name}" aria-hidden="true">${type.icon}</span><span class="pointBadge" data-tone="${tone}" aria-hidden="true">${signed(points)}</span></span>
+      <img src="${images}cards/${file}" alt="" draggable="false">
+      <span class="cardFoot"><span class="cardName">${name}</span><span class="drawBadge" title="${origin.name}" aria-hidden="true">${origin.icon}</span></span>
+    </button>
+  </li>`;
+}
+function tableCards(entries) {
+  if (!entries.length) return '<div class="emptyTable"><b aria-hidden="true">↻</b>การ์ดจะวางตรงนี้</div>';
+  if (tableMode === "split") {
+    const lanes = [[1,"+ เพิ่ม"],[0,"0 คงเดิม"],[-1,"− ลด"]];
+    return `<div class="splitTable">${lanes.map(([sign,label]) => {
+      const content = entries.map((entry,index) => Math.sign(cards[entry.key].points) === sign ? tableCard(entry,index) : "").join("");
+      return `<section class="lane"><h4>${label}</h4>${content ? `<ul class="laneGrid">${content}</ul>` : '<span class="laneEmpty" aria-label="ยังไม่มี">–</span>'}</section>`;
+    }).join("")}</div>`;
+  }
+  const latest = entries.length - 1;
+  const content = tableMode === "feature"
+    ? tableCard(entries[latest],latest,true) + entries.slice(0,latest).map((entry,index) => tableCard(entry,index)).join("")
+    : entries.map((entry,index) => tableCard(entry,index)).join("");
+  return `<ul class="tableGrid" data-layout="${tableMode}">${content}</ul>`;
+}
+function tablePanel(entries) {
+  const choice = tableModes[tableMode];
+  return `<section class="tablePanel" aria-labelledby="tableTitle">
+    <div class="tableTools"><h3 id="tableTitle">การ์ดบนโต๊ะ</h3>
+      <div class="tableModes" role="group" aria-label="แบบวางการ์ด">
+        ${Object.entries(tableModes).map(([id,{name,icon}]) => `<button type="button" data-table-mode="${id}" aria-pressed="${id === tableMode}"><span aria-hidden="true">${icon}</span> ${name}</button>`).join("")}
+      </div>
+    </div>
+    <div class="tableMeta"><b>${entries.length} ใบ</b><span aria-hidden="true">·</span> ${choice.description}${entries.length ? ' <span aria-hidden="true">·</span> แตะการ์ดเพื่อดูผล' : ""}</div>
+    <div class="felt" id="card-table">${tableCards(entries)}</div>
+    ${entries.length ? '<p class="tableMeta" style="margin-top:7px"><span><b>♧</b> นิสัย</span><span><b>✦</b> ทักษะ</span><span><b>ϟ</b> ความเครียด</span></p>' : ""}
+  </section>`;
+}
+function sampleScene() {
+  const event = encounters.latte;
+  const power = sampleCards.reduce((total,{key}) => total + cards[key].points,0);
+  const actions = `<div class="workactions">
+    <button class="action primary" type="button" data-act="sample-draw"><span aria-hidden="true">↻</span> ลองจั่วจากต้น</button>
+    <button class="action" type="button" data-act="leave-sample">${run.active ? "กลับไปรอบทดลอง" : "เลือกสถานการณ์"}</button>
+  </div>`;
+  return playSurface(event,encounterHeader(event,power,event.name),actions,sampleCards);
+}
+function updateTableMode(choice) {
+  tableMode = choice;
+  try { localStorage.setItem("salary-survival-card-table",choice); } catch { /* Storage is optional. */ }
+  renderBoard();
+  scene.querySelector(`[data-table-mode="${choice}"]`)?.focus({preventScroll:true});
+}
+function setSample(active) {
+  showSample = active;
+  if (modal.open) modal.close();
+  renderBoard();
+  if (!showSample && !run.active) showPicker();
+  else focusScene();
+}
+function showCardInfo(button) {
+  const {name,points,kind,file,detail} = cards[button.dataset.infoCard];
+  const type = cardKinds[kind];
+  const origin = cardSources[button.dataset.cardSource];
+  byId("cardTitle").textContent = name;
+  byId("cardBody").innerHTML = `<img src="${images}cards/${file}" alt="">
+    <div><strong><span aria-hidden="true">${type.icon}</span> ${type.name} · ${signed(points)} แต้ม</strong><p>${detail}</p>
+      <p class="sub"><span aria-hidden="true">${origin.icon}</span> ${origin.name}</p></div>`;
+  cardDialog.showModal();
+  byId("cardTitle").focus({preventScroll:true});
+}
+function animateDraw(origin) {
+  const index = run.record.length - 1;
+  const entry = run.record[index];
+  const placed = scene.querySelector(`[data-card-position="${index}"]`);
+  if (!placed) return;
+  placed.classList.add("is-new");
+  byId("tableAnnounce").textContent = "วาง " + cards[entry.key].name + " · " + signed(cards[entry.key].points) + " แต้ม";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !placed.animate) return;
+  const destination = placed.getBoundingClientRect();
+  const dx = origin.left + origin.width / 2 - destination.left - destination.width / 2;
+  const dy = origin.top + origin.height / 2 - destination.top - destination.height / 2;
+  placed.animate([
+    {transform:`translate(${dx}px,${dy}px) scale(.36)`,opacity:.4,zIndex:2},
+    {transform:"translate(0,0) scale(1.035)",opacity:1,zIndex:2,offset:.84},
+    {transform:"translate(0,0) scale(1)",opacity:1,zIndex:2}
+  ],{duration:360,easing:"cubic-bezier(.2,.8,.22,1)"});
+}
+
+function encounterHeader(event,power,heading,description=event.description) {
+  return `<div class="workhead"><h2 tabindex="-1">${heading}</h2><b aria-label="ความพร้อม ${power} จากเป้าหมาย ${event.target}"><span aria-hidden="true">◎</span> ${signed(power)} / ${event.target}</b></div>
+    <progress class="meter" aria-label="ความพร้อมถึงเป้าหมาย" max="${Math.max(event.target,1)}" value="${event.target ? Math.min(Math.max(power,0),event.target) : 1}"></progress>
+    <p class="sub">${description}</p>`;
+}
+function playSurface(event,info,controls,entries) {
+  return `<div class="playSurface" data-example="${showSample}">
+    <figure class="layoutVisual"><img class="workshot" src="${images}backgrounds/${event.background}" alt="${event.altBackground}"></figure>
+    <div class="encounterInfo">${info}</div>
+    <div class="playControls">${controls}</div>
+    ${tablePanel(entries)}
+  </div>`;
+}
+function workScene(event) {
+  return playSurface(event,encounterHeader(event,currentPower(),event.name),sceneActions(event),run.record);
+}
+function resultScene(event) {
+  const {missing,paid} = run.result;
+  const exit = !missing ? "ผ่านเหตุการณ์" : paid ? "พลาดเป้า · ไปต่อได้" : "จบเดือน · เงินไม่พอ";
+  const outcome = `<div class="notice ${missing ? "warn" : ""}">
+    ${missing ? `<span aria-hidden="true">฿</span> ${paid ? "จ่าย " + cash(paid) : "ยอดที่ต้องจ่าย " + cash(missing)}` : `<span aria-hidden="true">✦</span> ได้ทักษะ <strong>${event.reward}</strong>`}
+    </div>`;
+  const removal = paid && run.record.some(({key}) => key === "coffee") && !run.removal
+    ? '<button class="action" type="button" data-act="remove">เลิก «ติดกาแฟ» ถาวร · ใช้ 1 แต้ม</button>' : "";
+  const removed = run.removal ? '<p class="notice">✓ เลิก «ติดกาแฟ» แล้วในเดือนนี้</p>' : "";
+  const controls = `${outcome}${removed}<div class="workactions">${removal}<button class="action primary" type="button" data-act="reset">↺ ทดลองใหม่</button></div>`;
+  return playSurface(event,encounterHeader(event,currentPower(),exit,event.name),controls,visibleCards());
+}
+function visibleCards() {
+  return showSample ? sampleCards : run.record.filter(({key}) => !run.removal || key !== "coffee");
+}
+function renderBoard() {
+  const entries = visibleCards();
+  const shownMoney = showSample ? 3000 - entries.filter(({source}) => source === "paid").length * 150 : run.money;
+  byId("cash").value = cash(shownMoney);
+  byId("activeCardCount").textContent = entries.length + " ใบ";
+  const stressLog = showSample ? sampleCards : run.record;
+  byId("stressCount").textContent = stressLog.filter(({key}) => cards[key].kind === "stress").length + " ครั้ง";
+  byId("sample").setAttribute("aria-pressed",String(showSample));
+  scene.innerHTML = showSample ? sampleScene() : !run.active ? baseScene() : run.result ? resultScene(encounters[run.active]) : workScene(encounters[run.active]);
+}
+function updateBoardLayout(next,save=true) {
+  boardMode = next;
+  if (save) {
+    try { localStorage.setItem("salary-survival-board-layout",next); } catch { /* Storage is optional. */ }
+  }
+  byId("dashboard").dataset.board = next;
+  byId("layoutButtons").querySelectorAll("[data-board-mode]").forEach(button => {
+    button.setAttribute("aria-pressed",String(button.dataset.boardMode === next));
+  });
+  const index = boardOrder.indexOf(next);
+  byId("layoutCount").value = (index + 1) + " / " + boardOrder.length;
+  byId("layoutCaption").textContent = boardModes[next].description;
+}
+function stepBoard(delta) {
+  const next = (boardOrder.indexOf(boardMode) + delta + boardOrder.length) % boardOrder.length;
+  updateBoardLayout(boardOrder[next]);
+}
+function showSupport(topic) {
+  const titles = {life:"สมุดชีวิต",history:"ประวัติ",rules:"วิธีเล่น"};
+  const entries = visibleCards();
+  let content = "";
+  if (topic === "life") {
+    content = entries.length
+      ? `<p class="sub">รายการบนโต๊ะใน${showSample ? "ภาพตัวอย่าง" : "รอบทดลองนี้"}</p><ul class="supportList">${entries.map(({key}) => {
+        const item = cards[key];
+        const kind = cardKinds[item.kind];
+        return `<li><span aria-hidden="true">${kind.icon}</span> ${item.name} · ${signed(item.points)} แต้ม</li>`;
+      }).join("")}</ul>` : '<p>ยังไม่มีรายการบนโต๊ะ</p>';
+  } else if (topic === "history") {
+    const learned = showSample ? sampleCards : run.record;
+    content = learned.length ? `<ol class="supportList">${learned.map(({key,source}) =>
+      `<li>${cardSources[source].name} · ${cards[key].name} · ${signed(cards[key].points)} แต้ม</li>`
+    ).join("")}</ol>` : '<p>ยังไม่มีการจั่วในรอบทดลอง</p>';
+  } else {
+    content = '<ol class="supportList"><li>เลือกสถานการณ์จากหน้าต่าง</li><li>จั่วใบแรกเพื่อเริ่มรับมือ แตะการ์ดเพื่อดูผล</li><li>ดูความพร้อมเทียบเป้าหมายก่อนสรุปผล</li></ol>';
+  }
+  byId("supportTitle").textContent = titles[topic];
+  byId("supportBody").innerHTML = content;
+  byId("supportDialog").showModal();
+  byId("supportTitle").focus({preventScroll:true});
+}
+function focusScene() {
+  (scene.querySelector("h2[tabindex]") || scene.querySelector("button"))?.focus({preventScroll:true});
+}
+function reset() {
+  showSample = false;
+  run = defaultState();
+  renderBoard();
+  showPicker();
+}
+modal.addEventListener("click",event => {
+  const layoutButton = event.target.closest("[data-mode]");
+  const scenarioButton = event.target.closest("[data-scenario]");
+  if (layoutButton) {
+    mode = layoutButton.dataset.mode;
+    try { localStorage.setItem("salary-survival-visual-picker",mode); } catch { /* Storage is optional. */ }
+    renderModal();
+  } else if (scenarioButton) {
+    selected = scenarioButton.dataset.scenario;
+    renderModal();
+    variants.querySelector(`[data-scenario="${selected}"]`)?.focus({preventScroll:true});
+  }
+});
+byId("close").addEventListener("click",() => closePicker(byId("open")));
+modal.addEventListener("cancel",event => {
+  event.preventDefault();
+  closePicker(byId("open"));
+});
+byId("start").addEventListener("click",() => {
+  if (!selected) return;
+  showSample = false;
+  if (run.active !== selected || run.result) {
+    run = defaultState();
+    run.active = selected;
+  }
+  renderBoard();
+  modal.close();
+  focusScene();
+});
+function exportChoice(choice,filename) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(choice,null,2)],{type:"application/json"}));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+byId("save").addEventListener("click",() => {
+  const choice = {project:"Salary Survival",area:"หน้าต่างเลือกสถานการณ์",layout:mode,name:modes[mode]};
+  exportChoice(choice,"salary-survival-scenario-layout.json");
+  byId("picked").textContent = "บันทึกแบบ " + modes[mode];
+});
+byId("sample").addEventListener("click",() => setSample(!showSample));
+byId("sample-from-picker").addEventListener("click",() => setSample(true));
+byId("close-card").addEventListener("click",() => cardDialog.close());
+byId("export-layout").addEventListener("click",() => {
+  const choice = {
+    project:"Salary Survival", board:{layout:boardMode,name:boardModes[boardMode].name},
+    scenario:{layout:mode,name:modes[mode]}, table:{layout:tableMode,name:tableModes[tableMode].name},
+    notes:byId("layoutNotes").value.trim()
+  };
+  exportChoice(choice,"salary-survival-uxui-choice.json");
+  byId("tableFeedback").textContent = "ส่งออกแบบ " + boardModes[boardMode].name + " แล้ว";
+});
+byId("layoutButtons").addEventListener("click",event => {
+  const control = event.target.closest("[data-board-mode]");
+  if (control) updateBoardLayout(control.dataset.boardMode);
+});
+byId("previousLayout").addEventListener("click",() => stepBoard(-1));
+byId("nextLayout").addEventListener("click",() => stepBoard(1));
+byId("layoutNotes").addEventListener("input",event => {
+  try { localStorage.setItem("salary-survival-layout-notes",event.target.value); } catch { /* Storage is optional. */ }
+});
+byId("dashboard").addEventListener("click",event => {
+  const control = event.target.closest("[data-support]");
+  if (control) showSupport(control.dataset.support);
+});
+byId("close-support").addEventListener("click",() => byId("supportDialog").close());
+byId("open").addEventListener("click",showPicker);
+byId("reset").addEventListener("click",reset);
+scene.addEventListener("click",event => {
+  const tableButton = event.target.closest("[data-table-mode]");
+  const cardButton = event.target.closest("[data-info-card]");
+  if (tableButton) {
+    updateTableMode(tableButton.dataset.tableMode);
+    return;
+  }
+  if (cardButton) {
+    showCardInfo(cardButton);
+    return;
+  }
+  const actionButton = event.target.closest("button[data-act]");
+  const command = actionButton?.dataset.act;
+  if (!command) return;
+  if (command === "open") { showPicker(); return; }
+  if (command === "reset") { reset(); return; }
+  if (command === "leave-sample") { setSample(false); return; }
+  if (command === "sample-draw") {
+    const origin = actionButton.getBoundingClientRect();
+    showSample = false;
+    run = defaultState();
+    run.active = "latte";
+    run.record.push({key:encounters.latte.factors[0],source:"free"});
+    renderBoard();
+    animateDraw(origin);
+    scene.querySelector('[data-act="try"]')?.focus({preventScroll:true});
+    return;
+  }
+  const current = encounters[run.active];
+  let drawOrigin = null;
+  if (command === "try" && !showSample && !run.result && run.record.length < current.factors.length) {
+    const source = run.record.length >= current.free ? "paid" : "free";
+    if (source === "paid") {
+      if (run.money < 150) return;
+      run.money -= 150;
+    }
+    drawOrigin = actionButton.getBoundingClientRect();
+    run.record.push({key:current.factors[run.record.length],source});
+  } else if (command === "finish" && run.record.length && !run.result) {
+    const missing = due(current,currentPower());
+    const paid = missing <= run.money ? missing : 0;
+    run.money -= paid;
+    run.result = {missing,paid};
+  } else if (command === "remove") {
+    run.removal = "ติดกาแฟ";
+  }
+  renderBoard();
+  if (drawOrigin) animateDraw(drawOrigin);
+  const next = scene.querySelector(`[data-act="${command}"]:not(:disabled)`);
+  if (next) next.focus({preventScroll:true});
+  else focusScene();
+});
+updateBoardLayout(boardMode,false);
+renderBoard();
+</script>
+</body>
+</html>
