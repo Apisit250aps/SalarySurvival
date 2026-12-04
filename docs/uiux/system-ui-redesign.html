@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Salary Survivor · ออกแบบเมนูในเกม</title>
+  <style>
+    @font-face {
+      font-family: Itim;
+      src: url("../../game/fonts/Itim-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+    :root {
+      --ink: #292923;
+      --muted: #615e50;
+      --pine: #244840;
+      --pine-dark: #17332e;
+      --paper: #fff9ed;
+      --canvas: #ece6d9;
+      --line: #d6c7ae;
+      --mint: #b8dcc2;
+      --peach: #ffd19f;
+      --clay: #862f2c;
+      --coral: #f5c5b1;
+      --shadow: #372b1d2b;
+      --caption: 15px;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font: 16px/1.48 Itim, Tahoma, sans-serif }
+    h1, h2, h3, p, figure, dl, dd { margin: 0 }
+    a { color: var(--pine); text-underline-offset: 3px }
+    img { display: block; max-width: 100% }
+    button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation }
+    button:disabled { cursor: default; opacity: .58 }
+    :focus-visible { outline: 3px solid #a44823; outline-offset: 3px }
+    [hidden] { display: none !important }
+    .wrap { width: min(1330px, calc(100% - 64px)); margin-inline: auto }
+
+    .top { background: var(--pine-dark); color: var(--paper) }
+    .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 68px }
+    .brand { width: 132px; padding-block: 7px }
+    .top a { color: #e0f0d6; font-size: var(--caption) }
+    .preview-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; padding-block: 25px 18px }
+    .preview-head h1 { font-size: clamp(31px, 4.1vw, 55px); font-weight: 400; line-height: 1.04; letter-spacing: -.035em }
+    .preview-head p { color: var(--muted); margin-top: 7px }
+    .segmented { display: flex; padding: 4px; gap: 4px; flex: none; background: #ded5c2; border: 1px solid #cfc1a8; border-radius: 13px }
+    .segmented button { padding: 8px 13px; border: 0; border-radius: 8px; background: transparent; min-height: 41px }
+    .segmented button[aria-pressed="true"] { background: var(--pine); color: var(--paper); box-shadow: 0 2px 0 #152e27 }
+    .preview-nav { display: flex; gap: 5px; flex-wrap: wrap; border-bottom: 1px solid #bdad93 }
+    .preview-nav button {
+      min-height: 43px; padding: 7px 13px; background: transparent; border: 1px solid transparent;
+      border-bottom: 3px solid transparent; border-radius: 8px 8px 0 0;
+    }
+    .preview-nav button:hover { background: #f4eddd }
+    .preview-nav button[aria-current="page"] { background: var(--paper); border-inline-color: var(--line); border-top-color: var(--line); border-bottom-color: var(--pine); color: var(--pine) }
+    .design-note { color: var(--muted); margin-block: 10px 20px; font-size: var(--caption) }
+    .icon {
+      width: 19px; height: 19px; flex: 0 0 19px;
+      display: inline-block; object-fit: contain; filter: brightness(0);
+    }
+    .action.primary .icon, .action.danger .icon, .rail .icon { filter: brightness(0) invert(1) }
+    .rail-nav button[aria-current="page"] .icon, .book .rail .icon { filter: brightness(0) }
+    .book .rail-nav button[aria-current="page"] .icon { filter: brightness(0) invert(1) }
+    .action {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 43px;
+      padding: 7px 14px; border: 1px solid #bcad91; border-radius: 10px;
+      background: #fdf6e7; color: var(--ink); box-shadow: 0 2px 0 #cbbb9e66; text-align: center;
+    }
+    .action:hover:not(:disabled) { background: #f3e7ce }
+    .action.primary { background: var(--pine); border-color: var(--pine); color: var(--paper); box-shadow: 0 2px 0 var(--pine-dark) }
+    .action.primary:hover:not(:disabled) { background: #305950 }
+    .action.danger { background: #973e35; border-color: #7d2f28; color: #fff9f0; box-shadow: 0 2px 0 #6d2924 }
+    .action.danger:hover:not(:disabled) { background: #7d3029 }
+    .action.ghost { background: transparent; box-shadow: none }
+    .action.small { min-height: 42px; padding: 6px 11px; font-size: var(--caption) }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px }
+    .status {
+      display: flex; align-items: center; gap: 9px; padding: 10px 13px; margin-block: 12px 4px;
+      color: var(--pine-dark); border: 1px solid #96b4a0; border-radius: 8px; background: #dce9d8;
+    }
+
+    .stage { position: relative; isolation: isolate; overflow: hidden; min-height: 592px; border: 1px solid #423c2f; border-radius: 0 16px 16px 16px; background: #243c34 }
+    .stage-art {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      object-position: 70% 48%; z-index: -3;
+    }
+    .stage::before { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, #15342eec, #15342ecf 24%, #1a332635 68%, #1a332660) }
+    .layout { display: grid; grid-template-columns: minmax(205px, .38fr) minmax(0, 1fr); align-items: stretch; min-height: inherit }
+    .rail { padding: 32px 20px 30px 29px; color: #fff7e8; display: flex; flex-direction: column; gap: 27px }
+    .rail .brand { width: 151px }
+    .rail-heading { color: #bce0c9; font-size: var(--caption) }
+    .rail strong { display: block; color: #fff5df; font-weight: 400; font-size: clamp(32px, 4.3vw, 55px); line-height: 1.05; margin-block: 3px 9px }
+    .rail p { color: #e9e2cf }
+    .rail-progress { display: flex; align-items: center; gap: 4px; max-width: 162px; margin-bottom: 7px }
+    .rail-progress i { height: 5px; border-radius: 5px; background: #ffffff43; flex: 1 }
+    .rail-progress i.done { background: #bfdcba }
+    .rail-nav { display: grid; gap: 4px; align-content: start }
+    .rail-nav button {
+      min-height: 43px; display: flex; gap: 9px; align-items: center; text-align: left; padding: 8px 10px;
+      border-radius: 8px; border: 1px solid transparent; background: transparent;
+    }
+    .rail-nav button:hover { background: #c9e3c31f }
+    .rail-nav button[aria-current="page"] { background: #eef2d7; color: var(--pine-dark); border-color: #b7c79c }
+    .rail-nav button:focus-visible { outline-color: var(--peach) }
+    .rail .return { margin-top: auto; color: #fff7e8; align-self: start; border-color: #ffefcf80 }
+    .rail .return:hover { background: #fff8e41a }
+
+    .paper {
+      --paper-cut: 17px;
+      min-width: 0; margin: 28px 29px 28px 2px; position: relative; padding: 24px 27px 25px;
+      background:
+        repeating-linear-gradient(0deg, #ac875009 0 1px, transparent 1px 29px),
+        var(--paper);
+      border: 1px solid #aa9679; border-radius: 12px 0 11px 11px;
+      clip-path: polygon(0 0, calc(100% - var(--paper-cut)) 0, 100% var(--paper-cut), 100% 100%, 0 100%);
+      box-shadow: inset 0 0 0 4px #f5ebd7;
+    }
+    .paper::before { content: ""; width: var(--paper-cut); height: var(--paper-cut); position: absolute; top: 0; right: 0; border-bottom: 1px solid #b6a181; border-left: 1px solid #b6a181; background: #ead8b7 }
+    .paper-head { display: flex; gap: 12px; justify-content: space-between; align-items: start; border-bottom: 1px dashed #b9a786; margin-bottom: 15px; padding-bottom: 12px }
+    .paper-head h2 { font-size: clamp(26px, 3.3vw, 43px); line-height: 1.08; font-weight: 400; letter-spacing: -.035em }
+    .paper-head p { color: var(--muted); margin-top: 4px }
+    .tab-tag { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; border-radius: 5px; background: var(--peach); padding: 5px 9px; color: #603c2b; font-size: var(--caption) }
+    .paper-foot { margin-top: 19px; display: flex; align-items: center; justify-content: space-between; gap: 9px; flex-wrap: wrap; padding-top: 12px; border-top: 1px dashed #b9a786 }
+    .paper-foot > p { color: var(--muted); font-size: var(--caption) }
+
+    .slots { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px }
+    .slot {
+      position: relative; min-width: 0; display: flex; flex-direction: column; padding: 6px;
+      border: 1px solid #ccb99a; border-radius: 9px; background: #fffdf5; box-shadow: 0 3px 0 #deceb2;
+    }
+    .slot .slot-body { padding: 9px 7px 6px; flex: 1; display: flex; flex-direction: column; gap: 5px }
+    .slot h3 { font-weight: 400; line-height: 1.19; font-size: clamp(17px, 1.55vw, 22px) }
+    .slot .details { color: var(--muted); font-size: var(--caption); line-height: 1.25 }
+    .slot .action { margin-top: auto; align-self: start }
+    .slot .money { margin-top: 1px; font-size: 20px; color: var(--pine); line-height: 1.15 }
+    .slot .thumbnail { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 5px }
+    .slot-placeholder {
+      display: grid; place-items: center; width: 100%; aspect-ratio: 16/9; border-radius: 5px;
+      border: 1px dashed #cbbb9e; color: #826b4d; background: #f6ecd7;
+    }
+    .slot-placeholder .icon { width: 34px; height: 34px; opacity: .52; flex-basis: auto }
+    .slot .type {
+      position: absolute; left: 10px; top: 10px; padding: 2px 7px; border-radius: 5px;
+      background: var(--peach); color: #503422; font-size: 13px;
+    }
+    .slot .type.auto { background: var(--mint); color: var(--pine-dark) }
+    .slot + .slot .slot-body p { overflow-wrap: anywhere }
+
+    .settings { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px }
+    .section-title { font-weight: 400; font-size: 24px; color: var(--pine); padding-bottom: 7px; border-bottom: 1px solid var(--line); margin-bottom: 9px; display: flex; gap: 7px; align-items: center }
+    .setting { margin-bottom: 10px }
+    .setting label { display: flex; justify-content: space-between; gap: 7px; align-items: baseline }
+    .setting output { color: var(--pine); font-variant-numeric: tabular-nums }
+    input[type="range"] { appearance: none; width: 100%; padding: 0; margin: 3px 0 0; height: 30px; background: transparent; cursor: pointer }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 12px; border-radius: 7px; border: 1px solid #b49f79;
+      background: linear-gradient(90deg, #80b496 var(--level), #e5d7bc var(--level));
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none; width: 20px; height: 20px; margin-top: -5px; border-radius: 7px;
+      border: 2px solid #61432e; background: var(--peach); box-shadow: 0 2px 0 #62452d44;
+    }
+    input[type="range"]::-moz-range-track { height: 10px; border: 1px solid #b49f79; border-radius: 7px; background: #e5d7bc }
+    input[type="range"]::-moz-range-progress { height: 10px; border-radius: 7px; background: #80b496 }
+    input[type="range"]::-moz-range-thumb { width: 17px; height: 17px; border: 2px solid #61432e; border-radius: 7px; background: var(--peach) }
+    .check-row { display: flex; gap: 8px; min-height: 42px; align-items: center; cursor: pointer }
+    .check-row input { width: 19px; height: 19px; margin: 0; accent-color: var(--pine) }
+    .settings audio { display: none }
+
+    .preview-list { display: grid; gap: 8px }
+    .preview-row, .history-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--line); padding-block: 8px }
+    .history-row { display: grid; grid-template-columns: 85px minmax(0,1fr) auto }
+    .history-row strong { font-weight: 400; color: var(--pine); text-align: right }
+    .history-row time { font-size: var(--caption); color: var(--muted) }
+    .guide-list { padding-inline-start: 22px; margin: 0; display: grid; gap: 10px }
+    kbd { font-family: inherit; background: #eadac1; border-radius: 5px; padding: 2px 6px }
+
+    .stage.book { background: #302c22 }
+    .book .stage-art { opacity: .32; object-position: 72% center }
+    .stage.book::before { background: #3d2a2463 }
+    .book .layout {
+      grid-template-columns: minmax(235px,.37fr) minmax(0,1fr); min-height: auto;
+      margin: 24px; border: 1px solid #b59b74; border-radius: 15px; padding: 8px;
+      background: #bfa181; box-shadow: 0 10px 15px #1f1c17a0;
+    }
+    .book .rail { background: #f2e4ca; color: var(--ink); border-radius: 9px 0 0 9px; padding: 21px; gap: 14px; box-shadow: inset -9px 0 16px -10px #795d3c }
+    .book .rail .brand { background: var(--pine); border-radius: 7px; margin-inline: -2px; padding: 6px 10px; width: 121px }
+    .book .rail strong, .book .rail p, .book .rail-heading { color: var(--pine) }
+    .book .rail strong { font-size: 39px }
+    .book .rail-progress i { background: #d5c19e }
+    .book .rail-progress i.done { background: #59987c }
+    .book .rail-nav { border-top: 1px solid #c4ab84; padding-top: 9px }
+    .book .rail-nav button[aria-current="page"] { background: var(--pine); color: var(--paper); border-color: var(--pine) }
+    .book .rail .return { color: var(--pine); border-color: #bc9f75 }
+    .book .paper { margin: 0; border: 0; border-radius: 0 9px 9px 0; clip-path: none; box-shadow: inset 8px 0 14px -12px #986f43; background-color: #fffbf0 }
+    .book .paper::before { display: none }
+    .book .slots { display: flex; flex-direction: column; gap: 0 }
+    .book .slot {
+      display: grid; grid-template-columns: minmax(92px, 23%) minmax(0,1fr); align-items: center; gap: 9px;
+      padding: 8px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; box-shadow: none;
+    }
+    .book .slot .thumbnail, .book .slot-placeholder { aspect-ratio: 16/9; max-height: 83px }
+    .book .slot .slot-body { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px 8px; padding: 2px 5px }
+    .book .slot h3, .book .slot .details, .book .slot .money { grid-column: 1 }
+    .book .slot .action { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0 }
+    .book .slot .type { top: 10px; left: 3px }
+
+    .scene-stage { min-height: 592px; display: grid; align-items: end; position: relative; padding: 23px 27px; color: var(--paper) }
+    .scene-stage .scene-back { align-self: start; justify-self: end; color: #fff7e8; border-color: #e3cba9; background: #263b32e8 }
+    .scene-stage::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(90deg, #132d2650, #2632281c 60%, #1831283a), linear-gradient(0deg, #172a23b5, transparent 45%);
+    }
+    .scene-stage .worker { position: absolute; width: min(46%, 490px); bottom: 12px; left: 3%; z-index: -1; max-height: 89%; object-fit: contain; object-position: bottom left; filter: drop-shadow(0 3px 4px #142b2650) }
+    .scene-entry { display: flex; justify-content: end; padding-bottom: 6px }
+    .scene-card { width: min(100%, 590px); color: var(--ink); background: var(--paper); border: 1px solid #9e896c; border-radius: 12px 12px 5px 12px; padding: 21px 24px; box-shadow: 0 7px 0 var(--shadow) }
+    .scene-card h2 { font-size: clamp(27px,3.4vw,44px); font-weight: 400; line-height: 1.1; margin-bottom: 10px }
+    .scene-card .tagline { font-size: 21px; line-height: 1.35; min-height: 55px }
+    .scene-card .caption { font-size: var(--caption); color: var(--muted) }
+    .scene-card .actions { justify-content: end; margin-top: 14px }
+    .scene-toggle { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-bottom: 13px }
+    .scene-toggle button[aria-pressed="true"] { background: var(--pine); color: var(--paper); border-color: var(--pine) }
+    .scene-stage.book .scene-card { border-radius: 3px; background: #fff5de; border-left: 4px solid #d29461 }
+    .scene-stage.book .scene-art { opacity: 1 }
+    .receipt {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px 15px;
+      margin-block: 12px 0; padding-block: 11px; border-block: 1px dashed #b8a584;
+    }
+    .receipt dt { color: var(--muted) }
+    .receipt dd { color: var(--pine-dark); justify-self: end }
+
+    dialog { width: min(462px, calc(100% - 36px)); color: var(--ink); background: var(--paper); border: 0; border-radius: 10px; padding: 23px; box-shadow: 0 13px 45px #1e231b65; font: inherit }
+    dialog::backdrop { background: #152520bb }
+    dialog h2 { font-size: 30px; line-height: 1.12; font-weight: 400 }
+    dialog p { margin-block: 9px 13px; color: var(--muted) }
+    dialog .actions { justify-content: end; margin-top: 16px }
+    .confirm-symbol { background: var(--coral); color: var(--clay); border-radius: 8px; padding: 7px; display: inline-flex; margin-bottom: 10px }
+    .decision-record { display: flex; flex-wrap: wrap; gap: 4px 10px; border-block: 1px dashed #c5b395; padding: 7px 0; margin-block: 10px }
+    .decision-record strong { font-weight: 400; color: var(--pine) }
+    .game-context .scene-card { width: min(530px,100%) }
+    .game-context .scene-entry { justify-content: start }
+
+    @media (max-width: 960px) {
+      .wrap { width: calc(100% - 36px) }
+      .layout { grid-template-columns: minmax(155px,.36fr) minmax(0,1fr) }
+      .rail { padding: 20px 12px; gap: 16px }
+      .rail .brand { width: 110px }
+      .rail-nav button { min-height: 41px }
+      .paper { margin: 16px 16px 16px 0; padding: 20px 17px }
+      .book .layout { grid-template-columns: minmax(155px,.34fr) minmax(0,1fr); margin: 12px }
+      .book .rail { padding: 15px }
+      .settings { gap: 10px }
+      .stage, .scene-stage { min-height: 480px }
+    }
+    @media (max-width: 720px) {
+      .wrap { width: calc(100% - 24px) }
+      .preview-head { align-items: start; flex-direction: column; gap: 12px; padding-block: 16px 12px }
+      .top-inner { min-height: 55px }
+      .top .brand { width: 103px }
+      .preview-nav button { padding-inline: 8px; min-height: 42px }
+      .layout, .book .layout { grid-template-columns: minmax(0,1fr) }
+      .book .layout { margin: 8px }
+      .rail, .book .rail { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 4px 8px; padding: 14px 13px 7px }
+      .rail .brand, .rail-nav { display: none }
+      .rail strong, .book .rail strong { font-size: 34px }
+      .rail .return { margin-top: 0; align-self: center }
+      .paper { margin: 7px 9px 9px; padding: 16px 12px }
+      .book .rail { border-radius: 7px 7px 0 0 }
+      .book .paper { border-radius: 0 0 7px 7px }
+      .paper-head { gap: 6px }
+      .paper-head p { font-size: var(--caption) }
+      .settings { grid-template-columns: minmax(0,1fr) }
+      .slots { grid-template-columns: repeat(2,minmax(0,1fr)) }
+      .slot .type { font-size: 12px }
+      .scene-stage { min-height: 506px; padding: 12px 10px }
+      .scene-stage .worker { width: 64%; top: 10px; bottom: auto; max-height: 58% }
+      .scene-card { padding: 14px }
+      .scene-card .tagline { min-height: 0; font-size: 18px }
+    }
+    @media (max-width: 420px) {
+      .slots { grid-template-columns: minmax(0,1fr) }
+      .slot .thumbnail, .slot-placeholder { aspect-ratio: 2.4/1 }
+      .slot .slot-body { gap: 3px }
+      .book .slot { grid-template-columns: minmax(66px, 25%) minmax(0,1fr) }
+      .book .slot .slot-body { display: flex }
+      .book .slot .action { align-self: start }
+      .paper-head { flex-wrap: wrap }
+      .history-row { grid-template-columns: 66px minmax(0,1fr) auto }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <img class="brand" src="../../game/images/gui/salary-wordmark.webp" alt="Salary Survivor">
+      <a href="../../productions/images/gui/engine-ui-audit.md">จุดที่พบในเกม</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <header class="preview-head">
+      <div>
+        <h1>ออกแบบเมนูในเกม</h1>
+        <p>ต้นแบบกดเล่นได้ · ใช้ข้อมูลรอบเล่นจำลอง</p>
+      </div>
+      <div class="segmented" aria-label="เลือกแนวภาพ">
+        <button type="button" data-action="design" data-value="folder" aria-pressed="true">แฟ้มสิ้นเดือน</button>
+        <button type="button" data-action="design" data-value="book" aria-pressed="false">สมุดรายจ่าย</button>
+      </div>
+    </header>
+    <nav class="preview-nav" id="preview-nav" aria-label="เลือกหน้าตัวอย่าง"></nav>
+    <div class="status" id="preview-status" role="status" hidden></div>
+    <div id="preview"></div>
+    <p class="design-note" id="design-note"></p>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-detail"></dialog>
+
+  <script>
+    "use strict";
+
+    const images = "../../game/images/";
+    const icons = "../../game/gui/icons/";
+    const room = images + "backgrounds/rental-room.webp";
+    const street = images + "backgrounds/bangkok-morning.webp";
+    const desk = images + "gui/main-menu.webp";
+    const wordmark = images + "gui/salary-wordmark.webp";
+    const soundtrack = "../../game/audio/";
+    const preview = document.querySelector("#preview");
+    const previewNav = document.querySelector("#preview-nav");
+    const status = document.querySelector("#preview-status");
+    const dialog = document.querySelector("#confirm");
+    const views = [
+      ["settings", "ตั้งค่า", "settings"],
+      ["save", "บันทึก", "save"],
+      ["load", "โหลด", "deck"],
+      ["confirm", "ยืนยัน", "alert"],
+      ["morning", "เช้าวันแรก", "calendar"],
+      ["ending", "ฉากจบ", "wallet"],
+      ["guide", "คู่มือ", "help"],
+    ];
+    const innerNav = views.filter(([id]) => ["settings", "save", "load", "guide"].includes(id));
+    const initialRun = { week: 2, money: 2350, title: "กาแฟแก้วละร้อย", image: "cards/encounters/latte.webp" };
+    const slots = [
+      { week: 1, money: 3000, title: "ต้นเดือน", image: "backgrounds/bangkok-morning.webp", time: "4 ธ.ค. · 08:42" },
+      null,
+      { week: 2, money: 2500, title: "ร้านข้าวประจำปิด", image: "cards/encounters/shop_closed.webp", time: "4 ธ.ค. · 09:05" },
+    ];
+    const storyLines = {
+      payday: [
+        ["แจ้งเตือนธนาคาร", "เงินเดือนเข้า +25,000 บาท", "happy", "08:30"],
+        ["มนุษย์เงินเดือน", "รอดแล้ว! เดือนนี้เราเก่งกว่าที่คิดนะ", "happy", "08:30"],
+        ["แจ้งเตือนธนาคาร", "ค่าเช่าห้อง −6,500 บาท", "shocked", "08:31"],
+        ["มนุษย์เงินเดือน", "เดี๋ยว ขอให้ดีใจครบหนึ่งนาทีก่อนได้ไหม", "shocked", "08:31"],
+      ],
+      stopped: [
+        ["", "คุณเปิดรายชื่อผู้ติดต่อ เลื่อนลงไปแล้วเลื่อนกลับมาที่ชื่อเดิม", "tired", "22:47"],
+        ["มนุษย์เงินเดือน", "แม่... เดือนนี้ขอยืมก่อนนะ", "tired", "22:47"],
+        ["", "ปลายสายเงียบไปครู่หนึ่ง ก่อนถามว่ากินข้าวหรือยัง", "tired", "22:47"],
+      ],
+    };
+    const designNames = {
+      folder: "แฟ้มสิ้นเดือน · วางหน้ากระดาษบนฉากและให้ภาพพรีวิวช่วยจำรอบเล่น",
+      book: "สมุดรายจ่าย · ใช้สารบัญกับแถวบันทึกเพื่อเทียบยอดและเวลาตามแนวอ่านเดียว",
+    };
+
+    let design = "folder";
+    let view = "save";
+    let run = { ...initialRun };
+    let settings = { music: 70, sound: 85, mute: false, transitions: true };
+    let story = "payday";
+    let line = 0;
+    let summary = false;
+    let guide = "controls";
+    let pending = null;
+    let sound = null;
+    let soundKind = "";
+
+    function icon(name) {
+      return `<img class="icon" src="${icons}${name}.png" aria-hidden="true" alt="">`;
+    }
+
+    function action(label, command, { value = "", glyph = "", look = "", disabled = false } = {}) {
+      return `<button type="button" class="action ${look}" data-action="${command}" data-value="${value}" ${disabled ? "disabled" : ""}>${glyph ? icon(glyph) : ""}${label}</button>`;
+    }
+
+    function baht(value) {
+      return "฿" + value.toLocaleString("th-TH");
+    }
+
+    function navItems(items, withIcons = false) {
+      return items.map(([id, title, glyph]) =>
+        `<button type="button" data-action="view" data-value="${id}" ${id === view ? 'aria-current="page"' : ""}>${withIcons ? icon(glyph) : ""}${title}</button>`,
+      ).join("");
+    }
+
+    function panel(title, description, tag, content, footer = "") {
+      return `<article class="paper" aria-labelledby="view-title">
+        <header class="paper-head"><div>
+          <h2 id="view-title" tabindex="-1">${title}</h2>
+          ${description ? `<p>${description}</p>` : ""}
+        </div>${tag ? `<span class="tab-tag">${tag}</span>` : ""}</header>
+        ${content}
+        ${footer ? `<footer class="paper-foot">${footer}</footer>` : ""}
+      </article>`;
+    }
+
+    function rail() {
+      return `<aside class="rail" aria-label="รอบเล่นและเมนู">
+        <img class="brand" src="${wordmark}" alt="Salary Survivor">
+        <div>
+          <p class="rail-heading">เงินคงเหลือในรอบนี้</p>
+          <strong>${baht(run.money)}</strong>
+          <span class="rail-progress" aria-hidden="true">${Array.from({length: 4}, (_, i) => `<i class="${i < run.week ? "done" : ""}"></i>`).join("")}</span>
+          <p>สัปดาห์ ${run.week} / 4</p>
+        </div>
+        <nav class="rail-nav" aria-label="เมนูในเกม">${navItems(innerNav, true)}</nav>
+        <button type="button" class="action return ghost" data-action="view" data-value="game">${icon("advance")}กลับไปเล่น</button>
+      </aside>`;
+    }
+
+    function saveSlot(slot, index, loading) {
+      const number = index + 1;
+      const title = slot ? slot.title : "ช่องว่าง";
+      const thumb = slot
+        ? `<img class="thumbnail" src="${images}${slot.image}" alt="">`
+        : `<span class="slot-placeholder">${icon("save")}</span>`;
+      const details = slot ? `สัปดาห์ ${slot.week} · ${slot.time}` : "ยังไม่เคยบันทึก";
+      const label = loading ? (slot ? "โหลดรอบนี้" : "ยังโหลดไม่ได้") : (slot ? "บันทึกทับ" : "บันทึกที่นี่");
+      return `<article class="slot">
+        ${thumb}
+        <span class="type ${slot?.savedNow ? "auto" : ""}">ช่อง ${number}</span>
+        <div class="slot-body">
+          <h3>${title}</h3>
+          <p class="details">${details}</p>
+          ${slot ? `<p class="money">${baht(slot.money)}</p>` : ""}
+          ${action(label, loading ? "load-slot" : "save-slot", {
+            value: index, disabled: loading && !slot, look: !loading && !slot ? "small primary" : "small",
+            glyph: loading ? "advance" : "save",
+          })}
+        </div>
+      </article>`;
+    }
+
+    function savedPanel() {
+      const loading = view === "load";
+      return panel(
+        loading ? "โหลดรอบเล่น" : "บันทึกรอบเล่น",
+        loading ? "เลือกภาพและช่วงที่อยากกลับไปเล่นต่อ" : "เก็บเงินและความคืบหน้าของรอบนี้ไว้เล่นต่อ",
+        loading ? icon("deck") + " เลือกรอบ" : icon("save") + " บันทึกด้วยตนเอง",
+        `<div class="slots">${slots.map((slot, index) => saveSlot(slot, index, loading)).join("")}</div>`,
+        loading
+          ? `<p>ข้อมูลรอบตัวอย่างในต้นแบบ</p><div class="actions">${action("กลับไปเล่น", "view", {value: "game"})}</div>`
+          : `<p>รอบที่กำลังเล่น · สัปดาห์ ${run.week} · ${baht(run.money)}</p><div class="actions">${action("ดูรอบที่บันทึกไว้", "view", {value: "load", glyph: "deck"})}</div>`,
+      );
+    }
+
+    function level(key, name) {
+      return `<div class="setting">
+        <label for="level-${key}">${name}<output id="value-${key}" for="level-${key}">${settings[key]}%</output></label>
+        <input id="level-${key}" name="${key}" data-level="${key}" type="range" min="0" max="100" step="5" value="${settings[key]}" style="--level:${settings[key]}%">
+      </div>`;
+    }
+
+    function settingsPanel() {
+      return panel("ตั้งค่าเกม", "ปรับเสียงและการแสดงผลให้เข้ากับการเล่นของคุณ", icon("settings") + " ระหว่างเล่น",
+        `<div class="settings">
+          <section>
+            <h3 class="section-title">${icon("wallet")}เสียง</h3>
+            ${level("music","เพลงประกอบ")}
+            ${level("sound","เสียงเอฟเฟกต์")}
+            <div class="actions">
+              ${action("ฟังเพลงตัวอย่าง", "sample", {value: "music", look: "small"})}
+              ${action("ฟังเสียงการ์ด", "sample", {value: "sound", look: "small"})}
+            </div>
+            <label class="check-row"><input type="checkbox" data-setting="mute" ${settings.mute ? "checked" : ""}>ปิดเสียงทั้งหมด</label>
+          </section>
+          <section>
+            <h3 class="section-title">${icon("calendar")}การแสดงผล</h3>
+            <label class="check-row"><input type="checkbox" data-setting="transitions" ${settings.transitions ? "checked" : ""}>แสดงภาพเคลื่อนไหวตอนเปลี่ยนหน้า</label>
+          </section>
+        </div>`,
+        `<p>ค่าที่ปรับมีผลกับตัวอย่างในหน้านี้</p><div class="actions">${action("คืนค่าเริ่มต้น", "reset-settings", {look: "ghost"})}</div>`,
+      );
+    }
+
+    function confirmPanel() {
+      return panel("กล่องยืนยัน", "ลองเปิดตัวอย่างจากคำสั่งที่มีผลต่อรอบเล่น", icon("alert") + " ตรวจคำสั่ง",
+        `<div class="preview-list">
+          <div class="preview-row"><p>กลับหน้าแรกจากรอบที่เล่นอยู่</p>${action("กลับหน้าแรก", "exit", {look: "danger"})}</div>
+          <div class="preview-row"><p>บันทึกสัปดาห์ ${run.week} ลงช่อง 1</p>${action("บันทึกทับช่อง 1", "save-slot", {value: 0, glyph: "save"})}</div>
+        </div>`,
+      );
+    }
+
+    function guidePanel() {
+      const tabs = `<div class="scene-toggle" aria-label="หัวข้อคู่มือ">
+        <button type="button" class="action small" data-action="guide" data-value="controls" aria-pressed="${guide === "controls"}">การควบคุม</button>
+        <button type="button" class="action small" data-action="guide" data-value="history" aria-pressed="${guide === "history"}">ประวัติรอบ</button>
+        <button type="button" class="action small" data-action="guide" data-value="credits" aria-pressed="${guide === "credits"}">เกี่ยวกับเกม</button>
+      </div>`;
+      const content = {
+        controls: `<ul class="guide-list">
+          <li>แตะหรือคลิกรายการเพื่อเปิดรายละเอียด</li>
+          <li>ใช้ <kbd>Tab</kbd> เพื่อไปยังปุ่ม และ <kbd>Enter</kbd> เพื่อยืนยัน</li>
+          <li>กด <kbd>Esc</kbd> เพื่อยกเลิกในกล่องยืนยัน</li>
+        </ul>`,
+        history: `<div class="history-row"><time>สัปดาห์ 2</time><p>จ่ายค่าใช้ชีวิตเพิ่ม</p><strong>−฿150</strong></div>
+          <div class="history-row"><time>สัปดาห์ 2</time><p>เลือกเรื่องกาแฟแก้วละร้อย</p><strong>เป้า 1</strong></div>
+          <div class="history-row"><time>สัปดาห์ 1</time><p>ผ่านสัปดาห์แรก</p><strong>เหลือ ฿2,500</strong></div>`,
+        credits: `<h3 class="section-title">Salary Survivor</h3><p>รุ่นเกมที่ใช้อ้างอิง 0.2.0 · Ren’Py</p><p>ภาพประกอบและตัวละครจากเกม · ตัวอักษร Itim</p>`,
+      };
+      return panel("คู่มือและประวัติ", "", "", tabs + content[guide]);
+    }
+
+    function sceneFrame(background, content, { character = "", context = false, returnView = "save" } = {}) {
+      return `<section class="stage scene-stage ${design === "book" ? "book" : ""} ${context ? "game-context" : ""}" aria-labelledby="view-title">
+        <img class="stage-art scene-art" src="${background}" alt="">
+        ${character ? `<img class="worker" src="${images}characters/worker/${character}.webp" alt="">` : ""}
+        ${returnView ? action("ดูเมนู", "view", {value: returnView, look: "scene-back"}) : ""}
+        <div class="scene-entry"><article class="scene-card">${content}</article></div>
+      </section>`;
+    }
+
+    function endingPanel() {
+      const lines = storyLines[story];
+      const [speaker, words, pose, time] = lines[line];
+      const payday = story === "payday";
+      const selector = `<div class="scene-toggle" aria-label="ตัวอย่างฉากจบ">
+        <button type="button" class="action small" data-action="story" data-value="payday" aria-pressed="${payday}">ถึงวันเงินเดือนออก</button>
+        <button type="button" class="action small" data-action="story" data-value="stopped" aria-pressed="${!payday}">เดือนนี้ไปต่อไม่ไหว</button>
+      </div>`;
+      const content = summary
+        ? `${selector}<h2 id="view-title" tabindex="-1">${payday ? "ถึงวันเงินเดือนออกแล้ว" : "เดือนนี้ไปต่อไม่ไหว"}</h2>
+          <p>${payday ? "ยินดีด้วย คุณปลดล็อกเดือนถัดไปแล้ว" : "เงินไม่พอชำระค่าใช้จ่าย"}</p>
+          <dl class="receipt">
+            <dt>เงินเหลือ</dt><dd>${payday ? "฿1,050" : "฿0"}</dd>
+            <dt>สัปดาห์ที่ผ่าน</dt><dd>${payday ? "4 / 4" : "0 / 4"}</dd>
+            <dt>วิกฤตที่ผ่าน</dt><dd>${payday ? "2" : "0"}</dd>
+          </dl>
+          <div class="actions">${action("อ่านฉากจบอีกครั้ง", "story", {value: story})}${action("กลับไปหน้าแรก", "view", {value: "home", look: "primary"})}</div>`
+        : `${selector}<p class="caption">${time}${speaker ? " · " + speaker : ""}</p>
+          <h2 id="view-title" tabindex="-1">${payday ? "เช้าวันเงินเดือนออก" : "คืนสุดท้ายของรอบ"}</h2>
+          <p class="tagline">${words}</p>
+          <div class="actions">${line > 0 ? action("ย้อนหนึ่งบรรทัด", "previous-line", {look: "ghost"}) : ""}
+          ${action(line < lines.length - 1 ? "อ่านต่อ" : "ดูสรุปเดือน", "next-line", {look: "primary", glyph: "advance"})}</div>`;
+      return sceneFrame(room, content, { character: pose });
+    }
+
+    function morningPanel() {
+      return sceneFrame(street, `<p class="caption">กรุงเทพฯ · เช้าวันแรกของเดือน</p>
+        <h2 id="view-title" tabindex="-1">เริ่มวันแรก</h2>
+        <p class="tagline">กลิ่นข้าวแกงลอยมาจากปากซอย วินมอเตอร์ไซค์เริ่มเรียกคนไปขึ้นรถไฟฟ้า ส่วนคุณกำลังคิดว่ามื้อเที่ยงวันนี้จะกินอะไรดี</p>
+        <dl class="receipt"><dt>งบเริ่มเล่น</dt><dd>฿3,000</dd><dt>ถึงวันเงินเดือนออก</dt><dd>อีก 4 สัปดาห์</dd></dl>
+        <div class="actions">${action("ออกไปเริ่มวัน", "begin", {look: "primary", glyph: "advance"})}</div>`);
+    }
+
+    function gamePanel() {
+      return sceneFrame(images + run.image, `<p class="caption">รอบเล่นตัวอย่าง · สัปดาห์ ${run.week} / 4</p>
+        <h2 id="view-title" tabindex="-1">${run.title}</h2>
+        <dl class="receipt"><dt>เงินคงเหลือ</dt><dd>${baht(run.money)}</dd></dl>
+        <div class="actions">
+          ${action("ตั้งค่า", "view", {value: "settings", glyph: "settings"})}
+          ${action("บันทึกรอบเล่น", "view", {value: "save", glyph: "save", look: "primary"})}
+        </div>`, {context: true, returnView: "settings"});
+    }
+
+    function homePanel() {
+      return sceneFrame(desk, `<h2 id="view-title" tabindex="-1">Salary Survivor</h2>
+        <div class="actions">
+          ${action("เริ่มเดือนใหม่", "view", {value: "morning", look: "primary", glyph: "calendar"})}
+          ${action("โหลดรอบที่บันทึกไว้", "view", {value: "load", glyph: "deck"})}
+        </div>`, {context: true, returnView: ""});
+    }
+
+    function render({ focusTitle = false } = {}) {
+      previewNav.innerHTML = navItems(views);
+      document.querySelectorAll('[data-action="design"]').forEach(button => {
+        button.setAttribute("aria-pressed", button.dataset.value === design);
+      });
+      document.querySelector("#design-note").textContent = designNames[design];
+      const scene = { ending: endingPanel, morning: morningPanel, game: gamePanel, home: homePanel }[view];
+      if (scene) {
+        preview.innerHTML = scene();
+      } else {
+        const panelFor = { settings: settingsPanel, save: savedPanel, load: savedPanel, confirm: confirmPanel, guide: guidePanel }[view];
+        preview.innerHTML = `<section class="stage ${design === "book" ? "book" : ""}" aria-label="ตัวอย่างหน้าจอเกม">
+          <img class="stage-art" src="${desk}" alt="">
+          <div class="layout">${rail()}${panelFor()}</div>
+        </section>`;
+      }
+      if (focusTitle) {
+        document.querySelector("#view-title").focus({preventScroll: true});
+        if (settings.transitions && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          preview.firstElementChild.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+        }
+      }
+    }
+
+    function changeRoute(newView, focusTitle = true) {
+      view = newView;
+      const hash = "#" + design + "/" + view;
+      if (window.location.hash !== hash) window.history.replaceState(null, "", hash);
+      render({ focusTitle });
+    }
+
+    function fromHash() {
+      const [look, page] = window.location.hash.slice(1).split("/");
+      if (Object.hasOwn(designNames, look)) design = look;
+      if (views.some(([id]) => id === page) || ["game", "home"].includes(page)) view = page;
+      render();
+    }
+
+    function notify(text) {
+      status.hidden = !text;
+      status.textContent = text;
+    }
+
+    function setSlot(index) {
+      slots[index] = { ...run, time: "บันทึกเมื่อครู่", savedNow: true };
+      changeRoute("save");
+      notify(`บันทึกสัปดาห์ ${run.week} ที่ช่อง ${index + 1} แล้ว`);
+    }
+
+    function openConfirm(kind, index) {
+      const overwrite = kind === "overwrite";
+      const slot = slots[index];
+      pending = { kind, index };
+      dialog.innerHTML = `<form method="dialog">
+        <span class="confirm-symbol">${icon(overwrite ? "save" : "alert")}</span>
+        <h2 id="confirm-title">${overwrite ? `บันทึกทับช่อง ${index + 1}?` : "กลับหน้าแรกหรือไม่?"}</h2>
+        <p id="confirm-detail">${overwrite ? "รอบที่อยู่ในช่องนี้จะถูกแทนด้วยรอบที่กำลังเล่น" : "ความคืบหน้าหลังบันทึกครั้งล่าสุดจะหายไป"}</p>
+        ${overwrite ? `<div class="decision-record">${slot.title} <strong>สัปดาห์ ${slot.week} · ${baht(slot.money)}</strong></div>` : ""}
+        <div class="actions">
+          <button class="action" value="cancel" autofocus>${overwrite ? "เก็บรอบเดิม" : "เล่นต่อ"}</button>
+          <button class="action danger" value="confirm">${overwrite ? "บันทึกทับ" : "กลับหน้าแรก"}</button>
+        </div>
+      </form>`;
+      dialog.returnValue = "cancel";
+      dialog.showModal();
+    }
+
+    function sampleAudio(kind) {
+      if (settings.mute || settings[kind] === 0) {
+        notify("เสียงตัวอย่างปิดอยู่");
+        return;
+      }
+      sound?.pause();
+      sound = new Audio(soundtrack + (kind === "music" ? "music/main-menu.ogg" : "sfx/draw.ogg"));
+      soundKind = kind;
+      const clip = sound;
+      clip.volume = settings[kind] / 100;
+      clip.play().then(() => {
+        if (kind === "music") window.setTimeout(() => clip.pause(), 3500);
+      }).catch(() => notify("เปิดเสียงตัวอย่างไม่ได้"));
+    }
+
+    dialog.addEventListener("close", () => {
+      const decision = pending;
+      pending = null;
+      if (dialog.returnValue !== "confirm" || !decision) return;
+      if (decision.kind === "overwrite") {
+        setSlot(decision.index);
+      } else {
+        run = { ...initialRun };
+        changeRoute("home");
+      }
+    });
+
+    document.addEventListener("input", event => {
+      const key = event.target.dataset.level;
+      if (!key) return;
+      settings[key] = Number(event.target.value);
+      event.target.style.setProperty("--level", settings[key] + "%");
+      document.querySelector("#value-" + key).value = settings[key] + "%";
+      if (sound && key === soundKind) sound.volume = settings[key] / 100;
+    });
+
+    document.addEventListener("change", event => {
+      const key = event.target.dataset.setting;
+      if (!key) return;
+      settings[key] = event.target.checked;
+      if (key === "mute" && settings.mute) sound?.pause();
+    });
+
+    document.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button || button.disabled) return;
+      const { action: command, value } = button.dataset;
+      if (command !== "sample") notify("");
+      switch (command) {
+        case "design":
+          design = value;
+          changeRoute(view, false);
+          break;
+        case "view":
+          changeRoute(value);
+          break;
+        case "begin":
+          run = { week: 1, money: 3000, title: "ต้นเดือน", image: "backgrounds/bangkok-morning.webp" };
+          changeRoute("game");
+          break;
+        case "guide":
+          guide = value;
+          render();
+          document.querySelector('[data-action="guide"][data-value="' + guide + '"]').focus();
+          break;
+        case "save-slot": {
+          const index = Number(value);
+          if (slots[index]) openConfirm("overwrite", index);
+          else setSlot(index);
+          break;
+        }
+        case "load-slot": {
+          const slot = slots[Number(value)];
+          if (!slot) break;
+          run = { week: slot.week, money: slot.money, title: slot.title, image: slot.image };
+          changeRoute("game");
+          notify(`โหลดสัปดาห์ ${slot.week} แล้ว · เหลือ ${baht(slot.money)}`);
+          break;
+        }
+        case "exit":
+          openConfirm("exit");
+          break;
+        case "sample":
+          sampleAudio(value);
+          break;
+        case "reset-settings":
+          sound?.pause();
+          settings = { music: 70, sound: 85, mute: false, transitions: true };
+          render();
+          document.querySelector('[data-action="reset-settings"]').focus();
+          notify("คืนค่าตั้งค่าเริ่มต้นแล้ว");
+          break;
+        case "story":
+          story = value;
+          line = 0;
+          summary = false;
+          render({ focusTitle: true });
+          break;
+        case "previous-line":
+          line = Math.max(0, line - 1);
+          render({ focusTitle: true });
+          break;
+        case "next-line":
+          if (line === storyLines[story].length - 1) summary = true;
+          else line += 1;
+          render({ focusTitle: true });
+          break;
+      }
+    });
+
+    window.addEventListener("hashchange", fromHash);
+    fromHash();
+  </script>
+</body>
+</html>
