@@ -102,6 +102,9 @@ init python:
         }[tab]
         return sorted(cards, key=lambda cid: (game.display_name(cid), cid))
 
+    def salary_ledger_paper():
+        return Frame("images/gui/results/ledger-paper.png", 20, 20)
+
 
 transform salary_card_pop(delay=0.0):
     alpha 0.0
@@ -147,7 +150,8 @@ screen salary_board(g, guide=None, popup="", offer_pick=None, offer_details=Fals
     if popup and popup not in ("calendar", "crises"):
         use salary_overlay(g, popup)
     else:
-        use salary_hud(g, guide is not None or bool(popup))
+        if not ended:
+            use salary_hud(g, guide is not None or bool(popup))
         if selection_sheet:
             $ mode = popup or ("calendar" if changing_week else "")
             use salary_offer(g, mode, guide, offer_pick, offer_details, road_week, bool(popup)) id ("salary_sheet_" + mode + phase.value)
@@ -179,10 +183,14 @@ screen salary_hud(g, practicing=False):
                     yalign .5
                     spacing 8
                     use salary_labeled_button("deck", "กิจวัตร", SetVariable("salary_popup", "owned"), "salary_ui_owned")
-                    use salary_labeled_button("stress", "ประกาศฉุกเฉิน", SetVariable("salary_popup", "crises"), "salary_ui_emergency")
-                    use salary_labeled_button("skill-target", "วิธีเล่น", SetVariable("salary_popup", "rules"))
-                    use salary_icon_button("save", "บันทึกเกม", ShowMenu("save"))
-                    use salary_icon_button("settings", "ตั้งค่าเกม", ShowMenu("preferences"))
+                    use salary_labeled_button("alert", "ประกาศฉุกเฉิน", SetVariable("salary_popup", "crises"), "salary_ui_emergency")
+                    use salary_labeled_button("help", "วิธีเล่น", SetVariable("salary_popup", "rules"))
+                    if renpy.variant("small"):
+                        use salary_labeled_button("save", "บันทึก", ShowMenu("save"), "salary_ui_save")
+                        use salary_labeled_button("settings", "ตั้งค่า", ShowMenu("preferences"), "salary_ui_settings")
+                    else:
+                        use salary_icon_button("save", "บันทึกเกม", ShowMenu("save"))
+                        use salary_icon_button("settings", "ตั้งค่าเกม", ShowMenu("preferences"))
 
 screen salary_offer(g, mode, guide=None, offer_pick=None, offer_details=False, road_week=None, can_close=False):
     $ phase = g.run.current_state
@@ -191,7 +199,7 @@ screen salary_offer(g, mode, guide=None, offer_pick=None, offer_details=False, r
     $ choosing = phase == (State.CRISIS_SELECTION if crisis else State.ENCOUNTER_SELECTION)
     $ command = "select_crisis" if crisis else "select_encounter"
     $ title = "ทางถึงเงินเดือน" if calendar else "ประกาศฉุกเฉิน" if crisis else "เลือกสถานการณ์รับมือ"
-    $ emblem = "calendar" if calendar else "stress" if crisis else "skill-target"
+    $ emblem = "calendar" if calendar else "alert" if crisis else "skill-target"
     $ close = [SetScreenVariable("road_week", None), SetVariable("salary_popup", "")] if calendar else SetVariable("salary_popup", "")
     $ offers = g.run.available_crises if crisis else g.run.encounter_offer
     if mode == "crises" and not choosing:
@@ -208,7 +216,7 @@ screen salary_offer(g, mode, guide=None, offer_pick=None, offer_details=False, r
         xoffset (-64 if guide else 0)
         yalign .54
         padding (18, 16)
-        at ([salary_panel_arrive] if renpy.game.preferences.transitions else [])
+        at ([salary_fade_arrive] if renpy.game.preferences.transitions else [])
         vbox:
             spacing 10
             frame:
@@ -228,6 +236,8 @@ screen salary_offer(g, mode, guide=None, offer_pick=None, offer_details=False, r
                 use salary_payday_road(g, road_week, interactive=True)
                 if choosing:
                     text ("ประกาศฉุกเฉิน" if crisis else "เลือกสถานการณ์ถัดไป") style "salary_card_title" size 27
+            if crisis and choosing:
+                text "พลาดเป้าหรือจ่ายยอดบังคับไม่ไหว · จบเดือน" style "salary_card_note" size 24 color "#772f36"
             if offers:
                 $ groups = [offers[first:first+2] for first in range(0, len(offers), 2)]
                 for row in groups:
@@ -320,8 +330,11 @@ screen salary_battle(g, guide=None):
         fixed:
             xpos 64
             ypos 708
-            xysize (60, 56)
-            use salary_icon_button("history", "ประวัติการเล่น", SetVariable("salary_popup", "history"))
+            xysize (190 if renpy.variant("small") else 60, 56)
+            if renpy.variant("small"):
+                use salary_labeled_button("history", "ประวัติ", SetVariable("salary_popup", "history"), "salary_ui_history")
+            else:
+                use salary_icon_button("history", "ประวัติการเล่น", SetVariable("salary_popup", "history"))
 
     if not resolving:
         frame:
@@ -364,7 +377,7 @@ screen salary_hand(g, guide=None):
     $ cards = g.battle.active_cards
     $ lanes = salary_table_cards(g)
     $ draws = salary_table_draws(g)
-    $ new_draw = salary_new_draw if guide is None else None
+    $ new_draw = salary_new_draw if guide is None else guide.latest_draw
     frame:
         style "salary_panel"
         xpos 64
@@ -388,15 +401,17 @@ screen salary_hand(g, guide=None):
 screen salary_hand_lane(g, key, label, accent, background, entries, draws, arriving, guide):
     frame:
         id ("salary_ui_lane_" + key)
-        background salary_card_corner(8, background)
+        background salary_card_corner(8, "#3f5050" if arriving else background)
         xysize (580, 230)
         padding (8, 5)
         vbox:
             spacing 2
             hbox:
                 spacing 10
-                text label style "salary_scene_label" size 20 color accent
-                text str(sum(power is not None for _, power in entries)) style "salary_scene_label" size 18 color "#f7f5e9" yalign .5
+                text label style "salary_scene_label" size 24 color accent
+                text str(sum(power is not None for _, power in entries)) style "salary_scene_label" size 22 color "#f7f5e9" yalign .5
+                if arriving:
+                    text "พบล่าสุด" style "salary_scene_label" size 21 yalign .5
                 $ removed = sum(power is None for _, power in entries)
                 if removed:
                     text ("กำจัดแล้ว {}".format(removed)) style "salary_scene_muted" size 17 yalign .5
@@ -436,20 +451,25 @@ screen salary_player_actions(g, guide=None):
         $ label, tone, detail = "เลือกผลสูงสุด", "salary_primary", "เลือกผลที่จะเป็น 0"
     else:
         $ label, tone, detail = salary_end_choice(g, g.resolution_totals())
+    $ power_label = "พลัง {}{} / เป้า {}".format("≈ " if pending == "half_count" else "", g.current_power, g.battle.effective_difficulty)
+    hbox:
+        spacing 10
+        add salary_icon("skill-target", 28, "#f5d99b") yalign .5
+        text power_label id "salary_ui_action_power" style "salary_scene_heading" size 32 yalign .5
     if detail:
         text detail style "salary_scene_muted" xmaximum 542
     hbox:
         spacing 10
         $ draw_tone = "salary_primary" if first_draw_required or tone == "salary_danger" else "salary_button"
         if g.can_draw_free:
-            use salary_labeled_button("calendar", advance, salary_button("draw_free_card", guide=guide),
-                "salary_ui_draw_free", draw_tone, "ฟรี {}".format(free), sound=None)
+            use salary_labeled_button("advance", advance, salary_button("draw_free_card", guide=guide),
+                "salary_ui_draw_free", draw_tone, "ฟรี {}".format(free), sound=None, touch_target=True)
         elif g.can_draw_paid:
-            use salary_labeled_button("calendar", advance, salary_button("draw_paid_card", guide=guide),
-                "salary_ui_draw_paid", draw_tone, "฿{:,}".format(g.paid_draw_cost), sound=None)
+            use salary_labeled_button("advance", advance, salary_button("draw_paid_card", guide=guide),
+                "salary_ui_draw_paid", draw_tone, "฿{:,}".format(g.paid_draw_cost), sound=None, touch_target=True)
         if not first_draw_required:
             use salary_labeled_button("wallet" if tone == "salary_danger" else "skill-target", label,
-                salary_button("end_encounter", guide=guide), "salary_ui_end", tone, sound=None)
+                salary_button("end_encounter", guide=guide), "salary_ui_end", tone, sound=None, touch_target=True)
 
 screen salary_action_controls(g, guide=None):
     $ b = g.battle
@@ -485,7 +505,7 @@ screen salary_result_sheet(g, guide=None):
     $ removing = g.run.current_state == State.CARD_REMOVAL_SELECTION
     frame:
         id "salary_ui_result_sheet"
-        background salary_card_corner(8, "#f8f2e6")
+        background salary_ledger_paper()
         xsize 932
         xpos 1856
         xanchor 1.0
@@ -532,15 +552,18 @@ screen salary_removal_choices(g, guide=None):
             vscrollbar_thumb Solid("#7a9481")
             for cid index cid in g.live_cards:
                 use salary_hand_card(g, cid, g.effective_card_power(cid), None, guide=guide, removal_width=210)
-    if not affordable:
-        text "เงินไม่พอ · ลดจำนวนที่เลือก" style "salary_card_title" size 23 color "#772f36"
     hbox:
         xalign 1.0
         spacing 10
         $ confirm = salary_button("confirm_removal", guide=guide)
         if selected:
+            if affordable:
+                text ("เหลือ {}".format(salary_cash(g.run.current_money - g.removal_fee))) id "salary_ui_removal_balance" style "salary_card_title" size 25 yalign .5
+            else:
+                text "เงินไม่พอ · ลดรายการ" id "salary_ui_removal_balance" style "salary_card_title" size 23 color "#772f36" yalign .5
             use salary_labeled_button("skill-trash", "เลิกถาวร {} รายการ".format(selected), confirm,
-                "salary_ui_confirm_removal", "salary_danger", enabled=affordable, sound=None)
+                "salary_ui_confirm_removal", "salary_danger", badge="จ่าย ฿{:,}".format(g.removal_fee),
+                enabled=affordable, sound=None, touch_target=True)
             if guide is None:
                 use salary_labeled_button("calendar", "ข้าม", salary_button("confirm_removal", True),
                     "salary_ui_skip_removal", sound=None)
@@ -620,7 +643,10 @@ screen salary_result(result, extra_fee=0, show_costs=False):
             hbox:
                 yalign .5
                 spacing 12
-                add salary_icon("skill-target" if won else "stress", 33, "#fff0cb") yalign .5
+                if won:
+                    add "images/gui/results/result-cleared.webp" fit "contain" xysize (76, 56) yalign .5
+                else:
+                    add salary_icon("alert", 33, "#fff0cb") yalign .5
                 text ("ผ่าน" if won else "เงินไม่พอ" if unpaid else "พลาดเป้า") style "salary_title" size 40 yalign .5
                 text "สรุปเรื่อง" style "salary_label" size 23 yalign .5
             if show_costs and (result["total"] or extra_fee):
@@ -640,13 +666,13 @@ screen salary_result(result, extra_fee=0, show_costs=False):
             id "salary_ui_result_reward"
             spacing 12
             if result["reward"]:
-                use salary_offer_metric("skill-target", "", result["reward"], "#f6dfb6")
+                use salary_offer_metric("reward", "ทักษะใหม่", result["reward"], "#f6dfb6")
             if result["reward_money"]:
                 use salary_offer_metric("wallet", "", "+฿{:,}".format(result["reward_money"]), "#e4ecd9")
 
 screen salary_result_costs(result, extra_fee=0):
     modal True
-    zorder 90
+    zorder 110
     $ close = Hide("salary_result_costs")
     key "game_menu" action close
     button:
@@ -656,7 +682,7 @@ screen salary_result_costs(result, extra_fee=0):
         keyboard_focus False
         action close
     frame:
-        background salary_card_corner(8, "#f8f2e6")
+        background salary_ledger_paper()
         xsize 666
         align (.5, .5)
         padding (26, 21)
@@ -680,11 +706,12 @@ screen salary_payday_road(g, selected_week=None, interactive=False):
     $ at_crisis = g.in_crisis or run.current_state == State.CRISIS_SELECTION
     $ progress = 1.0 if run.is_victory else run.completed_weeks / total
     $ shown_week = selected_week or (total + 1 if at_crisis else run.current_week)
+    $ week_summary = next((summary for summary in run.weekly_summaries if summary["week"] == shown_week), None)
     $ step_spacing = width // (total + 1)
     $ marker_width = step_spacing - 6
     frame:
         id "salary_ui_payday_road"
-        background salary_card_corner(8, "#e8e9d8")
+        background Frame("images/gui/calendar/payday-road.png", 20, 20)
         xsize (width + 20)
         padding (10, 7)
         vbox:
@@ -693,7 +720,7 @@ screen salary_payday_road(g, selected_week=None, interactive=False):
             fixed:
                 xysize (width, 41)
                 if at_crisis:
-                    use salary_offer_metric("stress", "", "ช่วงวิกฤต")
+                    use salary_offer_metric("alert", "", "ตอนนี้ · ช่วงวิกฤต")
                 else:
                     use salary_offer_metric("calendar", "ผ่าน", "{} / {} สัปดาห์".format(run.completed_weeks, total))
                 hbox:
@@ -716,7 +743,7 @@ screen salary_payday_road(g, selected_week=None, interactive=False):
                     for week index week in range(1, total + 2):
                         $ payday = week > total
                         $ done = g.run.is_victory if payday else week <= g.run.completed_weeks
-                        $ current = at_crisis if payday else week == run.current_week and not done and not at_crisis
+                        $ current = not payday and week == run.current_week and not done and not at_crisis and not run.is_game_over
                         $ focused = selected_week == week
                         $ label = "เงินเดือนออก" if payday else "สัปดาห์ {}".format(week)
                         button:
@@ -735,9 +762,14 @@ screen salary_payday_road(g, selected_week=None, interactive=False):
                                     xysize (49, 48)
                                     padding (0, 0)
                                     xalign .5
-                                    text ("฿" if payday else "{font=DejaVuSans.ttf}✓{/font}" if done else str(week)) style "salary_card_title" size 29 color ("#fff8eb" if current else "#29443a") align (.5, .46)
-                                text label style "salary_card_note" size 20 xalign .5
-            if interactive and shown_week <= total:
+                                    if payday:
+                                        add "images/gui/calendar/payday-marker.webp" fit "contain" xysize (44, 44) align (.5, .5)
+                                    else:
+                                        text ("{font=DejaVuSans.ttf}✓{/font}" if done else str(week)) style "salary_card_title" size 29 color ("#fff8eb" if current else "#29443a") align (.5, .46)
+                                text (label + " · ตอนนี้" if current else label) style "salary_card_note" size 20 xalign .5
+            if interactive and week_summary:
+                text ("ปิดสัปดาห์ {} · เหลือ {} · รับมือ {} เรื่อง".format(shown_week, salary_cash(week_summary["money"]), week_summary["encounters"])) style "salary_card_note" size 23
+            elif interactive and shown_week <= total:
                 $ phase_label = SALARY_WEEKS[min(shown_week - 1, len(SALARY_WEEKS) - 1)]
                 text phase_label style "salary_card_note" size 21
             elif interactive:
@@ -751,9 +783,7 @@ screen salary_terminal(g):
         at ([salary_panel_arrive] if renpy.game.preferences.transitions else [])
         vbox:
             spacing 14
-            text ("ถึงวันเงินเดือนออกแล้ว" if g.run.is_victory else "เดือนนี้ไปต่อไม่ไหว") style "salary_title"
-            if g.run.failure_reason:
-                text SALARY_FAILURES[g.run.failure_reason] style "salary_label"
+            use salary_ending_heading(g)
             if g.run.last_result:
                 use salary_result(g.run.last_result, show_costs=True)
             textbutton "ดูฉากจบและสถิติ" id "salary_ui_terminal" style "salary_primary" action Return("ending")
@@ -768,9 +798,7 @@ screen salary_summary(g):
         at ([salary_panel_arrive] if renpy.game.preferences.transitions else [])
         vbox:
             spacing 14
-            text (g.ending_tier or "เดือนนี้ไปต่อไม่ไหว") style "salary_title"
-            if g.run.failure_reason:
-                text SALARY_FAILURES[g.run.failure_reason] style "salary_label"
+            use salary_ending_heading(g)
             text ("เงินเหลือ {} · คะแนน {}".format(salary_cash(g.run.current_money), g.score)) style "salary_heading"
             use salary_payday_road(g)
             use salary_help_row("skill-target", "ผ่าน {} เรื่อง · วิกฤต {}".format(g.run.encounters_won, g.run.crises_defeated))
@@ -779,6 +807,20 @@ screen salary_summary(g):
                 spacing 12
                 textbutton "เริ่มเดือนใหม่" id "salary_ui_restart" style "salary_primary" action Return("restart")
                 textbutton "กลับเมนูหลัก" id "salary_ui_return_menu" style "salary_button" action Return("menu")
+
+screen salary_ending_heading(g):
+    $ won = g.run.is_victory
+    hbox:
+        spacing 22
+        add ("images/gui/results/result-payday.webp" if won else "images/gui/results/result-stopped.webp") fit "contain" xysize (224, 168) yalign .5
+        vbox:
+            spacing 7
+            yalign .5
+            text ("ถึงวันเงินเดือนออกแล้ว" if won else "เดือนนี้ไปต่อไม่ไหว") style "salary_title"
+            if g.run.failure_reason:
+                text SALARY_FAILURES[g.run.failure_reason] style "salary_body" color "#ffd4c8"
+            elif g.ending_tier:
+                text g.ending_tier style "salary_label" size 26
 
 screen salary_overlay(g, tab):
     modal True
@@ -862,7 +904,17 @@ screen salary_deck_view(g, tab):
                 for cid index cid in cards:
                     use salary_deck_card(g, cid, tab)
         else:
-            text "ยังไม่มีรายการ" id "salary_ui_empty_deck" style "salary_muted"
+            vbox:
+                spacing 16
+                xalign .5
+                if tab in ("discard", "destroyed"):
+                    add ("images/gui/life/resting.webp" if tab == "discard" else "images/gui/life/retired.webp") fit "contain" xysize (260, 195) xalign .5
+                text {
+                    "ready": "ยังไม่มีรายการพร้อมพบ",
+                    "active": "ยังไม่มีรายการที่ส่งผลกับเรื่องนี้",
+                    "discard": "ยังไม่มีรายการพักไว้",
+                    "destroyed": "ยังไม่มีรายการที่เลิกถาวร",
+                }.get(tab, "ยังไม่มีรายการ") id "salary_ui_empty_deck" style "salary_body" xalign .5
 
 screen salary_rules(g):
     use salary_help_row("skill-target", "เลือกภาพ แล้วกดรับมือเพื่อยืนยัน")

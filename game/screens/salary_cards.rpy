@@ -188,7 +188,7 @@ screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, details
             action operation
             selected chosen
             alt ("{} · เป้า {} · ฟรี {}{}".format(definition.name, target, free, " · เลือกแล้ว" if chosen else ""))
-            at ([salary_card_pop(index * .06)] if renpy.game.preferences.transitions else [])
+            at ([salary_fade_arrive] if renpy.game.preferences.transitions else [])
             vbox:
                 xsize 606
                 spacing 6
@@ -211,7 +211,7 @@ screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, details
                         use salary_offer_metric("skill-target", "เป้า", target)
                         use salary_offer_metric("calendar", "ฟรี", free, "#e5ebc2")
                         if not crisis:
-                            use salary_offer_metric("skill-target", "", definition.reward_name, "#f6dfb6", limit=272)
+                            use salary_offer_metric("reward", "", definition.reward_name, "#f6dfb6", limit=272)
         if details:
             frame:
                 id ("salary_ui_offer_description_{}".format(index))
@@ -236,13 +236,14 @@ screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, details
 
 screen salary_situation_detail(g, cid, pick=None):
     modal True
-    zorder 90
+    zorder 110
     $ close = Hide("salary_situation_detail")
     key "game_menu" action close
     $ d = g.definition(cid)
     $ crisis = d.card_type == "crisis"
     $ current = g.battle and cid == g.battle.card_id
     $ defeated = cid in g.run.defeated_crises
+    $ width = 1196 if renpy.variant("small") else 794
     $ target, free, rule = g.crisis_preview(cid) if crisis else (
         (g.battle.effective_difficulty, g.battle.free_draw_limit, None) if current
         else (g.encounter_difficulty(cid), d.free_draw, None))
@@ -255,15 +256,15 @@ screen salary_situation_detail(g, cid, pick=None):
         action close
     frame:
         background salary_card_corner(8, "#f8f2e6")
-        xsize 830
+        xsize (width + 36)
         align (.5, .5)
         padding (18, 18)
         at ([salary_panel_arrive] if renpy.game.preferences.transitions else [])
         vbox:
-            xsize 794
+            xsize width
             spacing 10
-            use salary_card_picture(d, 794, 328, "crisis" if crisis else "encounter")
-            text d.name style "salary_card_title" size 39 xmaximum 794 language "anywhere"
+            use salary_card_picture(d, width, 328, "crisis" if crisis else "encounter")
+            text d.name style "salary_card_title" size 39 xmaximum width language "anywhere"
             hbox:
                 spacing 24
                 if defeated:
@@ -272,8 +273,8 @@ screen salary_situation_detail(g, cid, pick=None):
                     use salary_offer_metric("skill-target", "เป้า", target)
                     use salary_offer_metric("calendar", "ฟรี", free, "#e5ebc2")
                     if not crisis:
-                        use salary_offer_metric("skill-target", "", d.reward_name, "#f6dfb6")
-            text d.description style "salary_card_ink" size 25 xmaximum 794 language "anywhere"
+                        use salary_offer_metric("reward", "", d.reward_name, "#f6dfb6")
+            text d.description style "salary_card_ink" size (32 if renpy.variant("small") else 25) xmaximum width language "anywhere"
             if rule and not defeated:
                 use salary_offer_metric("stress", "", effect_text(rule), "#f3d2c8", limit=731)
             if crisis and not defeated:
@@ -281,9 +282,13 @@ screen salary_situation_detail(g, cid, pick=None):
             hbox:
                 xalign 1.0
                 spacing 10
-                textbutton "ปิด" id "salary_ui_close_situation_detail" style "salary_button" action close
+                textbutton "ปิด":
+                    id "salary_ui_close_situation_detail"
+                    style "salary_button"
+                    yminimum (96 if renpy.variant("small") else 56)
+                    action close
                 if pick is not None:
-                    use salary_labeled_button("skill-target", "เลือกเรื่องนี้", [close, pick], "salary_ui_pick_situation", "salary_primary")
+                    use salary_labeled_button("skill-target", "เลือกเรื่องนี้", [close, pick], "salary_ui_pick_situation", "salary_primary", touch_target=True)
 
 screen salary_current_situation(g, guide=None, compact=False):
     $ b = g.battle
@@ -357,6 +362,8 @@ screen salary_hand_card(g, cid, power, cause, animate=False, guide=None, removal
                 $ status = "เลือกให้พลังเป็น 0"
         elif guide is None:
             $ pick = Show("salary_card_dialog", cid=cid)
+        else:
+            $ pick = guide.action("inspect_card", cid)
 
     $ score = "–" if power is None else "{:+d}".format(power) if power else "0"
     $ title = g.display_name(cid)
@@ -370,7 +377,7 @@ screen salary_hand_card(g, cid, power, cause, animate=False, guide=None, removal
         padding (8, 7)
         at ([salary_card_placed] if animate and renpy.game.preferences.transitions else [])
         alt ("{} · {} · {} · {}".format(title, SALARY_CARD_THEMES[kind][0], score, status))
-        tooltip ("{} · {} · {}".format(title, SALARY_CARD_THEMES[kind][0], origin) if pick and guide is None else None)
+        tooltip ("{} · {} · {}".format(title, SALARY_CARD_THEMES[kind][0], origin) if pick and guide is None and removal_width is None else None)
         action (pick or NullAction())
         sensitive (pick is not None)
         selected selected
@@ -397,7 +404,7 @@ screen salary_hand_card(g, cid, power, cause, animate=False, guide=None, removal
 
 screen salary_card_dialog(cid, cause=None, collection=None):
     modal True
-    zorder 90
+    zorder 110
     key "game_menu" action Hide("salary_card_dialog")
     $ g = salary_game
     if g and (collection is not None or cid in g.live_cards):
@@ -420,24 +427,26 @@ screen salary_card_preview(g, cid, cause, guide=None, collection=None):
     $ usable = not inspecting_deck and g.can_activate(cid)
     $ power = d.base_power if inspecting_deck else g.effective_card_power(cid)
     $ held = g.run.cards[cid]
+    $ small = renpy.variant("small") and guide is None
+    $ width = 1000 if small else 618
+    $ body_size = 32 if small else 24
     frame:
         background salary_card_stock()
-        xsize 694
+        xsize (width + 76)
         align (.5, .5)
         padding (38, 34)
         at ([] if guide else [salary_card_pop()])
         vbox:
-            xsize 618
+            xsize width
             spacing 12
             text (SALARY_POPUPS[collection] if inspecting_deck else SALARY_DRAW_LABELS.get(cause, "สิ่งที่ส่งผล")) style "salary_card_note" size 24
-            use salary_card_face(d, kind, g.display_name(cid), ("พลังพื้นฐาน" if inspecting_deck else "พลัง"), "{:+d}".format(power), (618, 392), skill=skill)
-            use salary_card_rule(618)
+            use salary_card_face(d, kind, g.display_name(cid), ("พลังพื้นฐาน" if inspecting_deck else "พลัง"), "{:+d}".format(power), (width, 392), skill=skill)
+            use salary_card_rule(width)
             for effect in d.effects:
-                text effect_text(effect) style "salary_card_ink" size 24 xmaximum 618 language "anywhere"
+                text effect_text(effect) style "salary_card_ink" size body_size xmaximum width language "anywhere"
             if inspecting_deck:
                 if d.flavor_text:
-                    text d.flavor_text style "salary_card_note" size 22 xmaximum 618 language "anywhere"
-                textbutton "ปิดรายละเอียด" id "salary_ui_close_deck_card" style "salary_button" xalign 1.0 action Hide("salary_card_dialog")
+                    text d.flavor_text style "salary_card_note" size (body_size - 2) xmaximum width language "anywhere"
             elif active and held.effect_used:
                 text "ใช้ทักษะของรายการนี้แล้ว" style "salary_card_note" size 22
             elif active and not usable:
@@ -451,8 +460,17 @@ screen salary_card_preview(g, cid, cause, guide=None, collection=None):
                 text "ผลนี้ทำงานอัตโนมัติ" style "salary_card_note" size 22
             elif d.flavor_text:
                 text d.flavor_text style "salary_card_note" size 22 xmaximum 618 language "anywhere"
-            if usable:
-                use salary_labeled_button("skill-target", "ใช้ทักษะ", salary_button("activate_effect", cid, dismiss_card=True, guide=guide),
-                    "salary_ui_use_card", "salary_primary", sound=None)
-            if guide is not None and not usable:
-                textbutton "ปิดรายละเอียด" id "salary_tutorial_close_card" style "salary_primary" xalign 1.0 action guide.action("close_card")
+            hbox:
+                xalign 1.0
+                spacing 10
+                if guide is None:
+                    textbutton "ปิดรายละเอียด":
+                        id ("salary_ui_close_deck_card" if inspecting_deck else "salary_ui_close_card")
+                        style "salary_button"
+                        yminimum (96 if small else 56)
+                        action Hide("salary_card_dialog")
+                elif not usable:
+                    textbutton "ปิดรายละเอียด" id "salary_tutorial_close_card" style "salary_primary" action guide.action("close_card")
+                if usable:
+                    use salary_labeled_button("reward", "ใช้ทักษะ", salary_button("activate_effect", cid, dismiss_card=True, guide=guide),
+                        "salary_ui_use_card", "salary_primary", sound=None, touch_target=True)

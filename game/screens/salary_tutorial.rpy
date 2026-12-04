@@ -17,6 +17,8 @@ init python:
                     "แตะภาพ «ลืมเอาข้าวกล่อง» เทียบเป้ากับสิทธิ์ฟรีก่อนเลือก"),
                 SalaryTutorialStep("salary_ui_draw_free", ("draw_free_card",), "ใช้ชีวิตต่อ",
                     "กด «ใช้ชีวิตต่อ» เพื่อพบสิ่งใหม่ แม้เป้าเป็น 0 ให้ใช้สิทธิ์ฟรีก่อน"),
+                SalaryTutorialStep("salary_hand_side_job:1", ("inspect_card", "side_job:1"), "เปิดดูผล",
+                    "แตะใบที่เพิ่งลงบนโต๊ะเพื่ออ่านผลและดูว่ามีทักษะให้ใช้ไหม"),
                 SalaryTutorialStep("salary_ui_use_card", ("activate_effect", "side_job:1"), "ใช้ทักษะ",
                     "กด «ใช้ทักษะ» เพื่อรับ {} ทักษะนี้ใช้ได้ครั้งเดียวต่อเรื่อง".format(income)),
                 SalaryTutorialStep("salary_ui_end", ("end_encounter",), "สรุปเรื่อง",
@@ -27,14 +29,20 @@ init python:
                     "แตะภาพ «กาแฟแก้วละร้อย» รอบนี้ต้องการ 1 แต้ม"),
                 SalaryTutorialStep("salary_ui_draw_free", ("draw_free_card",), "ใช้สิทธิ์ฟรี",
                     "ใช้ชีวิตต่อเพื่อดูสิ่งที่มีผลกับเรื่องนี้"),
+                SalaryTutorialStep("salary_hand_coffee:1", ("inspect_card", "coffee:1"), "อ่านผลติดลบ",
+                    "แตะ «ติดกาแฟ» ในช่องถ่วง เพื่อดูว่าพลังลดลงเท่าไร"),
                 SalaryTutorialStep("salary_tutorial_close_card", ("close_card",), "ผลติดลบ",
                     "«ติดกาแฟ» ทำให้พลังลด กด «ปิดรายละเอียด» เพื่อกลับไปดูโต๊ะ"),
                 SalaryTutorialStep("salary_ui_draw_free", ("draw_free_card",), "ใช้ฟรีอีกครั้ง",
                     "ดูป้ายฟรีข้างปุ่ม «ใช้ชีวิตต่อ»"),
+                SalaryTutorialStep("salary_hand_routine:1", ("inspect_card", "routine:1"), "อ่านผลคงเดิม",
+                    "แตะ «ใช้ชีวิตตามปกติ» ในช่องคงเดิม"),
                 SalaryTutorialStep("salary_tutorial_close_card", ("close_card",), "ผลคงเดิม",
                     "«ใช้ชีวิตตามปกติ» มีค่า 0 กดปิดรายละเอียดแล้วดูพลังรวม"),
                 SalaryTutorialStep("salary_ui_draw_paid", ("draw_paid_card",), "ดูราคาก่อนกด",
                     "สิทธิ์ฟรีหมดแล้ว ใช้ชีวิตต่อครั้งนี้จ่าย {}".format(draw)),
+                SalaryTutorialStep("salary_hand_lunchbox:1", ("inspect_card", "lunchbox:1"), "อ่านผลบวก",
+                    "แตะ «พกข้าวกล่อง» ในช่องช่วย แล้วดูพลังที่เพิ่มขึ้น"),
                 SalaryTutorialStep("salary_tutorial_close_card", ("close_card",), "ผลบวก",
                     "«พกข้าวกล่อง» เพิ่มพลัง กดปิดรายละเอียดเพื่อดูยอดเมื่อปิดเรื่อง"),
                 SalaryTutorialStep("salary_ui_end", ("end_encounter",), "ปิดเรื่อง",
@@ -51,6 +59,7 @@ init python:
             self.game = new_tutorial_game(self.content)
             self.step_index = 0
             self.preview = None
+            self.latest_draw = None
 
         @property
         def step(self):
@@ -66,7 +75,10 @@ init python:
         def advance(self, command, *args):
             if not self.step or (command,) + args != self.step.command:
                 return
-            if command == "close_card":
+            if command == "inspect_card":
+                self.preview = (args[0], self.latest_draw.payload["cause"])
+                salary_cue("ui-click", "salary_ui")
+            elif command == "close_card":
                 self.preview = None
                 salary_cue("ui-click", "salary_ui")
             else:
@@ -75,8 +87,8 @@ init python:
                     renpy.notify(result.message)
                     return
                 salary_play_event_cues(result.game_events)
-                draw = next((event for event in result.game_events if event.event_type == "CARD_DRAWN"), None)
-                self.preview = (draw.source_id, draw.payload["cause"]) if draw else None
+                self.latest_draw = next((event for event in result.game_events if event.event_type == "CARD_DRAWN"), None)
+                self.preview = None
             self.step_index += 1
 
     class SalaryTutorialSpotlight(renpy.Displayable):

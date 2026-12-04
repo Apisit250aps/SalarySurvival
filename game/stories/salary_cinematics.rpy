@@ -84,6 +84,7 @@ screen salary_phone():
     default step = 0
     $ last_step = len(SALARY_PAYDAY_STATEMENT) - 1
     $ balance = sum(amount for name, amount in SALARY_PAYDAY_STATEMENT[:step+1])
+    $ budget_adjustment = salary_game.run.current_money - balance if step == last_step else 0
     $ room_art = salary_asset("images/backgrounds/rental-room.webp")
 
     add Solid("#122031")
@@ -119,20 +120,31 @@ screen salary_phone():
                             fixed:
                                 text name style "salary_body" size 23 yalign .5
                                 text ("{:+,}".format(amount)) style "salary_body" size 23 xalign 1.0 yalign .5 color ("#a2e8bd" if amount > 0 else "#ffb4a5")
+                if step == last_step:
+                    frame:
+                        id "salary_ui_payday_budget"
+                        background salary_card_corner(8, "#253932")
+                        xfill True
+                        padding (12, 8)
+                        vbox:
+                            xfill True
+                            if budget_adjustment:
+                                text ("ปรับงบตามระดับ  {:+,} บาท".format(budget_adjustment)) style "salary_body" size 22
+                            text ("งบเริ่มเล่น  {}".format(salary_cash(salary_game.run.current_money))) style "salary_body" size 27 color "#a4e8c0"
             if step < last_step:
                 textbutton "ข้ามไปยอดคงเหลือ":
                     style "salary_button"
                     xsize 290
                     xalign .5
                     ypos 801
-                    action SetScreenVariable("step", last_step)
+                    action [SetScreenVariable("step", last_step), Function(renpy.music.stop, channel="salary_notification", fadeout=0)]
             else:
                 textbutton "ออกไปเริ่มวัน":
                     style "salary_primary"
                     xsize 290
                     xalign .5
                     ypos 801
-                    action Return()
+                    action [Function(renpy.music.stop, channel="salary_notification", fadeout=0), Return()]
             add Solid("#59616c") xalign .5 ypos 870 xysize (115, 4)
     if step < last_step:
         timer 1.35 repeat True action [SetScreenVariable("step", step + 1), Function(salary_cue, "debit", "salary_notification")]
@@ -185,7 +197,6 @@ label salary_ending:
         $ salary_music("game-over", loop=False)
         $ remaining = "฿{:,}".format(salary_game.run.current_money)
         show screen salary_room("22:47", remaining, "tired")
-        $ salary_cue("fail", "salary_notification")
         "คุณเปิดรายชื่อผู้ติดต่อ เลื่อนลงไปแล้วเลื่อนกลับมาที่ชื่อเดิม"
         worker "แม่... เดือนนี้ขอยืมก่อนนะ"
         "ปลายสายเงียบไปครู่หนึ่ง ก่อนถามว่ากินข้าวหรือยัง"

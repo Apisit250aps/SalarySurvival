@@ -29,6 +29,7 @@ init python:
                 renpy.notify(message)
         else:
             renpy.notify(result.message)
+            salary_blocked_cue()
         renpy.restart_interaction()
 
     def salary_action_notice(events):
@@ -92,7 +93,9 @@ label start:
     if _return == "ending":
         call salary_ending from _call_salary_ending
         scene black
+        $ quick_menu = False
         call screen salary_summary(salary_game)
+        $ quick_menu = True
     if _return == "restart":
         jump start
     return
