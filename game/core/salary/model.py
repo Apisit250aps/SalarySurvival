@@ -59,6 +59,8 @@ class Card:
     is_destroyed: bool = False
     is_face_down: bool = False
     temporary_modifiers: dict = field(default_factory=dict)
+    # None also covers cards from saves made before skipped encounters were tracked.
+    encounter_skipped: bool | None = None
 
 
 @dataclass
@@ -97,7 +99,6 @@ class Encounter:
     removal_selection: list = field(default_factory=list)
     removal_budget: int = 0
     deck_exhausted: bool = False
-    pending_week_transition: bool = False
     result: dict | None = None
 
 

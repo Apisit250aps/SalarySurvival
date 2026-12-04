@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salary Survival · สัญลักษณ์และคำบนกระดาน</title>
+<style>
+@font-face{font-family:Itim;src:url("../../game/fonts/Itim-Regular.ttf") format("truetype");font-display:swap}
+:root{color-scheme:light;--paper:#f3efe3;--ivory:#fffdf3;--ink:#20342e;--dim:#4b5c52;--border:#d1cbb6;--pine:#223e33;--moss:#dde9a2;--stone:#e5e9da;--gold:#f5e2b7;--rust:#893a2e;--blush:#f2d9cb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Thonburi,"Noto Sans Thai",sans-serif}
+h1,h2,h3,h4,p,dl,dd,figure{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+button:disabled{cursor:default;opacity:.62}
+a{color:inherit;text-underline-offset:3px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2c805f;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1370px,calc(100% - 52px));margin-inline:auto}
+.top{background:#20382f;color:var(--ivory)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:53px}
+.brand{display:flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.15em;font-weight:800}
+.brand b{letter-spacing:0;font-size:17px;display:grid;place-items:center;color:var(--pine);background:var(--moss);width:30px;height:30px;border-radius:7px}
+.top a{font-size:12px}
+.pageHead{display:flex;justify-content:space-between;gap:12px;align-items:end;margin-top:16px;margin-bottom:12px}
+.pageHead h1{font:clamp(32px,4.7vw,58px)/1.03 Itim,system-ui,sans-serif}
+.pageHead p{font-size:13px;color:var(--dim)}
+.workshop{display:grid;grid-template-columns:minmax(0,1fr) minmax(266px,310px);gap:16px;padding-bottom:22px;align-items:start}
+.preview,.settings{min-width:0}
+.previewTools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.selectors,.presets{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.previewTools button,.previewTools select,.settings button,.localTabs button{background:var(--ivory);border:1px solid var(--border);border-radius:6px;padding:5px 8px;min-height:37px;font-size:13px;font-weight:690}
+.previewTools button:hover,.settings button:hover,.localTabs button:hover{border-color:#648372}
+.previewTools button[aria-pressed=true],.localTabs button[aria-pressed=true]{background:var(--pine);color:var(--ivory);border-color:var(--pine)}
+.selectors select{max-width:100%}
+.settings{background:var(--ivory);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.settings h2{font:24px/1.12 Itim,system-ui,sans-serif}
+.settings .hint{margin:4px 0 8px}
+.hint{font-size:12px;color:var(--dim)}
+.settings details{border-top:1px solid var(--border)}
+.settings summary{display:list-item;padding:7px 0;font-weight:800;font-size:13px;line-height:1.22}
+.settings summary small{display:block;color:var(--dim);font-weight:540;margin-inline-start:14px;margin-top:3px}
+.settings fieldset{border:0;padding:0;margin:0 0 8px;min-width:0;display:grid;gap:4px}
+.radio{display:grid;grid-template-columns:auto 1fr;gap:6px;cursor:pointer;border:1px solid var(--border);border-radius:6px;padding:5px 6px;font-size:13px;line-height:1.25}
+.radio:has(input:checked){border-color:#76915b;background:#edf1d6}
+.radio input{margin:4px 0 0;accent-color:#315e4b}
+.radio small{display:block;color:var(--dim);margin-top:2px}
+.settings label[for=notes]{display:block;font-size:13px;font-weight:750;margin-top:9px}
+.settings textarea{display:block;width:100%;resize:vertical;min-height:55px;border:1px solid var(--border);border-radius:6px;padding:5px 6px;background:var(--paper);font-size:13px}
+.export{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.settings button.strong{background:var(--pine);color:var(--ivory);border-color:var(--pine)}
+#feedback{min-height:1.4em;margin-top:4px}
+.game{border:1px solid #435b4d;background:#1c302a;color:var(--ivory);border-radius:13px;overflow:hidden;position:relative;min-width:0}
+.game button:focus-visible,.game summary:focus-visible{outline-color:#dfeaa9;outline-offset:2px}
+.hud{padding:7px;background:#263e35;display:flex;flex-wrap:wrap;align-items:center;gap:5px;border-bottom:1px solid #617265;min-height:58px}
+.hud[data-hud=ledger]{background:#f1e6cc;border-color:#ae9c75;color:var(--ink)}
+.hud[data-hud=edge]{background:#20342d;box-shadow:inset 0 3px #e1e9aa}
+.hud .readout{display:flex;align-items:center;gap:4px;background:#ffffff0f;border:1px solid #87a49373;border-radius:6px;padding:5px 6px;min-height:37px}
+.hud[data-hud=ledger] .readout{background:#fffdf3;border-color:#c5b99b}
+.hud[data-hud=edge] .readout{border:0;border-bottom:2px solid #899d77;border-radius:0}
+.hud .readout small{font-size:10px;font-weight:700}
+.hud .readout b{line-height:1.12;font-size:14px;white-space:nowrap}
+.hud .readout > div{display:flex;flex-direction:column;min-width:0}
+.hud nav{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:4px}
+.symbol{width:1.6em;height:1.6em;display:inline-grid;place-items:center;flex:none;font-weight:850;font-size:16px;line-height:1;border-radius:5px;background:#dce9cf;color:#203c32}
+.symbol.money{background:#f4e8a6;color:#59420d}
+.symbol.risk{background:#f2c1af;color:#752e20}
+.symbol.skill{background:#f7e0a6;color:#654b16}
+.symbol.quiet{background:#e8e3d5;color:#394b43}
+.tray{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.tap{display:inline-flex;gap:4px;align-items:center;justify-content:center;min-height:40px;border:1px solid #cecab6;background:var(--ivory);color:var(--ink);border-radius:7px;padding:4px 7px;font-size:13px;font-weight:760;text-align:start}
+.tap:hover:not(:disabled){background:#eef1d5;border-color:#7f9469}
+.tap.primary{background:var(--moss);color:#22392b;border-color:#bdd387}
+.tap.primary:hover:not(:disabled){background:#ebf1be}
+.tap.warn{background:var(--blush);color:#742f24;border-color:#be8a76}
+.tap[aria-pressed=true]{border:2px solid #36634e;background:#e5edca;padding:3px 6px}
+.tap .badge{padding:1px 3px;border-radius:4px;background:#ffffffa0;font-size:11px;white-space:nowrap}
+.game[data-density=icons] .tap[data-compact] .label,.game[data-density=focus] .hud .tap[data-compact] .label,
+.game[data-density=icons] .hud .readout small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.game[data-density=focus] .workPanel .tap:not(.primary)[data-compact] .label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gameBody{min-height:340px}
+.workBoard{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(195px,.78fr);grid-template-areas:"topic commands" "table table";gap:7px;padding:10px;min-width:0}
+.workBoard>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.workBoard::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#152b24f0 3%,#14292331 74%)}
+.topic,.workPanel{align-self:end;border:1px solid #bacfb07d;border-radius:9px;background:#172c24ed;padding:8px}
+.topic{grid-area:topic;align-self:start;max-width:320px}
+.topic h3,.sheet h3{font:clamp(21px,3.4vw,35px)/1.1 Itim,system-ui,sans-serif}
+.topic .hint,.workPanel .hint{color:#d4e3d5;margin-top:4px}
+.workPanel{grid-area:commands;justify-self:end;max-width:310px;margin-top:50px}
+.workPanel .tray{margin-top:5px}
+.goalLine{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:13px}
+.goalLine progress{width:100%;height:10px;accent-color:#badc8c}
+.goalLine b{white-space:nowrap}
+.tableStage{grid-area:table;background:#f6f0e1;color:var(--ink);border-radius:9px;border:1px solid #bbbea8;padding:7px;min-width:0}
+.tableHead{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:6px}
+.tableHead h3{font:clamp(18px,3vw,27px)/1.05 Itim,system-ui,sans-serif}
+.tableHead small{font-size:11px;color:var(--dim)}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.lane{min-width:0;background:#e4ecd9;border:1px solid #c2cfad;border-radius:6px;padding:5px;min-height:106px}
+.lane.neutral{background:#ece8da;border-color:#d4cbb4}
+.lane.drag{background:#f5e0d6;border-color:#d2b5a9}
+.lane h4{font-size:12px;margin-bottom:4px}
+.plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,91px),1fr));gap:4px;min-width:0}
+.plate{width:100%;display:grid;grid-template-rows:auto auto 1fr;gap:3px;text-align:start;border:1px solid #bcb9a5;border-bottom:3px solid #bcb9a5;border-radius:6px;background:var(--ivory);padding:4px;color:var(--ink);font-size:11px;font-weight:740;min-width:0}
+.plate:hover{border-color:#456c55}
+.plate img{width:100%;aspect-ratio:1.65;object-fit:cover;border-radius:3px;display:block}
+.plate b{display:flex;justify-content:space-between;gap:2px}.plate b .symbol{min-width:23px;width:auto;padding-inline:3px}
+.plate .symbol{font-size:12px}
+.plate span.name{overflow-wrap:anywhere}
+.plates[data-view=rail]{display:flex;flex-wrap:wrap}
+.plates[data-view=rail] .plate{max-width:115px;min-width:85px}
+.plates[data-view=journal]{grid-template-columns:1fr}
+.plates[data-view=journal] .plate{grid-template-columns:52px minmax(0,1fr) 55px;grid-template-rows:auto;align-items:center;font-size:13px}
+.plates[data-view=journal] .plate img{grid-column:1;grid-row:1}
+.plates[data-view=journal] .plate .name{grid-column:2;grid-row:1}
+.plates[data-view=journal] .plate b{grid-column:3;grid-row:1}
+.sheet{padding:12px;color:var(--ink);background:var(--ivory);margin:9px;border:1px solid #b3bd9d;border-radius:9px;min-width:0}
+.sheet .tray{margin-top:7px}
+.sheet .hint{margin-top:4px}
+.sheetHeader{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:8px}
+.sheetHeader small{font-size:11px;color:var(--dim);border:1px dashed var(--border);padding:3px 5px}
+.offerBackdrop{position:relative;isolation:isolate;padding:12px;background:#385546 url("../../game/images/backgrounds/bangkok-morning.webp") center/cover}
+.offerBackdrop::before{content:"";position:absolute;inset:0;z-index:-1;background:#12251fc0}
+.offerBackdrop .sheet{margin:0 auto;max-width:820px}
+.offerList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.offerList[data-offer=brief]{grid-template-columns:1fr}
+.offerList[data-offer=folder]{border-inline-start:5px double #7e9779;padding-inline-start:7px;gap:4px}
+.offerList[data-offer=folder] .offerButton img{height:clamp(92px,11vw,165px)}
+.offerList[data-offer=folder] .offerContent{border-top:4px solid #dfdfbc}
+.offerButton{border:1px solid var(--border);border-radius:7px;background:#f4f0df;overflow:hidden;padding:0;text-align:start;min-width:0;width:100%}
+.offerButton[aria-pressed=true]{border:2px solid #557352;background:#e8efcd}
+.offerButton img{width:100%;height:clamp(104px,13vw,190px);object-fit:cover;object-position:center;display:block}
+.offerList[data-offer=brief] .offerButton{display:grid;grid-template-columns:94px minmax(0,1fr)}
+.offerList[data-offer=brief] .offerButton img{height:100%;min-height:85px}
+.offerContent{display:block;padding:6px;font-size:13px}
+.offerContent strong{display:block;font:clamp(16px,2.25vw,27px)/1.1 Itim,system-ui,sans-serif}
+.offerContent .tray{margin-top:5px;gap:5px;font-size:11px}
+.offerContent .meaning{display:inline-flex;align-items:center;gap:2px;min-width:0}
+.offerContent .meaning .symbol{font-size:11px}
+.list{display:grid;gap:4px;margin-top:7px}
+.line{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid var(--border);font-size:13px}
+.line:last-child{border-bottom:0}
+.line strong{white-space:nowrap}
+.line span:first-child{display:flex;align-items:center;gap:6px}
+.note{background:var(--stone);border-inline-start:3px solid #598267;padding:6px 8px;margin-top:7px;font-size:13px}
+.note.warn{background:var(--blush);border-color:#aa604f}
+.journalStrip{display:flex;gap:4px;flex-wrap:wrap;margin-top:9px}
+.journalStrip span{min-width:60px;text-align:center;padding:4px;border:1px solid var(--border);border-radius:5px;background:#f3eedf;font-size:12px}
+.journalStrip .now{background:var(--moss);border-color:#78945f;font-weight:800}
+.journalStrip[data-time=road] span{border:0;border-bottom:3px solid #446d54;border-radius:0}
+.journalStrip[data-time=weekly]{display:grid;grid-template-columns:1fr 1fr}
+.localTabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.sheetArt{width:100%;height:clamp(105px,16vw,188px);object-fit:cover;display:block;border-radius:7px;margin-top:6px}
+.sourceNote{margin-top:10px;font-size:13px;padding-top:7px;border-top:1px solid var(--border)}
+.sourceNote summary{font-weight:750}
+.sourceNote p{margin-block:4px}
+dialog{width:min(495px,calc(100% - 20px));border:1px solid var(--border);border-radius:10px;background:var(--ivory);color:var(--ink);padding:12px}
+dialog::backdrop{background:#172d25bd}
+.dialogArt{width:100%;max-height:220px;object-fit:cover;border-radius:7px}
+@media(max-width:820px){
+  .wrap{width:calc(100% - 28px)}.workshop{grid-template-columns:minmax(0,1fr) minmax(220px,252px);gap:9px}
+}
+@media(max-width:684px){
+  .workshop{grid-template-columns:minmax(0,1fr)}.pageHead{align-items:start;flex-direction:column;gap:4px}
+  .settings{margin-top:1px}.previewTools button,.previewTools select{font-size:12px}
+}
+@media(max-width:445px){
+  .wrap{width:calc(100% - 18px)}.top .wrap{min-height:44px}.brand{font-size:10px}
+  .hud{min-height:0}.hud nav{margin-inline-start:0}.hud .readout small{font-size:9px}
+  .hud .readout b{font-size:12px}.workBoard{padding:6px;grid-template-columns:minmax(0,1fr);grid-template-areas:"topic" "commands" "table"}
+  .topic,.workPanel{max-width:none;justify-self:stretch}.workPanel{margin-top:0}
+  .offerContent strong{font-size:17px}.offerContent .tray{gap:3px}
+  .sheet{margin:5px;padding:7px}.sheetHeader small{max-width:43%}.lane{padding:3px}.lane h4{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand"><b aria-hidden="true">฿</b> SALARY SURVIVAL</div>
+  <a href="simulation-board-research.md">งานวิจัย UI/UX</a>
+</div></header>
+<main class="wrap">
+  <div class="pageHead"><h1>ให้สัญลักษณ์นำทาง</h1><p>เลือกคำและสัญลักษณ์ แล้วลองกดบนกระดานชีวิต</p></div>
+  <div class="workshop">
+    <section class="preview" id="livePreview" aria-label="ตัวอย่างที่โต้ตอบได้">
+      <div class="previewTools">
+        <div id="presets" class="presets" role="group" aria-label="ชุดตัวเลือก">
+          <button type="button" data-preset="next">เดินเรื่องต่อ</button>
+          <button type="button" data-preset="time">เปลี่ยนช่วงเวลา</button>
+          <button type="button" data-preset="day">เปลี่ยนวัน</button>
+        </div>
+        <div class="selectors"><select id="sceneSelect" aria-label="หน้าที่อยากลอง"></select><button type="button" id="reset">เริ่มใหม่</button></div>
+      </div>
+      <div class="game" id="game"></div>
+      <details class="sourceNote">
+        <summary>ส่วนที่เปลี่ยนได้และผลต่อกติกา</summary>
+        <p>ตำแหน่งสถานะและเป้าหมายอิงแนวสแกนเร็วจาก Frostpunk · ปฏิทินอิง Persona 5 Royal · ป้ายและภาพที่เป็นสิ่งของในฉากอิง Unpacking</p>
+        <p>«เดินเรื่องต่อ» คงกติกาปัจจุบัน · «เปลี่ยนช่วงเวลา» ใช้ช่วงเวลาในเรื่องเพื่อสื่อจังหวะ · «เปลี่ยนวัน» มีปฏิทินรายวันจำลอง และต้องออกแบบกติกาเวลาและเงื่อนไขเข้าอาทิตย์ใหม่หากนำไปใช้จริง</p>
+        <p>จุดที่ตรวจในโค้ดจริง ได้แก่ แถบสถานะ เลือกเรื่อง โต๊ะรับมือและผลสรุป ในหน้าเล่นหลัก รายละเอียดแต่ละผลและทักษะในหน้าต่างรายละเอียด รวมถึงประกาศค่าใช้จ่าย วิธีเล่น และประวัติ ซึ่งต้องใช้คำและไอคอนชุดเดียวกัน</p>
+        <p><a href="simulation-board-research.md">ไฟล์วิจัยเดิม</a> · <a href="../../game/screens/salary_table.rpy">หน้าเล่น Ren’Py</a> · <a href="../../game/screens/salary_cards.rpy">หน้าต่างรายละเอียด</a> · <a href="../../game/screens/salary_tutorial.rpy">วิธีเล่น</a> · <a href="../../game/script.rpy">ประกาศค่าใช้จ่าย</a></p>
+      </details>
+    </section>
+    <aside id="design" class="settings" aria-labelledby="designTitle">
+      <h2 id="designTitle">เลือกทีละส่วน</h2>
+      <p class="hint">เปลี่ยนแล้วตัวอย่างจะปรับทันที · <a href="#livePreview">ดูตัวอย่าง</a></p>
+      <div id="decisions"></div>
+      <label for="notes">สิ่งที่อยากปรับเพิ่ม</label>
+      <textarea id="notes" placeholder="เช่น ขอให้ขั้นที่มีค่าใช้จ่ายเห็นราคาชัดขึ้น"></textarea>
+      <div class="export"><button id="saveDesign" class="strong" type="button">ดาวน์โหลดตัวเลือก</button></div>
+      <p id="feedback" class="hint" role="status"></p>
+    </aside>
+  </div>
+</main>
+<dialog id="inspector" aria-labelledby="inspectTitle">
+  <div class="sheetHeader"><h3 id="inspectTitle"></h3><button type="button" class="tap" id="closeInspector" aria-label="ปิดรายละเอียด">×</button></div>
+  <div id="inspectBody"></div>
+</dialog>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const art = "../../game/images/";
+const sceneNames = {
+  work:"รับมือเรื่อง", offer:"เลือกสถานการณ์", skill:"วิธีรับมือและทักษะ",
+  adjust:"เลือกผลและจัดลำดับ", life:"สมุดชีวิต", result:"สรุปเรื่องและยอดจ่าย",
+  crisis:"วิกฤตปลายเดือน", calendar:"ปฏิทินและสรุปสัปดาห์", history:"บันทึกการเปลี่ยนแปลง",
+  guide:"ฝึกและคำแนะนำ", menu:"เมนูและการตั้งค่า"
+};
+const groups = [
+  ["pace","คำสั่งเดินเรื่อง","work",[
+    ["next","เดินเรื่องต่อ","➜ พบสิ่งที่เกิดถัดไป · ใช้กลไกปัจจุบัน"],
+    ["time","เปลี่ยนช่วงเวลา","◷ เช้า → บ่าย → เย็น · จังหวะในเรื่องเดียว"],
+    ["day","เปลี่ยนวัน","▦ วันถัดไปในปฏิทิน · ทดลองกติกาเวลาใหม่"]]],
+  ["density","สัญลักษณ์และป้าย","work",[
+    ["short","ไอคอนพร้อมป้ายสั้น","ปุ่มหลักและทางเข้ามีคำกำกับ"],
+    ["icons","ไอคอนกับตัวเลข","ทางเข้ารองใช้สัญลักษณ์ ปุ่มที่มีราคาอ่านได้ทันที"],
+    ["focus","เน้นคำสั่งหลัก","คำกำกับอยู่ที่ปุ่มหลักและการยืนยันสำคัญ"]]],
+  ["hud","เงิน เวลา และความเครียด","work",[
+    ["strip","แถบสถานะ","เงิน สัปดาห์ และความเครียดอยู่แถวเดียว"],
+    ["ledger","สมุดเงิน","ใช้พื้นกระดาษเน้นตัวเลขบัญชี"],
+    ["edge","ป้ายขอบกระดาน","ใช้เส้นสั้นรองป้ายสถานะบนฉาก"]]],
+  ["offer","หน้าต่างเลือกเรื่อง","offer",[
+    ["pair","ภาพคู่","เทียบภาพและเงื่อนไขสองเรื่องพร้อมกัน"],
+    ["brief","ข่าวเช้า","เรียงเป็นรายการภาพย่อจากบนลงล่าง"],
+    ["folder","แฟ้มสถานการณ์","เปิดเรื่องจากรายการแฟ้ม"]]],
+  ["board","พื้นที่แสดงผล","work",[
+    ["split","สิ่งที่ส่งผล","แยกช่วย · คงเดิม · ถ่วง"],
+    ["rail","โต๊ะรับมือ","เรียงภาพตามลำดับที่เกิดขึ้น"],
+    ["journal","บันทึกสิ่งที่เกิด","เรียงภาพย่อพร้อมค่าที่เปลี่ยนตามเวลา"]]],
+  ["skill","คำสั่งใช้ทักษะ","skill",[
+    ["use","ใช้ทักษะ","✦ บอกผลตรงตัวและใช้ได้กี่ครั้ง"],
+    ["act","ลงมือทำ","➜ ให้ชื่อการกระทำเด่นข้างสัญลักษณ์"],
+    ["way","ใช้ทางออก","◎ เน้นว่าการกระทำช่วยเรื่องที่รับมืออย่างไร"]]],
+  ["adjust","เลือกผลและจัดลำดับ","adjust",[
+    ["target","ปรับสิ่งที่ส่งผล","◎ เลือกเป้าหมายและดูผลก่อนยืนยัน"],
+    ["order","จัดเรื่องถัดไป","≡ โยกสิ่งที่กำลังจะพบ แล้วพักได้หนึ่งรายการ"],
+    ["review","ทบทวนกิจวัตร","− ยืนยันเลิกถาวร พร้อมราคาและโควตา"]]],
+  ["life","คลังและรายการพัก","life",[
+    ["life","สมุดชีวิต","แยกพร้อมพบ กำลังส่งผล พักไว้ และเลิกแล้ว"],
+    ["habits","กิจวัตร","ใช้แท็บแยกสถานะของสิ่งที่พบ"],
+    ["filter","สิ่งที่อาจพบ","ใช้ตัวกรองสถานะในพื้นที่เดียว"]]],
+  ["result","ข้อสรุปและยอดจ่าย","result",[
+    ["summary","สรุปเรื่อง","✓ เห็นผลและรายการค่าใช้จ่าย"],
+    ["ledger","ปิดบัญชี","฿ เทียบยอดก่อนและหลัง"],
+    ["story","บันทึกผล","▤ ให้ผลต่อชีวิตอยู่หน้าตัวเลข"]]],
+  ["crisis","ช่วงวิกฤต","crisis",[
+    ["alert","ประกาศฉุกเฉิน","! เห็นข้อจำกัดก่อนเปิดรายละเอียด"],
+    ["file","แฟ้มด่วน","▤ เปิดเงื่อนไขทีละเรื่อง"],
+    ["list","งานเร่งด่วน","◎ เลือกลำดับจากรายการ"]]],
+  ["calendar","ปฏิทินและเปลี่ยนสัปดาห์","calendar",[
+    ["weeks","แถบสัปดาห์","▦ เห็นช่วงปัจจุบันและวันเงินเข้า"],
+    ["weekly","สมุดรายสัปดาห์","▤ เน้นสรุปยอดและเรื่องที่ผ่านมา"],
+    ["road","ทางถึงเงินเดือน","➜ เห็นความคืบหน้าจนถึงจุดหมาย"]]],
+  ["guide","สอนและบอกเหตุผลที่ทำไม่ได้","guide",[
+    ["spot","ชี้จุดแตะ","◎ ไฮไลต์ปุ่มที่ต้องใช้พร้อมเหตุผลสั้น"],
+    ["mission","ภารกิจฝึก","✓ ให้โจทย์ทีละอย่างแล้วลองทำในตัวอย่าง"],
+    ["context","คำแนะนำตามจังหวะ","? อ่านสาเหตุใกล้ปุ่มและเปิดดูคำอธิบาย"]]],
+  ["menu","เมนูและเครื่องมือ","menu",[
+    ["desk","ของบนโต๊ะ","สมุด ปฏิทิน และบัญชีเข้าจากไอคอนของสิ่งนั้น"],
+    ["phone","โทรศัพท์","เปิดประวัติและตั้งค่าผ่านป้ายสั้น"],
+    ["index","สารบัญประจำเดือน","ใช้ไอคอนคู่ชื่อในหน้าเริ่ม เล่นต่อ และตั้งค่า"]]]
+];
+const icons = {
+  next:"➜",time:"◷",day:"▦",wallet:"฿",stress:"ϟ",goal:"◎",skill:"✦",habit:"♧",
+  up:"+",same:"0",down:"−",help:"?",journal:"▤",history:"≡",check:"✓",stop:"!",pause:"Ⅱ",
+  settings:"⚙",back:"‹",save:"▣",begin:"▶",close:"×",place:"⌂"
+};
+const tone = {wallet:"money",stop:"risk",stress:"risk",skill:"skill",same:"quiet",pause:"quiet"};
+const icon = key => `<span class="symbol ${tone[key] || ""}" aria-hidden="true">${icons[key]}</span>`;
+const cash = money => "฿" + money.toLocaleString("th-TH");
+const signed = points => points > 0 ? "+" + points : points < 0 ? "−" + Math.abs(points) : "0";
+const presets = {
+  next: groups.map(() => 0),
+  time: [1,2,1,1,1,1,1,1,1,1,1,1,1],
+  day: [2,1,2,0,2,2,2,2,2,2,2,2,2]
+};
+function startingChoices(key) {
+  return Object.fromEntries(groups.map(([id,,,options],index) => [id,options[presets[key][index]][0]]));
+}
+const storeKey = "salary-survival-icon-design-v1";
+let choices = startingChoices("next");
+let notes = "";
+try {
+  const saved = JSON.parse(localStorage.getItem(storeKey) || "{}");
+  for (const [id,,,options] of groups) {
+    if (options.some(([value]) => value === saved.choices?.[id])) choices[id] = saved.choices[id];
+  }
+  if (typeof saved.notes === "string") notes = saved.notes;
+} catch { /* The browser may restrict storage for local HTML. */ }
+
+const eventData = {
+  latte:{name:"กาแฟแก้วละร้อย",description:"แวะร้านกาแฟก่อนเข้างาน",target:1,free:2,reward:"กาแฟชงเอง",image:"encounters/latte.webp",place:"events/eatery.webp",sequence:["coffee","routine","lunch","cook"]},
+  lunch:{name:"ลืมเอาข้าวกล่อง",description:"ข้าวกล่องอยู่ที่บ้าน คุณอยู่บนรถ",target:0,free:1,reward:"เมนูสำรอง",image:"encounters/forgot.webp",place:"rental-room.webp",sequence:["routine","lunch","bus"]}
+};
+const moments = {
+  coffee:{name:"ติดกาแฟ",image:"habit/coffee.webp",points:-1,kind:"habit",effect:"อยากแวะซื้อกาแฟระหว่างทาง"},
+  routine:{name:"ใช้ชีวิตตามปกติ",image:"habit/routine.webp",points:0,kind:"habit",effect:"ความพร้อมเท่าเดิม"},
+  lunch:{name:"พกข้าวกล่อง",image:"habit/lunchbox.webp",points:1,kind:"habit",effect:"ประหยัดค่าอาหาร"},
+  cook:{name:"ทำอาหารกินเอง",image:"habit/cook.webp",points:2,kind:"habit",effect:"จัดการค่าอาหารได้ดีขึ้น"},
+  bus:{name:"นั่งรถเมล์",image:"habit/bus.webp",points:1,kind:"habit",effect:"ประหยัดค่าเดินทาง"},
+  side:{name:"รับงานเสริม",image:"habit/side_job.webp",points:0,kind:"skill",effect:"รับ ฿300 · ใช้ได้ครั้งเดียวต่อเรื่อง"},
+  sleepy:{name:"ง่วงนอน",image:"stress/sleepy.webp",points:-1,kind:"stress",effect:"ความพร้อมลด 1 แต้ม"}
+};
+const kindNames = {habit:"นิสัย",skill:"ทักษะ",stress:"ความเครียด"};
+const paceNames = {
+  next:{icon:"next",button:"เดินเรื่องต่อ",note:"พบสิ่งถัดไปในเหตุการณ์นี้ สัปดาห์ยังเดินตามกติกาเดิม"},
+  time:{icon:"time",button:"เปลี่ยนช่วงเวลา",note:"แสดงจังหวะเช้า บ่าย เย็นในเรื่องเดียว"},
+  day:{icon:"day",button:"เปลี่ยนวัน",note:"วันจะขยับในตัวอย่างนี้ · แนวคิดที่ต้องเพิ่มกติกาปฏิทินรายวัน"}
+};
+const fresh = event => ({event,balance:3000,steps:[],skillUsed:false,result:null});
+let run = fresh("latte");
+run.steps = ["coffee","routine","lunch"];
+run.balance = 2850;
+let scene = "work";
+let picked = null;
+let lifeIndex = "ready";
+let crisisIndex = "";
+let adjustTarget = "";
+let editOrder = ["lunch","routine","bus"];
+let park = false;
+let adjusted = false;
+let practice = false;
+let previewWeek = 1;
+let sampleResult = "short";
+let menuMessage = "";
+const current = () => eventData[run.event];
+const score = () => run.steps.reduce((sum,key) => sum + moments[key].points,0);
+const free = () => Math.max(0,current().free - run.steps.length);
+const costToFinish = () => Math.max(0,current().target - score()) * 150;
+const groupChoice = id => groups.find(([key]) => key === id)[3].find(([key]) => key === choices[id]);
+function save() {
+  try {
+    localStorage.setItem(storeKey,JSON.stringify({choices,notes}));
+    return true;
+  } catch {
+    $("feedback").textContent = "เบราว์เซอร์นี้จำค่าไม่ได้ ใช้ดาวน์โหลดตัวเลือกเพื่อเก็บไว้";
+    return false;
+  }
+}
+function tap(label,glyph,command,{kind="",badge="",compact=false,disabled=false,chosen=null}={}) {
+  return `<button type="button" data-command="${command}" class="tap ${kind}" aria-label="${label}${badge ? " · " + badge : ""}" title="${label}" ${compact ? "data-compact" : ""} ${disabled ? "disabled" : ""} ${chosen === null ? "" : 'aria-pressed="' + chosen + '"'}>${icon(glyph)}<span class="label">${label}</span>${badge ? `<span class="badge">${badge}</span>` : ""}</button>`;
+}
+const tray = buttons => `<div class="tray">${buttons}</div>`;
+function line(glyph,label,value="") {
+  return `<div class="line"><span>${icon(glyph)} ${label}</span>${value ? `<strong>${value}</strong>` : ""}</div>`;
+}
+function img(path,alt,className="") {
+  return `<img class="${className}" src="${art + path}" alt="${alt}">`;
+}
+function sheet(title,content,tag="") {
+  return `<section class="sheet"><div class="sheetHeader"><h3 tabindex="-1">${title}</h3>${tag ? `<small>${tag}</small>` : ""}</div>${content}</section>`;
+}
+const imageFor = (key,className="") => img("cards/" + moments[key].image,moments[key].name,className);
+function period() {
+  if (choices.pace === "day") return "วันที่ " + (3 + run.steps.length);
+  if (choices.pace === "time") {
+    return ["ช่วงเช้า","ช่วงสาย","ช่วงบ่าย","ช่วงเย็น","ช่วงค่ำ"][Math.min(run.steps.length,4)];
+  }
+  return "สัปดาห์ 1 / 4";
+}
+function gameHud() {
+  const readout = (glyph,label,value) => `<div class="readout" aria-label="${label} ${value}">${icon(glyph)}<div><small>${label}</small><b>${value}</b></div></div>`;
+  return `<div class="hud" data-hud="${choices.hud}">
+    ${readout("wallet","เงินคงเหลือ",cash(run.balance))}
+    ${readout(choices.pace === "time" ? "time" : "day","จังหวะชีวิต",period())}
+    ${readout("stress","ความเครียดที่พบ","0 ครั้ง")}
+    <nav aria-label="ทางเข้าอื่นบนกระดาน">
+      ${tap(groupChoice("life")[1],"journal","go-life",{compact:true})}
+      ${tap("ปฏิทิน","day","go-calendar",{compact:true})}
+      ${tap("ประวัติ","history","go-history",{compact:true})}
+      ${tap("วิธีเล่น","help","go-guide",{compact:true})}
+      ${tap("เมนู","settings","go-menu",{compact:true})}
+    </nav>
+  </div>`;
+}
+function plate(key) {
+  const item = moments[key];
+  const direction = item.points > 0 ? "up" : item.points < 0 ? "down" : "same";
+  return `<button class="plate" type="button" data-command="inspect-${key}" aria-label="${item.name} · ${kindNames[item.kind]} · ${signed(item.points)} แต้ม">
+    <b>${icon(item.kind)}<span class="symbol ${direction === "down" ? "risk" : direction === "same" ? "quiet" : ""}" aria-hidden="true">${signed(item.points)}</span></b>${imageFor(key)}<span class="name">${item.name}</span>
+  </button>`;
+}
+function stage() {
+  let content = "";
+  const task = run.steps;
+  if (choices.board === "split") {
+    content = `<div class="lanes">${[[1,"up","ช่วย","gain"],[0,"same","คงเดิม","neutral"],[-1,"down","ถ่วง","drag"]].map(([value,glyph,label,toneName]) => {
+      const members = task.filter(key => Math.sign(moments[key].points) === value);
+      return `<section class="lane ${toneName}"><h4>${icon(glyph)} ${label}</h4>
+        <div class="plates">${members.map(plate).join("") || '<small>–</small>'}</div></section>`;
+    }).join("")}</div>`;
+  } else {
+    content = `<div class="plates" data-view="${choices.board}">${task.map(plate).join("") || "<p class='hint'>ยังไม่มีสิ่งที่ส่งผล</p>"}</div>`;
+  }
+  return `<div class="tableStage"><div class="tableHead"><h3>${groupChoice("board")[1]}</h3><small>${task.length} รายการ</small></div>${content}</div>`;
+}
+function workScene() {
+  const event = current();
+  const pace = paceNames[choices.pace];
+  const estimate = costToFinish();
+  const empty = run.steps.length >= event.sequence.length;
+  const available = !run.result && !empty && (free() || run.balance >= 150);
+  const stop = run.result ? "ดูผล" : estimate ? "ปิดเรื่อง" : groupChoice("result")[1];
+  const stopBadge = !run.result && estimate ? "จ่าย " + cash(estimate) : "";
+  const availability = run.result ? "ปิดเรื่องนี้แล้ว" : empty ? "ถึงท้ายเหตุการณ์ตัวอย่างแล้ว" : !available ? "เงินไม่พอสำหรับเดินเรื่องต่อ" : pace.note;
+  return `<div class="workBoard">${img("backgrounds/" + event.place,"")}
+    <header class="topic"><h3 tabindex="-1">${event.name}</h3><p class="hint">${event.description}</p>
+      <div class="goalLine">${icon("goal")} <b>${signed(score())} / ${event.target}</b>
+        <progress aria-label="ความพร้อมเทียบเป้าหมาย" max="${Math.max(event.target,1)}" value="${event.target ? Math.min(Math.max(score(),0),event.target) : 1}"></progress></div>
+    </header>
+    <section class="workPanel" aria-label="คำสั่งรับมือ">
+      <p class="hint">${availability}</p>
+      ${tray(tap(pace.button,pace.icon,"advance",{kind:"primary",badge:empty || run.result ? "" : free() ? "ฟรี " + free() : "จ่าย ฿150",disabled:!available}) +
+        tap(stop,estimate ? "wallet" : "check",run.result ? "go-result" : "finish",{kind:estimate ? "warn" : "",badge:stopBadge,disabled:!run.result && !run.steps.length}) +
+        tap(groupChoice("skill")[1],"skill","go-skill",{compact:true}))}
+      ${run.steps.length ? "" : '<p class="hint">เดินเรื่องหนึ่งครั้งก่อนสรุป</p>'}
+    </section>
+    ${stage()}
+  </div>`;
+}
+function offerScene() {
+  const name = {pair:"เลือกเรื่องที่จะรับมือ",brief:"ข่าวเช้า",folder:"แฟ้มสถานการณ์"}[choices.offer];
+  const options = Object.entries(eventData).map(([id,event]) => `<button type="button" class="offerButton" data-command="pick-${id}" aria-pressed="${picked === id}">
+    ${img("cards/" + event.image,event.name)}
+    <span class="offerContent"><strong>${event.name}${picked === id ? " ✓" : ""}</strong>
+      <span class="tray">
+        <span class="meaning">${icon("goal")} เป้า ${event.target}</span>
+        <span class="meaning">${icon(paceNames[choices.pace].icon)} ฟรี ${event.free} ครั้ง</span>
+        <span class="meaning">${icon("skill")} ${event.reward}</span>
+      </span>
+    </span>
+  </button>`).join("");
+  const content = sheet(name,`<div class="offerList" data-offer="${choices.offer}">${options}</div>
+    ${picked ? `<p class="note">${eventData[picked].description}</p>` : ""}
+    ${tray(tap("รับมือเรื่องนี้","check","begin",{kind:"primary",disabled:!picked}) + tap("กลับกระดาน","back","go-work"))}`,"เลือก 1 เรื่อง");
+  return `<div class="offerBackdrop">${content}</div>`;
+}
+function skillScene() {
+  const [id,label] = groupChoice("skill");
+  const glyph = {use:"skill",act:"next",way:"goal"}[id];
+  const unavailable = run.skillUsed || Boolean(run.result);
+  const task = tap(run.skillUsed ? "ใช้แล้ว" : label,glyph,"use-skill",{
+    badge:run.skillUsed ? "" : "+฿300",kind:"primary",disabled:unavailable
+  });
+  return sheet(label,
+    img("cards/" + moments.side.image,moments.side.name,"sheetArt") +
+    line(glyph,moments.side.name,run.skillUsed ? "ใช้แล้ว" : "+฿300") +
+    `<p class="hint">${run.result ? "เปิดใช้ได้ระหว่างรับมือ" : id === "way" ? "ช่วยเงินคงเหลือทันที · ใช้ได้หนึ่งครั้ง" : "ใช้ได้หนึ่งครั้งต่อเรื่อง"}</p>` +
+    tray(task + tap("เลือกผลอื่น","goal","go-adjust") + tap("กลับกระดาน","back","go-work")),
+  "ตัวอย่างทักษะ");
+}
+function adjustScene() {
+  const [id,label] = groupChoice("adjust");
+  let body = "";
+  if (id === "order") {
+    body = `<div class="list">${editOrder.map((key,index) => `<div class="line">
+      <span>${icon("history")} ${park && index === editOrder.length - 1 ? "พัก" : index + 1} · ${moments[key].name}</span>
+      ${index ? tap("เลื่อนขึ้น","up","move-" + index,{compact:true,disabled:adjusted}) : ""}
+      </div>`).join("")}</div>
+      ${tray(tap(park ? "เก็บรายการสุดท้าย" : "พักรายการสุดท้าย","pause","park",{disabled:adjusted}))}
+      <p class="hint">รายการที่พักไว้อาจกลับมาเมื่อเริ่มรอบกิจวัตรใหม่</p>`;
+  } else {
+    body = tray(["coffee","sleepy"].map(key => tap(moments[key].name,moments[key].kind,"target-" + key,
+      {chosen:adjustTarget === key,disabled:adjusted})).join(""));
+    if (adjustTarget) {
+      const amount = adjustTarget === "sleepy" ? 2 : 1;
+      const detail = id === "review" ? `ใช้ ${amount} แต้ม · เหลือ 1 แต้ม · จ่ายเพิ่ม ${cash(Math.max(0,amount - 1) * 150)} · มีผลถาวรในเดือนนี้`
+        : "สิ่งที่เลือกจะหยุดส่งผลกับเหตุการณ์นี้";
+      body += `<p class="note ${id === "review" ? "warn" : ""}">${detail}</p>`;
+    }
+  }
+  body += `<p class="hint" role="status">${adjusted ? "บันทึกการเปลี่ยนแปลงในตัวอย่างแล้ว" : ""}</p>`;
+  return sheet(label,body + tray(tap(id === "review" ? "ยืนยันเลิกถาวร" : id === "order" ? "ยืนยันลำดับ" : "ยืนยันเป้าหมาย","check","adjust-confirm",{
+    kind:id === "review" ? "warn" : "primary",disabled:adjusted || (id !== "order" && !adjustTarget)
+  }) + tap("เริ่มตัวอย่างใหม่","back","adjust-reset")), "ตัวอย่างต่างหาก");
+}
+const lifeTabs = {
+  ready:["พร้อมพบ","next","อาจปรากฏเมื่อเดินเรื่องต่อ"],
+  active:["กำลังส่งผล","goal","มีผลกับเรื่องที่กำลังรับมือ"],
+  paused:["พักไว้","pause","อาจกลับมาเมื่อเริ่มรอบกิจวัตรใหม่"],
+  retired:["เลิกแล้ว","stop","ออกถาวรจากเดือนนี้"]
+};
+function lifeScene() {
+  const keys = {ready:["bus","cook","side"],active:run.steps,paused:["routine"],retired:[]}[lifeIndex];
+  const [label,,meaning] = lifeTabs[lifeIndex];
+  const switcher = choices.life === "filter"
+    ? `<label>สถานะ <select aria-label="สถานะ" id="lifeSelect">${Object.entries(lifeTabs).map(([id,[name]]) => `<option value="${id}" ${id === lifeIndex ? "selected" : ""}>${name}</option>`).join("")}</select></label>`
+    : `<div class="localTabs" aria-label="สถานะในสมุด">${Object.entries(lifeTabs).map(([id,[word,glyph]]) => tap(word,glyph,"life-" + id,{chosen:id === lifeIndex})).join("")}</div>`;
+  return sheet(groupChoice("life")[1],switcher + `<p class="note"><b>${label}</b> · ${meaning}</p>
+    <div class="list">${keys.map(key => line(moments[key].kind,moments[key].name,signed(moments[key].points))).join("") || '<p class="hint">ยังไม่มีรายการ</p>'}</div>`, "ตัวอย่างรายการ");
+}
+const resultSamples = {
+  pass:{status:"pass",before:2700,after:2700,expense:0,paid:0,short:0,reward:"กาแฟชงเอง"},
+  short:{status:"short",before:2850,after:2700,expense:150,paid:150,short:1,reward:""},
+  stop:{status:"stop",before:100,after:100,expense:150,paid:0,short:1,reward:""}
+};
+function resultScene() {
+  const mode = choices.result;
+  const result = run.result || resultSamples[sampleResult];
+  const titles = {pass:"ผ่านเรื่องนี้",short:"พลาดเป้า · ไปต่อได้",stop:"เงินไม่พอ · จบเดือน"};
+  const headline = mode === "story"
+    ? {pass:"วันนี้รับมือได้ตามแผน",short:"ต้องกันเงินส่วนหนึ่งไว้จ่าย",stop:"ยอดที่ต้องจ่ายเกินเงินในบัญชี"}[result.status]
+    : titles[result.status];
+  const wallet = line("wallet","ก่อนสรุป",cash(result.before)) + line("wallet","คงเหลือ",cash(result.after));
+  const charges = line("goal","ความพร้อมที่ขาด",result.short + " แต้ม") + line("wallet","ยอดที่ต้องจ่าย",cash(result.expense)) +
+    line("stress","ค่าใช้จ่ายจากความเครียด","฿0") + line("check","จ่ายจริง",cash(result.paid));
+  const examples = run.result ? "" : tray(Object.entries({pass:"ผ่าน",short:"พลาด",stop:"เงินไม่พอ"}).map(([key,label]) =>
+    tap(label,key === "pass" ? "check" : "stop","result-" + key,{chosen:sampleResult === key})).join(""));
+  return sheet(groupChoice("result")[1],examples +
+    `<p class="note ${result.status === "pass" ? "" : "warn"}"><b>${headline}</b></p>
+      <div class="list">${mode === "ledger" ? wallet + charges : charges + wallet}
+      ${result.reward ? line("skill","ทักษะใหม่",result.reward) : ""}</div>` +
+    tray(tap("เลือกเรื่องต่อ","next","go-offer",{kind:"primary"}) + tap("ปรับกิจวัตร","habit","go-adjust")),run.result ? "ผลรอบทดลอง" : "ตัวอย่างใบสรุป");
+}
+const crises = {
+  illness:{name:"ป่วยก่อนเงินเดือนออก",image:"crises/illness.webp",text:"เมื่อใช้ทางเลือกแบบเสียเงิน ราคาจะเป็น ฿300 ต่อครั้ง",numbers:"เป้า 9 · ฟรี 6 ครั้ง"},
+  phone:{name:"โทรศัพท์มือถือพัง",image:"crises/broken_phone.webp",text:"เลือกสิ่งที่จะนับให้ครบครึ่งหนึ่งแบบปัดขึ้น โดยนับความเครียดก่อน",numbers:"เป้า 8 · ฟรี 8 ครั้ง"}
+};
+function crisisScene() {
+  const mode = choices.crisis;
+  const rows = Object.entries(crises).map(([id,{name,image,text,numbers}]) => `<button type="button" class="offerButton" data-command="crisis-${id}" aria-pressed="${id === crisisIndex}">
+    ${img("cards/" + image,name)}<span class="offerContent"><strong>${name}</strong>
+    <span class="tray">${icon("goal")} ${numbers}</span>${mode === "alert" ? `<small>${text}</small>` : ""}</span>
+  </button>`).join("");
+  return sheet(groupChoice("crisis")[1], `<p class="note warn">! พลาดเป้าหมายหรือเงินไม่พอจ่ายยอดบังคับ รอบจะจบ</p>
+    <div class="offerList" data-offer="${mode === "alert" ? "pair" : mode === "file" ? "folder" : "brief"}">${rows}</div>
+    ${crisisIndex ? `<p class="note"><b>รับมือก่อน</b> · ${crises[crisisIndex].name}<br>${crises[crisisIndex].text}</p>` : ""}` +
+    tray(tap("กลับปฏิทิน","day","go-calendar")), "ตัวอย่างปลายเดือน");
+}
+function calendarScene() {
+  const steps = ["สัปดาห์ 1","สัปดาห์ 2","สัปดาห์ 3","สัปดาห์ 4","เงินเข้า"];
+  const chosenTime = choices.pace === "day" ? `<p class="note">▦ ${period()} · ตัวอย่างปฏิทินรายวัน</p>` : "";
+  return sheet(groupChoice("calendar")[1],
+    `<div class="journalStrip" data-time="${choices.calendar}">${steps.map((name,index) => `<span class="${previewWeek === index+1 ? "now" : ""}">${name}${previewWeek === index+1 ? " · ตอนนี้" : ""}</span>`).join("")}</div>
+    ${chosenTime}
+    <p class="note">สัปดาห์จะขยับหลังรับมือครบขั้นต่ำ และเริ่มรอบกิจวัตรใหม่ในเหตุการณ์นั้น</p>
+    ${choices.calendar === "weekly" ? line("journal","รับมือแล้วในภาพตัวอย่าง","3 เรื่อง") + line("wallet","เงินที่เหลือในภาพตัวอย่าง","฿2,550") : ""}` +
+    tray(tap(previewWeek < 4 ? "ลองดูสัปดาห์ถัดไป" : "ดูช่วงวิกฤต","next",previewWeek < 4 ? "next-week" : "go-crisis",{kind:"primary"}) +
+      tap("กลับกระดาน","back","go-work")), "ตัวอย่างสรุปสัปดาห์");
+}
+function historyScene() {
+  const entries = run.steps.map((key,index) => line(index < current().free ? paceNames[choices.pace].icon : "wallet",
+    moments[key].name,index < current().free ? signed(moments[key].points) + " แต้ม" : "จ่าย ฿150"));
+  if (run.skillUsed) entries.push(line("skill","รับงานเสริม","+฿300"));
+  if (run.result) entries.push(line("check","สรุปเรื่อง","จ่าย " + cash(run.result.paid)));
+  return sheet("บันทึกการเปลี่ยนแปลง",entries.join("") || '<p class="hint">ยังไม่มีเหตุการณ์ที่บันทึก</p>');
+}
+function guideScene() {
+  const pace = paceNames[choices.pace];
+  const copy = practice ? "ลองครั้งแรกแล้ว · ดูจำนวนแต้มเทียบกับเป้าก่อนสรุป" : "เมื่อเริ่มเรื่องที่มีสิทธิ์ฟรี ให้เดินเรื่องหนึ่งครั้งก่อนสรุป แม้เป้าหมายเป็น 0";
+  return sheet(groupChoice("guide")[1], `<p class="note">${copy}</p>` + tray(tap(practice ? "ลองสรุป" : pace.button,
+    practice ? "check" : pace.icon,"practice",{kind:choices.guide === "spot" ? "primary" : ""}) +
+    tap("กลับกระดาน","back","go-work")) + (choices.guide === "context" ? '<div class="list">' +
+      line("pause","เมื่อความเครียดหยุดสิทธิ์ฟรี","สิทธิ์ฟรีถูกพัก") +
+      line("wallet","เมื่อเงินไม่พอ","ยอดไม่พอสำหรับทางเลือกนี้") + '</div>' : ""), "รอบฝึกแยก");
+}
+function menuScene() {
+  const mode = choices.menu;
+  const controls = {
+    desk:[["ปฏิทิน","day","go-calendar"],["สมุดชีวิต","journal","go-life"],["เลือกเรื่อง","goal","go-offer"]],
+    phone:[["ประวัติ","history","go-history"],["วิกฤต","stop","go-crisis"],["กลับไปรับมือ","next","go-work"]],
+    index:[["เริ่มเดือนใหม่","begin","go-offer"],["เล่นต่อ","next","go-work"],["วิธีเล่น","help","go-guide"]]
+  }[mode];
+  return sheet(groupChoice("menu")[1], (mode === "desk" ? img("backgrounds/rental-room.webp","ห้องเช่าของคนทำงาน","sheetArt") : "") +
+    tray(controls.map(([name,glyph,command]) => tap(name,glyph,command)).join("") +
+      tap("บันทึก","save","menu-save") + tap("ตั้งค่า","settings","menu-settings")) +
+    (menuMessage ? `<p class="note" role="status">${menuMessage}</p>` : ""), "ตัวอย่างเมนู");
+}
+const screens = {
+  work:workScene,offer:offerScene,skill:skillScene,adjust:adjustScene,life:lifeScene,
+  result:resultScene,crisis:crisisScene,calendar:calendarScene,history:historyScene,guide:guideScene,menu:menuScene
+};
+function render() {
+  $("game").dataset.density = choices.density;
+  $("game").innerHTML = gameHud() + `<div class="gameBody">${screens[scene]()}</div>`;
+  $("sceneSelect").value = scene;
+}
+function show(next,focus=false) {
+  scene = next;
+  render();
+  if (focus) $("game").querySelector(".gameBody h3")?.focus({preventScroll:true});
+}
+function inspect(key) {
+  const item = moments[key];
+  const dialog = $("inspector");
+  $("inspectTitle").textContent = item.name;
+  $("inspectBody").innerHTML = imageFor(key,"dialogArt") +
+    line(item.kind,kindNames[item.kind],signed(item.points) + " แต้ม") + `<p class="note">${item.effect}</p>`;
+  dialog.showModal();
+}
+function renderFocus(command) {
+  render();
+  const target = $("game").querySelector(`[data-command="${command}"]:not(:disabled)`);
+  (target || $("game").querySelector(".gameBody h3"))?.focus({preventScroll:true});
+}
+function handleGame(command) {
+  if (command.startsWith("go-")) {
+    show(command.slice(3),true);
+    return;
+  }
+  if (command.startsWith("inspect-")) {
+    inspect(command.slice(8));
+    return;
+  }
+  if (command === "advance" && !run.result && run.steps.length < current().sequence.length) {
+    if (!free()) {
+      if (run.balance < 150) return;
+      run.balance -= 150;
+    }
+    run.steps.push(current().sequence[run.steps.length]);
+  } else if (command === "finish" && run.steps.length && !run.result) {
+    const before = run.balance;
+    const short = Math.max(0,current().target - score());
+    const expense = short * 150;
+    const status = expense > before ? "stop" : short ? "short" : "pass";
+    const paid = status === "stop" ? 0 : expense;
+    run.balance -= paid;
+    run.result = {status,short,before,after:run.balance,expense,paid,reward:status === "pass" ? current().reward : ""};
+    show("result",true);
+    return;
+  } else if (command === "begin" && picked) {
+    const previous = run.result?.status === "stop" ? 3000 : run.balance;
+    run = fresh(picked);
+    run.balance = previous;
+    picked = null;
+    show("work",true);
+    return;
+  } else if (command === "use-skill" && !run.result && !run.skillUsed) {
+    run.skillUsed = true;
+    run.balance = Math.min(3600,run.balance + 300);
+  } else if (command.startsWith("pick-")) picked = command.slice(5);
+  else if (command.startsWith("life-")) lifeIndex = command.slice(5);
+  else if (command.startsWith("crisis-")) crisisIndex = command.slice(7);
+  else if (command.startsWith("target-")) adjustTarget = command.slice(7);
+  else if (command.startsWith("result-")) sampleResult = command.slice(7);
+  else if (command.startsWith("move-")) {
+    const index = Number(command.slice(5));
+    [editOrder[index-1],editOrder[index]] = [editOrder[index],editOrder[index-1]];
+  } else if (command === "adjust-reset") {
+    adjustTarget = "";
+    editOrder = ["lunch","routine","bus"];
+    park = false;
+    adjusted = false;
+  } else if (command === "park") park = !park;
+  else if (command === "adjust-confirm") adjusted = true;
+  else if (command === "next-week") previewWeek = Math.min(4,previewWeek + 1);
+  else if (command === "practice") {
+    practice = !practice;
+    if (!practice) {
+      show("work",true);
+      return;
+    }
+  } else if (command === "menu-save") menuMessage = "ตัวอย่างหน้าบันทึก · สัปดาห์ 1";
+  else if (command === "menu-settings") menuMessage = "ตัวอย่างตั้งค่า · เสียง · ขนาดตัวอักษร · คำกำกับสัญลักษณ์";
+  renderFocus(command);
+}
+function sync() {
+  for (const [id] of groups) {
+    $("chosen-" + id).textContent = groupChoice(id)[1];
+    document.querySelector(`input[name="${id}"][value="${choices[id]}"]`).checked = true;
+  }
+  $("presets").querySelectorAll("[data-preset]").forEach(button => {
+    const preset = startingChoices(button.dataset.preset);
+    button.setAttribute("aria-pressed",String(groups.every(([id]) => choices[id] === preset[id])));
+  });
+}
+$("decisions").innerHTML = groups.map(([id,title,,options],index) => `<details name="decisions" ${index === 0 ? "open" : ""}>
+  <summary>${title}<small id="chosen-${id}"></small></summary><fieldset aria-label="${title}">
+    ${options.map(([value,label,desc]) => `<label class="radio"><input type="radio" name="${id}" value="${value}">
+      <span><b>${label}</b><small>${desc}</small></span></label>`).join("")}
+  </fieldset></details>`).join("");
+$("sceneSelect").innerHTML = Object.entries(sceneNames).map(([id,label]) => `<option value="${id}">${label}</option>`).join("");
+$("sceneSelect").addEventListener("change",event=>show(event.target.value));
+$("presets").addEventListener("click",event => {
+  const button = event.target.closest("[data-preset]");
+  if (!button) return;
+  choices = startingChoices(button.dataset.preset);
+  sync();
+  if (save()) $("feedback").textContent = "บันทึกแบบที่เลือกแล้ว";
+  show("work");
+});
+$("decisions").addEventListener("change",event => {
+  if (event.target.type !== "radio") return;
+  const [id,,screen] = groups.find(([id]) => id === event.target.name);
+  choices[id] = event.target.value;
+  if (id === "adjust") adjusted = false;
+  sync();
+  if (save()) $("feedback").textContent = "บันทึกแบบที่เลือกแล้ว";
+  show(screen);
+});
+$("game").addEventListener("click",event => {
+  const button = event.target.closest("[data-command]");
+  if (button) handleGame(button.dataset.command);
+});
+$("game").addEventListener("change",event => {
+  if (event.target.id !== "lifeSelect") return;
+  lifeIndex = event.target.value;
+  render();
+  $("lifeSelect")?.focus({preventScroll:true});
+});
+$("closeInspector").addEventListener("click",()=>$("inspector").close());
+$("notes").value = notes;
+$("notes").addEventListener("input",event => {
+  notes = event.target.value;
+  save();
+});
+$("reset").addEventListener("click",() => {
+  run = fresh("latte");
+  picked = null;
+  show("offer");
+});
+$("saveDesign").addEventListener("click",() => {
+  const payload = {project:"Salary Survival",version:1,
+    selections:groups.map(([id,label]) => ({id,label,value:choices[id],name:groupChoice(id)[1]})),
+    timeModel:choices.pace === "day" ? "ปฏิทินรายวัน · ต้องเปลี่ยนกติกา" : choices.pace === "time" ? "ช่วงเวลาเชิงภาพ" : "กติกาปัจจุบัน",
+    notes:notes.trim()};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "salary-survival-symbols-choice.json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $("feedback").textContent = "ดาวน์โหลดตัวเลือกแล้ว";
+});
+sync();
+render();
+</script>
+</body>
+</html>

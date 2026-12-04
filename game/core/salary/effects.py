@@ -72,7 +72,7 @@ class Effects:
 
     def _activate_effect(self, cid):
         if not self.can_activate(cid):
-            self._reject("EFFECT_UNAVAILABLE", "ใช้ความสามารถของการ์ดใบนี้ไม่ได้")
+            self._reject("EFFECT_UNAVAILABLE", "ใช้ทักษะนี้ไม่ได้")
         effect = self.active_effect(cid)
         self.battle.pending_effect = PendingEffect(cid, effect, effect.amount)
         self._start_pending()
@@ -113,7 +113,7 @@ class Effects:
 
     def _select_target(self, cid):
         if cid not in self.battle.pending_targets:
-            self._reject("INVALID_TARGET", "การ์ดใบนี้เป็นเป้าหมายไม่ได้")
+            self._reject("INVALID_TARGET", "ผลนี้เป็นเป้าหมายไม่ได้")
         self.battle.pending_effect.selected = cid
 
     def _confirm_effect(self):
@@ -148,7 +148,7 @@ class Effects:
     def _draw_effect(self):
         pending = self.battle.pending_effect
         if pending.effect.id != "DRAW_CARDS" or not self.can_draw:
-            self._reject("EFFECT_DRAW_UNAVAILABLE", "ไม่มีการ์ดให้จั่วเพิ่ม")
+            self._reject("EFFECT_DRAW_UNAVAILABLE", "ยังไม่มีผลเพิ่มให้ใช้")
         self._commit_effect()
         self._draw("additional", "effect")
         self.battle.effect_draw_count += 1
@@ -199,14 +199,14 @@ class Effects:
     def _set_sort_discard(self, cid):
         pending = self.battle.pending_effect
         if cid and cid not in pending.sort_cards:
-            self._reject("INVALID_TARGET", "เลือกจากการ์ดที่เปิดดู")
+            self._reject("INVALID_TARGET", "เลือกจากรายการที่เห็น")
         pending.sort_discard = cid
         pending.sort_order.clear()
 
     def _sort_next(self, cid):
         pending = self.battle.pending_effect
         if cid not in pending.sort_cards or cid == pending.sort_discard or cid in pending.sort_order:
-            self._reject("INVALID_TARGET", "การ์ดใบนี้อยู่ในลำดับแล้วหรือกำลังจะถูกทิ้ง")
+            self._reject("INVALID_TARGET", "รายการนี้อยู่ในลำดับหรือถูกพักแล้ว")
         pending.sort_order.append(cid)
 
     def _reset_sort(self):
@@ -216,7 +216,7 @@ class Effects:
         pending = self.battle.pending_effect
         needed = len(pending.sort_cards) - bool(pending.sort_discard)
         if len(pending.sort_order) != needed:
-            self._reject("INPUT_INCOMPLETE", "จัดลำดับการ์ดที่เหลือให้ครบ")
+            self._reject("INPUT_INCOMPLETE", "จัดลำดับรายการที่เหลือให้ครบ")
         self._commit_effect()
         if pending.sort_discard:
             self._move(pending.sort_discard, "player_discard_pile")
@@ -258,5 +258,5 @@ class Effects:
             from .content import effect_text
             return effect_text(self.active_effect(cid))
         if effect == "MOVE_TO_BOTTOM":
-            return f"ส่ง {name} ลงใต้กอง" + (" และจั่วทดแทนถ้ามีการ์ด" if self.run.cards[cid].placement_type == "free" else "")
-        return f"เปลี่ยน {name} กับการ์ดใบใหม่ในตำแหน่งเดิม"
+            return f"เลื่อน {name} ไปท้ายลำดับ" + (" และพบสิ่งอื่นแทนถ้าทำได้" if self.run.cards[cid].placement_type == "free" else "")
+        return f"แทนที่ {name} ด้วยผลอื่น"

@@ -39,7 +39,7 @@ class Engine(Effects):
         "select_removal_card": ((State.CARD_REMOVAL_SELECTION,), "_toggle_removal"),
         "confirm_removal": ((State.CARD_REMOVAL_SELECTION,), "_confirm_removal"),
         "continue_result": ((State.ENCOUNTER_CLEANUP,), "_cleanup_encounter"),
-        "continue_week": ((State.WEEK_TRANSITION,), "_offer_after_week"),
+        "continue_week": ((State.WEEK_TRANSITION,), "_offer_encounters"),
     }
 
     def __init__(self, seed, difficulty="normal", content=None):
@@ -178,13 +178,28 @@ class Engine(Effects):
                 self._move(cid, "encounter_draw_pile")
             self._shuffle(run.encounter_draw_pile)
             self._event("DECK_SHUFFLED", deck="encounter")
-        if not run.encounter_draw_pile:
+        self._fill_encounter_offer()
+        if not run.encounter_offer:
             run.early_completion = True
             self._offer_crises()
             return
-        for cid in run.encounter_draw_pile[:2]:
-            self._move(cid, "encounter_offer")
         self._state(State.ENCOUNTER_SELECTION)
+
+    def _fill_encounter_offer(self):
+        run = self.run
+        for cid in run.encounter_draw_pile[:2 - len(run.encounter_offer)]:
+            self._move(cid, "encounter_offer")
+        if len(run.encounter_offer) == 1:
+            skipped = [cid for cid in run.encounter_discard_pile if run.cards[cid].encounter_skipped is not False]
+            if skipped:
+                self._shuffle(skipped)
+                self._move(skipped[0], "encounter_offer")
+                self._event("DECK_SHUFFLED", deck="encounter", cards=len(skipped))
+
+    def restore_pending_offer(self):
+        """Fill a one-item choice from a save created before pair completion."""
+        if self.run.current_state == State.ENCOUNTER_SELECTION and len(self.run.encounter_offer) == 1:
+            self._fill_encounter_offer()
 
     def encounter_difficulty_step(self):
         week = self.run.current_week
@@ -205,7 +220,9 @@ class Engine(Effects):
         self._state(State.ENCOUNTER_SETUP)
         for other in self.run.encounter_offer[:]:
             if other != cid:
+                self.run.cards[other].encounter_skipped = True
                 self._move(other, "encounter_discard_pile")
+        self.run.cards[cid].encounter_skipped = False
         week = self.run.current_week
         definition = self.definition(cid)
         difficulty = self.encounter_difficulty(cid)
@@ -284,9 +301,7 @@ class Engine(Effects):
         self._shuffle(run.player_draw_pile)
         run.deck_cycles += 1
         self._event("DECK_SHUFFLED", deck="player", cards=len(run.player_draw_pile), cycle=run.deck_cycles)
-        if not self.in_crisis:
-            self.battle.deck_exhausted = True
-            self.battle.pending_week_transition = run.encounters_resolved_this_week >= self.config["minimum_encounters_per_week"]
+        self.battle.deck_exhausted = True
         return True
 
     def _draw(self, placement, cause, position=None):
@@ -344,15 +359,15 @@ class Engine(Effects):
 
     def _draw_free(self):
         if not self.can_draw_free:
-            self._reject("FREE_DRAW_UNAVAILABLE", "จั่วฟรีไม่ได้ในขณะนี้")
+            self._reject("FREE_DRAW_UNAVAILABLE", "ใช้สิทธิ์ฟรีไม่ได้ในขณะนี้")
         self._draw("free", "free")
         self.battle.free_draw_used += 1
 
     def _draw_paid(self):
         if self.first_free_draw_required:
-            self._reject("FIRST_FREE_DRAW_REQUIRED", "จั่วฟรี 1 ใบก่อนจั่วเพิ่ม")
+            self._reject("FIRST_FREE_DRAW_REQUIRED", "ใช้สิทธิ์ฟรีก่อนจ่ายเพิ่ม")
         if not self.can_draw_paid:
-            self._reject("PAID_DRAW_UNAVAILABLE", "เงินหรือการ์ดไม่พอสำหรับจั่วเพิ่ม")
+            self._reject("PAID_DRAW_UNAVAILABLE", "ใช้ชีวิตต่อไม่ได้")
         cid = self._draw("additional", "paid")
         self._spend(self.paid_draw_cost, "paid_draw", cid)
         self.run.paid_draws += 1
@@ -436,7 +451,7 @@ class Engine(Effects):
 
     def _end_encounter(self):
         if self.first_free_draw_required:
-            self._reject("FIRST_FREE_DRAW_REQUIRED", "จั่วฟรี 1 ใบก่อนสรุปผล")
+            self._reject("FIRST_FREE_DRAW_REQUIRED", "ใช้สิทธิ์ฟรีหนึ่งครั้งก่อนสรุป")
         self._state(State.CRISIS_RESOLUTION if self.in_crisis else State.ENCOUNTER_RESOLUTION)
         self._resolution_step()
 
@@ -459,7 +474,7 @@ class Engine(Effects):
     def _resolve_choice(self, cid):
         battle = self.battle
         if cid not in battle.pending_targets:
-            self._reject("INVALID_TARGET", "เลือกหนึ่งในการ์ดพลังสูงสุด")
+            self._reject("INVALID_TARGET", "เลือกผลที่มีพลังสูงสุด")
         source = battle.resolution_input
         battle.passive_choices[source] = cid
         self._event("POWER_NULLIFIED", source, cid)
@@ -468,7 +483,7 @@ class Engine(Effects):
     def _toggle_counted(self, cid):
         battle = self.battle
         if battle.resolution_input != "half_count":
-            self._reject("INVALID_STATE", "ยังไม่ถึงขั้นเลือกการ์ดนับพลัง")
+            self._reject("INVALID_STATE", "ยังไม่ถึงขั้นเลือกผลที่จะนับ")
         _, eligible, slots = self.half_count()
         if cid not in eligible:
             self._reject("INVALID_TARGET", "ความเครียดจะถูกนับอัตโนมัติ")
@@ -477,11 +492,11 @@ class Engine(Effects):
         elif len(battle.counted_choices) < slots:
             battle.counted_choices.append(cid)
         else:
-            self._reject("LIMIT_REACHED", "ครบจำนวนการ์ดที่เลือกได้แล้ว")
+            self._reject("LIMIT_REACHED", "เลือกครบแล้ว")
 
     def _confirm_counted(self):
         if self.battle.resolution_input != "half_count" or len(self.battle.counted_choices) != self.half_count()[2]:
-            self._reject("INPUT_INCOMPLETE", "เลือกการ์ดให้ครบโควตาก่อน")
+            self._reject("INPUT_INCOMPLETE", "เลือกผลให้ครบก่อน")
         self.battle.resolution_input = ""
         self._resolve()
 
@@ -524,7 +539,6 @@ class Engine(Effects):
         else:
             run.total_encounters_resolved += 1
             run.encounters_resolved_this_week += 1
-            battle.pending_week_transition = battle.deck_exhausted and run.encounters_resolved_this_week >= self.config["minimum_encounters_per_week"]
             if shortfall:
                 run.encounters_lost += 1
                 battle.removal_budget = shortfall
@@ -555,14 +569,16 @@ class Engine(Effects):
 
     def _toggle_removal(self, cid):
         if cid not in self.live_cards:
-            self._reject("INVALID_TARGET", "กำจัดได้เฉพาะการ์ดที่ยังหงายอยู่")
+            self._reject("INVALID_TARGET", "เลือกได้เฉพาะสิ่งที่ยังส่งผล")
         selected = self.battle.removal_selection
         if cid in selected:
             selected.remove(cid)
         else:
             selected.append(cid)
 
-    def _confirm_removal(self):
+    def _confirm_removal(self, skip=False):
+        if skip:
+            self.battle.removal_selection.clear()
         fee = self.removal_fee
         if fee > self.run.current_money:
             self._reject("INSUFFICIENT_REMOVAL_FUNDS", "เงินไม่พอสำหรับแต้มลบที่เกินโควตา")
@@ -598,7 +614,7 @@ class Engine(Effects):
         run.current_encounter = None
         if crisis:
             self._offer_crises()
-        elif battle.pending_week_transition:
+        elif not run.encounter_draw_pile:
             self._complete_week()
         else:
             self._offer_encounters()
@@ -613,9 +629,6 @@ class Engine(Effects):
         run.current_week = min(run.current_week + 1, self.config["total_weeks"])
         run.encounters_resolved_this_week = 0
         self._state(State.WEEK_TRANSITION)
-
-    def _offer_after_week(self):
-        self._offer_encounters()
 
     def _fail(self, reason):
         run = self.run

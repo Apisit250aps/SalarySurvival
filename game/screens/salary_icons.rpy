@@ -29,18 +29,18 @@ screen salary_icon_button(icon, label, operation):
         alt label
         add salary_icon(icon, 32, "#241e27") align (.5, .5)
 
-screen salary_icon_value(icon, value, hint, interactive=True):
+screen salary_icon_value(icon, value, hint, interactive=True, operation=None):
     button:
         id ("salary_ui_" + icon)
         style "salary_icon_readout"
-        action (Notify(hint) if interactive else None)
+        action ((operation or Notify(hint)) if interactive else None)
         tooltip (hint if interactive else None)
         alt hint
         hbox:
             spacing 7
             yalign .5
             add salary_icon(icon, 30, "#f5d99b") yalign .5
-            text str(value) style "salary_scene_heading" size 30 yalign .5
+            text str(value) style "salary_scene_heading" size 27 yalign .5
 
 screen salary_tooltip(screen_name):
     $ hint = GetTooltip(screen_name)
@@ -59,3 +59,24 @@ screen salary_tooltip(screen_name):
                 xalign .5
                 yoffset (8 if below else -8)
                 text hint style "salary_scene_body" size 22 xmaximum 528 language "anywhere"
+
+screen salary_labeled_button(icon, label, operation, widget_id=None, tone="salary_button", badge=None, enabled=True, width=None, sound=SALARY_UI_CLICK):
+    button:
+        id widget_id
+        style tone
+        action operation
+        sensitive (enabled and operation is not None)
+        xsize width
+        activate_sound sound
+        alt (label + (" · " + badge if badge else ""))
+        hbox:
+            spacing 6
+            align (.5, .5)
+            add salary_icon(icon, 23, "#29493d") yalign .5
+            text label style "salary_button_text" size 22 yalign .5
+            if badge:
+                frame:
+                    background salary_card_corner(6, "#fff8e8")
+                    padding (6, 2)
+                    yalign .5
+                    text badge style "salary_card_title" size 18

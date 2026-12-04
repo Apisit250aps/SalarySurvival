@@ -436,28 +436,41 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(b.result["power"], 4)
         self.assertTrue(b.result["won"])
 
-    def test_week_transition_applies_after_results_at_minimum(self):
-        b = self.battle("rain:1")
-        self.r.encounters_resolved_this_week = 2
-        self.empty_player()
-        self.action("draw_free_card")
-        self.assertFalse(b.pending_week_transition)
-        self.assertEqual(b.effective_difficulty, 0)
-        self.action("end_encounter")
-        self.assertTrue(b.pending_week_transition)
-        self.assertEqual(self.r.current_week, 1)
-        self.action("confirm_removal" if b.result["shortfall"] else "continue_result")
-        self.assertEqual((self.r.current_state, self.r.current_week, self.r.completed_weeks), (State.WEEK_TRANSITION, 2, 1))
+    def test_week_one_has_fifteen_pairs_and_week_two_fills_the_eighth_pair(self):
+        self.action("begin")
+        first_week = set()
+        for _ in range(15):
+            self.assertEqual(self.r.current_week, 1)
+            self.assertEqual(len(self.r.encounter_offer), 2)
+            first_week.update(self.r.encounter_offer)
+            self.win_current_offer()
+        self.assertEqual(len(first_week), 30)
+        self.assertEqual((self.r.current_state, self.r.completed_weeks), (State.WEEK_TRANSITION, 1))
+        self.assertEqual(len(self.r.encounter_discard_pile), 15)
 
-    def test_refill_without_minimum_adds_stress_without_week_change(self):
-        b = self.battle("rain:1")
-        self.empty_player()
-        self.action("draw_free_card")
-        self.action("end_encounter")
-        self.action("confirm_removal" if b.result["shortfall"] else "continue_result")
-        self.assertEqual((self.r.stress_cards_introduced, self.r.completed_weeks), (1, 0))
+        self.action("continue_week")
+        for _ in range(7):
+            self.assertEqual(self.r.current_week, 2)
+            self.assertEqual(len(self.r.encounter_offer), 2)
+            last_in_pile = self.r.encounter_draw_pile[-1]
+            self.win_current_offer()
+        self.assertEqual(len(self.r.encounter_offer), 2)
+        self.assertEqual(self.r.encounter_offer[0], last_in_pile)
+        self.assertEqual(self.r.encounter_draw_pile, [])
+        self.assertEqual(len(self.r.encounter_discard_pile), 6)
+        self.win_current_offer()
+        self.assertEqual((self.r.current_state, self.r.completed_weeks), (State.WEEK_TRANSITION, 2))
+        self.assertEqual([entry["encounters"] for entry in self.r.weekly_summaries], [15, 8])
 
-    def test_two_refills_in_same_encounter_advance_once(self):
+    def win_current_offer(self):
+        self.action("select_encounter", self.r.encounter_offer[0])
+        self.g.battle.effective_difficulty = 0
+        self.draw_first("cook:1")
+        self.action("end_encounter")
+        self.assertTrue(self.g.battle.result["won"])
+        self.action("continue_result")
+
+    def test_player_refills_add_stress_without_advancing_the_week(self):
         b = self.battle("rain:1")
         self.r.encounters_resolved_this_week = 3
         self.empty_player()
@@ -467,20 +480,57 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.r.deck_cycles, 2)
         self.action("end_encounter")
         self.action("confirm_removal" if b.result["shortfall"] else "continue_result")
-        self.assertEqual(self.r.completed_weeks, 1)
+        self.assertEqual((self.r.stress_cards_introduced, self.r.completed_weeks), (2, 0))
 
-    def test_single_offer_and_encounter_cycle_does_not_advance_week(self):
-        pile = self.r.encounter_draw_pile
-        for cid in pile[1:]:
-            self.g._move(cid, "encounter_discard_pile")
+    def test_last_offer_can_stand_alone_when_nothing_is_left_to_fill_it(self):
+        for cid in self.r.encounter_draw_pile[1:]:
+            self.g._move(cid, "player_discard_pile")
         self.action("begin")
         self.assertEqual(len(self.r.encounter_offer), 1)
-        self.action("select_encounter", self.r.encounter_offer[0])
+        self.win_current_offer()
+        self.assertEqual(self.r.current_state, State.WEEK_TRANSITION)
+        self.action("continue_week")
+        self.assertEqual(self.r.current_state, State.CRISIS_SELECTION)
+        self.assertTrue(self.r.early_completion)
+
+    def test_odd_offer_uses_a_skipped_situation_and_keeps_a_failed_one_in_reserve(self):
+        self.battle("bbq:1")
+        skipped = set(self.r.encounter_discard_pile)
+        for cid in self.r.encounter_draw_pile[1:]:
+            self.g._move(cid, "player_discard_pile")
+        last = self.r.encounter_draw_pile[0]
         self.draw_first()
         self.action("end_encounter")
-        self.action("confirm_removal" if self.g.battle.result["shortfall"] else "continue_result")
-        self.assertEqual(self.r.current_week, 1)
-        self.assertEqual(len(self.r.encounter_offer), 2)
+        self.action("confirm_removal")
+        self.assertEqual(self.r.encounter_offer[0], last)
+        self.assertIn(self.r.encounter_offer[1], skipped)
+        self.assertIn("bbq:1", self.r.encounter_discard_pile)
+
+    def test_legacy_single_offer_is_completed_once_on_load(self):
+        self.action("begin")
+        original, spare = self.r.encounter_offer
+        self.g._move(spare, "encounter_discard_pile")
+        for cid in self.r.encounter_draw_pile[:]:
+            self.g._move(cid, "player_discard_pile")
+        self.reload()
+        self.g.restore_pending_offer()
+        self.assertEqual(self.r.encounter_offer, [original, spare])
+        first = self.g.snapshot()
+        self.g.restore_pending_offer()
+        self.assertEqual(self.g.snapshot(), first)
+
+    def test_last_pair_of_week_four_goes_to_crises_after_resolution(self):
+        self.r.current_week = self.g.config["total_weeks"]
+        self.r.completed_weeks = self.r.current_week - 1
+        for cid in self.r.encounter_draw_pile[2:]:
+            self.g._move(cid, "encounter_discard_pile")
+        self.action("begin")
+        self.win_current_offer()
+        self.assertEqual(self.r.current_state, State.WEEK_TRANSITION)
+        self.action("continue_week")
+        self.assertEqual(self.r.current_state, State.CRISIS_SELECTION)
+        self.assertEqual(self.r.completed_weeks, self.g.config["total_weeks"])
+        self.assertTrue(self.r.encounter_discard_pile)
 
     def test_exhausted_encounters_trigger_early_crises(self):
         for cid in self.r.encounter_draw_pile[:]:

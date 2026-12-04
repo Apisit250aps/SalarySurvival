@@ -118,11 +118,11 @@ screen salary_main():
                 fit "contain"
                 at salary_title_motion
         null height 16
-        textbutton "เริ่มเกมใหม่" style "salary_primary" action Start() xsize 367
-        textbutton "วิธีเล่น" id "salary_ui_tutorial" style "salary_button" action ShowMenu("salary_tutorial", _transition=None) xsize 367
-        textbutton "โหลดเกม" style "salary_button" action ShowMenu("load") xsize 367
-        textbutton "ตั้งค่า" style "salary_button" action ShowMenu("preferences") xsize 367
-        textbutton "ออกจากเกม" style "salary_button" action Quit(confirm=True) xsize 367
+        use salary_labeled_button("calendar", "เริ่มเกมใหม่", Start(), "salary_ui_start_game", "salary_primary", width=367)
+        use salary_labeled_button("skill-target", "วิธีเล่น", ShowMenu("salary_tutorial", _transition=None), "salary_ui_tutorial", width=367)
+        use salary_labeled_button("save", "โหลดเกม", ShowMenu("load"), width=367)
+        use salary_labeled_button("settings", "ตั้งค่า", ShowMenu("preferences"), width=367)
+        use salary_labeled_button("history", "ออกจากเกม", Quit(confirm=True), width=367)
 
 define SALARY_DIFFICULTY_ART = {
     "easy": ("#ffd79b", "เริ่มงานใหม่ มีเงินสำรองให้ลองผิดลองถูก"),
@@ -181,7 +181,7 @@ screen salary_difficulty():
                     spacing 5
                     text profile["name"] style "salary_heading" size 42 color "#222a30"
                     text caption style "salary_body" size 24 color "#37454c"
-                    text ("เงินเริ่มต้น {}  ·  ความเครียด {} ใบ".format(salary_cash(starting), profile["starting_stress"])) style "salary_body" size 24 color "#243d39"
+                    text ("เงินเริ่มต้น {}  ·  ความเครียด {} รายการ".format(salary_cash(starting), profile["starting_stress"])) style "salary_body" size 24 color "#243d39"
                     text ("เป้าเหตุการณ์ {}  ·  เป้าวิกฤต {:+d}".format(adjustment, profile["crisis_modifier"])) style "salary_body" size 22 color "#4a5660"
                 textbutton "ยืนยันความยาก":
                     id "salary_ui_confirm_difficulty"

@@ -8,15 +8,23 @@ init python:
     config.rollback_enabled = False
 
     def salary_command(command, *args, dismiss_card=False):
+        global salary_new_draw, salary_popup
         result = salary_game.dispatch(command, *args)
         if result.success:
             if dismiss_card:
                 renpy.hide_screen("salary_card_dialog")
-            salary_play_events(result.game_events)
-            draw = next((event for event in result.game_events if event.event_type == "CARD_DRAWN"), None)
-            if draw:
-                renpy.show_screen("salary_card_dialog", cid=draw.source_id, cause=draw.payload["cause"])
-            message = salary_action_notice(result.game_events)
+            events = result.game_events
+            if command in ("select_encounter", "select_crisis"):
+                salary_popup = ""
+            if command == "continue_week" or salary_game.run.current_state == State.WEEK_TRANSITION:
+                salary_popup = "calendar"
+                # Prepare actual offers before displaying the road.
+                if salary_game.run.current_state == State.WEEK_TRANSITION:
+                    continuation = salary_game.dispatch("continue_week")
+                    events += continuation.game_events
+            salary_play_events(events)
+            salary_new_draw = next((event for event in events if event.event_type == "CARD_DRAWN"), None)
+            message = salary_action_notice(events)
             if message:
                 renpy.notify(message)
         else:
@@ -33,20 +41,20 @@ init python:
             messages.append("เงินคงเหลือถึงเพดานแล้ว")
         if spending:
             reason = spending[0].payload["reason"]
-            label = {"paid_draw": "ค่าจั่วเพิ่ม", "removal_over_budget": "ค่าลบการ์ดเพิ่ม"}.get(reason, "หักเงิน")
+            label = {"paid_draw": "ค่าใช้ชีวิต", "removal_over_budget": "ค่าเลิกถาวร"}.get(reason, "หักเงิน")
             messages.append(label + " −" + salary_cash(sum(event.payload["amount"] for event in spending)))
 
         stress = sum(event.event_type == "STRESS_ADDED" for event in events)
         if any(event.event_type == "DECK_SHUFFLED" and event.payload["deck"] == "player" for event in events):
-            summary = "สับกองจั่ว"
+            summary = "เริ่มรอบกิจวัตรใหม่"
             if stress:
-                summary += " · เพิ่มความเครียด {} ใบ".format(stress)
+                summary += " · เพิ่มความเครียด {} รายการ".format(stress)
             messages.append(summary)
         removed = sum(event.event_type == "CARD_DESTROYED" for event in events)
         if removed:
-            messages.append("กำจัดการ์ด {} ใบ".format(removed))
+            messages.append("เลิกถาวร {} รายการ".format(removed))
         if any(event.event_type == "POWER_DOUBLED" for event in events):
-            messages.append("คูณพลังการ์ดแล้ว")
+            messages.append("เพิ่มพลังแล้ว")
         for event in events:
             if event.event_type == "DIFFICULTY_REDUCED":
                 messages.append("ลดเป้าหมายเหลือ {} แต้ม".format(event.payload["difficulty"]))
@@ -68,12 +76,14 @@ init python:
 
 default salary_game = None
 default salary_popup = ""
+default salary_new_draw = None
 
 label start:
     $ quick_menu = False
     call screen salary_difficulty
     $ salary_game = salary_new_game(_return)
     $ salary_popup = ""
+    $ salary_new_draw = None
     call salary_opening from _call_salary_opening
     $ salary_game.dispatch("begin")
     scene black
@@ -88,7 +98,11 @@ label start:
     return
 
 label after_load:
+    $ salary_new_draw = None
     if salary_game is not None:
         $ salary_game.validate()
+        $ salary_game.restore_pending_offer()
+        if salary_game.run.current_state == State.WEEK_TRANSITION:
+            $ salary_command("continue_week")
         $ salary_resume_audio(salary_game)
     return

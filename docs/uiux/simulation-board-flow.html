@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salary Survival · ร่างหน้าจอเชื่อมกัน</title>
+<style>
+@font-face{font-family:Itim;src:url("../../game/fonts/Itim-Regular.ttf") format("truetype");font-display:swap}
+:root{color-scheme:light;--paper:#eee9db;--cream:#fffaf0;--ink:#233a30;--muted:#546559;--pine:#203b30;--leaf:#dce8a8;--edge:#c7c5ae;--rust:#8e3a2e;--salmon:#f7ddca;--mint:#deebd0}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Thonburi,"Noto Sans Thai",sans-serif}
+h1,h2,h3,h4,p,figure,dl,dd{margin:0}button,a{touch-action:manipulation}button{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:default;opacity:.62}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #337b5c;outline-offset:3px}[hidden]{display:none!important}
+.shell{width:min(1290px,calc(100% - 44px));margin-inline:auto}
+.top{background:#20392e;color:var(--cream)}.top .shell{min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.15em;font-weight:800}.brand b{display:grid;place-items:center;width:29px;height:29px;background:var(--leaf);color:var(--pine);border-radius:6px;font-size:16px;letter-spacing:0}
+.top a{color:inherit;text-underline-offset:3px;font-size:12px}.intro{padding:14px 0 8px;display:flex;align-items:end;justify-content:space-between;gap:10px}.intro h1{font:clamp(33px,4.4vw,58px)/1 Itim,system-ui,sans-serif}
+.intro p{color:var(--muted);font-size:13px}.previewTools{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:1px 0 7px}.choices,.motionTools,.actions,.miniTabs{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.previewTools button,.miniTabs button{min-height:38px;background:var(--cream);border:1px solid var(--edge);border-radius:7px;padding:5px 9px;font-weight:740;font-size:13px}
+.previewTools button:hover,.miniTabs button:hover{border-color:#74916b}
+.previewTools button[aria-pressed=true],.miniTabs button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:var(--cream)}
+.frame{position:relative;border:1px solid #354c3c;border-radius:16px;overflow:hidden;color:#fff9ea;background:#21362c;min-width:0}
+.stage{min-height:488px;position:relative;isolation:isolate;display:grid;grid-template-rows:auto 1fr;min-width:0}
+.backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+.stage::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#182920cf,transparent 65%),#162d2440;pointer-events:none}
+.stage.sheet-stage::before{background:#192d265c}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;padding:7px 10px;background:#1b342cee;border-bottom:1px solid #adbc9460}
+.hud .stats,.hud nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.hud .stat{display:inline-flex;gap:4px;align-items:center;padding:4px 6px;border:1px solid #b4c4a457;border-radius:6px;background:#f8f7e911;color:#f9f7e7;font-size:13px;font-weight:790;white-space:nowrap;min-height:35px}
+.stat small{font-size:11px;font-weight:650;color:#dbe7d2}
+.icon{display:inline-grid;place-items:center;flex:none;width:25px;height:25px;border-radius:5px;background:var(--mint);color:var(--pine);font-weight:850;line-height:1;font-size:15px}
+.icon img{width:16px;height:16px;object-fit:contain;filter:brightness(0) saturate(100%) invert(21%) sepia(25%) saturate(730%) hue-rotate(100deg) brightness(94%)}
+.icon.coins{background:#f3e3a9}.icon.alert{background:#f6c8b4;color:#7e382a}.icon.hush{background:#eae5d7}
+.tap{display:inline-flex;gap:5px;align-items:center;min-height:41px;border:1px solid #c9c8ac;border-radius:7px;padding:5px 8px;background:var(--cream);color:var(--ink);font-size:13px;font-weight:790;text-align:left;max-width:100%}
+.tap:hover:not(:disabled){border-color:#7c9b6a;background:#eef2d9}
+.tap.primary{background:var(--leaf);border-color:#b0ca82;color:var(--pine)}.tap.primary:hover:not(:disabled){background:#e9f1c1}
+.tap.danger{background:var(--salmon);border-color:#c38470;color:#713328}
+.tap .price{padding:0 4px;background:#ffffffae;border-radius:4px;white-space:nowrap;color:#793d2a;font-weight:800}
+.tap .icon,.stat .icon{width:21px;height:21px}.tap .icon img,.stat .icon img{width:14px;height:14px}
+.hud .tap{min-height:35px;padding:3px 6px;font-size:12px}.sheetWrap{display:grid;align-items:center;padding:10px clamp(10px,4.5vw,59px);min-width:0}
+.sheet{width:100%;max-width:930px;margin:auto;border:1px solid #cecaaf;border-radius:13px;background:#fffaeedf;color:var(--ink);padding:10px;box-shadow:0 10px 30px #14271949;min-width:0}
+.sheet h2,.currentName,.resultSheet h2{font:clamp(24px,4vw,41px)/1.06 Itim,system-ui,sans-serif}
+.sheet h3{font:clamp(19px,3vw,28px)/1.08 Itim,system-ui,sans-serif}
+.sheetTitle{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:7px;padding:7px 9px;border-radius:7px;background:var(--pine);color:var(--cream);min-width:0}
+.sheetTitle>div{display:flex;gap:6px;align-items:center}.sheetTitle small{font-size:11px;text-align:right}
+.sheetTitle.danger{background:#69382d}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.pictureCard{padding:0;border:1px solid #c6c4ac;border-radius:8px;background:#fffaf0;text-align:left;display:grid;grid-template-rows:auto 1fr;min-width:0;overflow:hidden;position:relative;transition:transform .18s ease,background .18s ease,border-color .18s ease}
+.pictureCard:hover,.pictureCard:focus-visible{transform:translateY(-2px);border-color:#6a8f62}
+.pictureCard[aria-pressed=true]{background:#e9efcc;border-color:#86a46a}
+.pictureCard .visual{display:block;width:100%;height:clamp(112px,19vw,207px);object-fit:cover;object-position:center 51%;background:#c9dbc0}
+.paperDetails{display:grid;gap:5px;padding:6px}.paperDetails strong{font:clamp(18px,2.7vw,29px)/1 Itim,system-ui,sans-serif}.paperDetails small{color:var(--muted);font-size:11px}
+.paperDetails .facts{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.fact{display:inline-flex;align-items:center;gap:2px;min-width:0;font-size:12px;font-weight:750}
+.fact .icon{font-size:12px;width:21px;height:21px}.fact .icon img{width:14px;height:14px}
+.pickSeal{position:absolute;top:7px;right:7px;display:grid;place-items:center;width:28px;height:28px;background:var(--cream);color:#45654c;border-radius:50%;font-weight:900}
+.pictureCard[aria-pressed=true] .pickSeal{background:var(--pine);color:#fff}
+.lower{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding-top:7px}
+.selectedHint{color:var(--muted);font-size:12px}.warning{color:var(--rust);font-size:12px;font-weight:750}
+.road{padding:4px 2px 7px}.roadHead{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px}
+.roadHead strong,.outcome strong{font-weight:850;font-variant-numeric:tabular-nums}
+.roadHead>div,.roadHead>span{display:flex;gap:5px;align-items:center}
+.roadHead small{color:var(--muted);font-size:11px}
+.stops{--progress:33%;position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0;list-style:none;padding:0}
+.stops::before,.stops::after{content:"";height:5px;position:absolute;z-index:-1;top:14px;left:9%;right:9%;border-radius:9px;background:#d9d8be}
+.stops::after{right:auto;width:calc(var(--progress) * .82);background:#71925f;transform-origin:left center}
+.stops button{display:grid;gap:3px;justify-items:center;width:100%;min-height:51px;border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:750;padding:0}
+.stopMark{width:29px;height:29px;display:grid;place-items:center;background:#e8e8d6;border:1px solid #c6ccaa;border-radius:50%;font-weight:850;font-size:13px}
+.done .stopMark{background:#dde9c7;border-color:#81a265;color:var(--pine)}
+.stops button[aria-pressed=true] .stopMark{background:var(--pine);border-color:var(--pine);color:#fff}
+.stops button[aria-current=step] .stopMark{outline:2px solid #9aaf68;outline-offset:2px}
+.roadNote{padding:3px 0 2px;min-height:21px;font-size:12px;color:var(--muted)}
+.routeChoices{border-top:1px solid var(--edge);padding-top:6px}.routeChoices h3{font-size:22px;margin-bottom:4px}.routeChoices .pictureCard .visual{height:clamp(81px,10vw,130px)}
+.battle{display:grid;grid-template-columns:minmax(150px,258px) minmax(0,1fr);grid-template-areas:"current side" "table table";gap:7px;padding:10px;min-width:0}
+.currentCard{grid-area:current;color:var(--ink);align-self:start;background:var(--cream);border:1px solid #b4b7a0;border-radius:9px;overflow:hidden;padding:0;text-align:start;box-shadow:0 8px 22px #14251a91;min-width:0}
+.currentCard:hover{border-color:#e4ecad}.currentCard img.sceneArt{width:100%;height:clamp(95px,15vw,174px);object-fit:cover;object-position:50% 58%;display:block}
+.currentCard .paperDetails{padding:7px}.currentName{font-size:clamp(20px,2.65vw,33px)}
+.side{grid-area:side;align-self:end;justify-self:end;display:grid;gap:5px;max-width:100%;padding:7px;background:#20392de8;border:1px solid #b3c6a473;border-radius:9px}
+.side p{font-size:12px;color:#e5edda}
+.table{grid-area:table;min-width:0;background:#f7eededb;color:var(--ink);border-radius:8px;padding:7px}
+.table h3{font:23px/1 Itim,system-ui,sans-serif;margin-bottom:5px}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.lane{min-height:77px;background:#e4edda;border:1px solid #b5c4a8;border-radius:6px;padding:4px;min-width:0}.lane.zero{background:#ede7d8;border-color:#c7c0aa}.lane.low{background:#f4e3d6;border-color:#d1bead}
+.lane h4{font-size:11px;margin-bottom:4px}.plates{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+.token{width:min(95px,100%);border:1px solid #afb89b;border-bottom:3px solid #b6be9c;border-radius:5px;background:var(--cream);padding:3px;text-align:left;color:var(--ink);min-width:0;position:relative}
+.token:hover{border-color:#4b7859}.token img{width:100%;height:clamp(43px,5vw,62px);object-fit:cover;border-radius:3px;display:block}
+.token b{display:block;font-size:10px;line-height:1.24;overflow-wrap:anywhere;padding-top:2px}
+.token .miniMark{position:absolute;top:5px;right:5px;background:var(--cream);border-radius:4px;padding:0 3px;font-size:11px;font-weight:850}
+.token[aria-pressed=true]{background:#f8dfc8;border-color:#ad6e55;box-shadow:0 0 0 2px #a36348}
+.token[aria-pressed=true] .miniMark{color:#843e2d}
+.summaryWrap{display:grid;justify-items:end;align-items:center;padding:10px clamp(10px,7vw,100px)}
+.resultSheet{max-width:602px;width:100%;background:#fffaf0;color:var(--ink);border:1px solid #c7b99b;border-radius:12px;padding:9px;box-shadow:0 15px 32px #1421195e}
+.resultSheet .sheetTitle h2{font-size:clamp(23px,3.3vw,35px)}.miniTabs{margin-bottom:8px}.miniTabs button{min-height:33px;padding:3px 6px;font-size:12px}
+.outcomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,91px),1fr));gap:5px}
+.outcome{border:1px solid #d4ceba;border-radius:6px;background:#f3eee0;padding:5px 6px;min-width:0}
+.outcome>div{display:flex;align-items:center;gap:3px}.outcome strong{font-size:clamp(14px,2.25vw,24px);white-space:nowrap}.outcome small{display:block;font-size:10px;color:var(--muted)}
+.outcome.fee{background:var(--salmon);border-color:#d6af98}.outcome.fee strong{color:var(--rust)}
+.cleanup{margin-top:7px}.cleanupTitle{display:flex;justify-content:space-between;align-items:center;gap:5px;margin-bottom:4px}
+.cleanupTitle h3{font:20px/1 Itim,system-ui,sans-serif}.cleanupTitle small{font-size:11px;color:var(--muted)}
+.cleanup .plates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.cleanup .token{width:100%}.cleanup .token img{height:clamp(39px,5vw,59px)}
+.reward{display:flex;align-items:center;gap:6px;margin-top:7px;background:#e7efd9;border-radius:6px;padding:5px}
+.reward img{height:51px;width:83px;object-fit:cover;border-radius:4px}.reward b{display:block;font-size:13px}.reward small{font-size:11px;color:var(--muted)}
+.breakdown{font-size:12px;color:var(--muted);margin-top:7px}.breakdown summary{cursor:pointer;width:max-content;max-width:100%;font-weight:760}
+.breakdown dl{display:grid;grid-template-columns:1fr auto;gap:2px;margin:5px 0 0}.breakdown dd{font-weight:750}
+.bottom{padding:7px 0 22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;color:var(--muted);font-size:12px}
+.bottom a{color:inherit}.bottom strong{color:var(--ink)}
+dialog{width:min(550px,calc(100% - 20px));max-height:calc(100dvh - 20px);padding:8px;border:1px solid #cabd9c;border-radius:12px;background:var(--cream);color:var(--ink);box-shadow:0 17px 60px #14221978;overflow:auto}
+dialog::backdrop{background:#16281ed0;backdrop-filter:blur(3px)}
+dialog .sheetTitle{margin:0 0 5px}dialog .sheetTitle h2{font:clamp(23px,5vw,35px)/1.06 Itim,system-ui,sans-serif}
+.detailArt{width:100%;max-height:245px;object-fit:cover;object-position:center 54%;display:block;border-radius:6px}.detailCopy{display:grid;gap:5px;padding:6px 2px 1px}.detailCopy p{color:var(--muted);font-size:13px}
+.frame[data-motion=on] .arrival{animation:arrive .38s cubic-bezier(.19,.75,.28,1) both}.frame[data-motion=on] .arrival .reveal{animation:arrive .35s cubic-bezier(.19,.75,.28,1) both;animation-delay:calc(var(--beat,0) * 64ms)}
+.frame[data-motion=on] .arrival .stops::after{animation:trace .65s .13s ease-out both}.frame[data-motion=on] .arrival .token.new{animation:place .36s cubic-bezier(.2,.8,.3,1) both}.frame[data-motion=on] .token.new{animation:place .36s cubic-bezier(.2,.8,.3,1) both}
+html[data-motion=on] dialog[open]{animation:arrive .26s ease-out both}
+@keyframes arrive{from{opacity:0;transform:translateY(11px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes trace{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes place{from{opacity:.35;transform:translate(14px,-10px) scale(.88)}to{opacity:1;transform:translate(0,0) scale(1)}}
+@media(max-width:670px){
+  .shell{width:calc(100% - 22px)}.intro{align-items:start;flex-direction:column;gap:4px}.stage{min-height:400px}
+  .sheetWrap,.summaryWrap{padding:7px}.summaryWrap{justify-items:center}.previewTools button{font-size:12px}
+  .hud .stat{font-size:12px}.hud .stat small{display:none}.hud .tap{font-size:11px}
+}
+@media(max-width:440px){
+  .shell{width:calc(100% - 14px)}.top .shell{min-height:45px}.brand{font-size:10px}.intro h1{font-size:35px}
+  .hud{padding:4px;gap:4px}.hud .stat{min-height:29px;padding:2px 4px}.hud .tap{min-height:31px;padding:2px 4px}
+  .sheet,.resultSheet{padding:6px}.sheetTitle{padding:4px 6px}.paperDetails,.currentCard .paperDetails{padding:4px}
+  .fact{font-size:11px}.fact .icon{width:18px;height:18px}.fact .icon img{width:12px;height:12px}
+  .pictureCard .visual{height:109px}.routeChoices .pictureCard .visual{height:79px}
+  .battle{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);padding:5px;gap:4px}.currentCard img.sceneArt{height:89px}.currentName{font-size:21px}
+  .side{padding:4px}.side .actions{gap:3px}.side .tap{min-height:36px;font-size:11px;padding:3px 4px}.table{padding:4px}.lane{padding:3px}
+  .outcome{padding:3px}.outcome .icon{width:17px;height:17px}.outcome .icon img{width:12px;height:12px}.outcome strong{font-size:15px}
+  .cleanup .token b{font-size:9px}.cleanup .plates{gap:3px}.roadHead{gap:3px}.roadHead small{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="shell"><div class="brand"><b aria-hidden="true">฿</b>SALARY SURVIVAL</div><a href="simulation-board-research.md">งานวิจัย UI/UX</a></div></header>
+<main class="shell">
+  <div class="intro"><h1>กระดานชีวิต</h1><p>ร่างหน้าจอ · เลือกหน้าที่อยากลองด้านล่าง</p></div>
+  <div class="previewTools">
+    <nav class="choices" id="previewTabs" aria-label="หน้าตัวอย่าง">
+      <button type="button" data-scene="play">หน้าเล่น</button>
+      <button type="button" data-scene="offer">เลือกสถานการณ์</button>
+      <button type="button" data-scene="road">ทางถึงเงินเดือน</button>
+      <button type="button" data-scene="crisis">ประกาศฉุกเฉิน</button>
+      <button type="button" data-scene="result">สรุปเรื่อง</button>
+    </nav>
+    <div class="motionTools"><button type="button" id="motion">ภาพเคลื่อนไหว</button><button type="button" id="replay">เล่นซ้ำ</button></div>
+  </div>
+  <section id="frame" class="frame" aria-label="ตัวอย่างเกม"></section>
+  <footer class="bottom"><span>ภาพประกอบจาก Salary Survival</span><a href="simulation-board-visual.html">ดูร่างเลย์เอาต์ก่อนหน้า</a></footer>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle">
+  <div class="sheetTitle"><h2 id="detailTitle"></h2><button id="closeDetail" type="button" class="tap" aria-label="ปิดรายละเอียด">×</button></div>
+  <div id="detailBody"></div>
+</dialog>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const art = "../../game/images/";
+const iconPath = "../../game/gui/icons/";
+const icons = {wallet:"wallet",day:"calendar",goal:"skill-target",story:"deck",history:"history",stress:"stress",next:"➜",check:"✓",close:"×",info:"?",skill:"✦",alert:"!",up:"+",equal:"0",down:"−"};
+const tones = {wallet:"coins",alert:"alert",stress:"alert",equal:"hush",down:"alert"};
+const eventData = {
+  cod:{name:"พัสดุเก็บเงินปลายทาง",pic:"encounters/cod.webp",place:"rental-room.webp",target:0,free:1,skill:"เช็กรายการสั่งซื้อ",detail:"คนส่งถามยอดที่คุณจำไม่ได้ว่าเคยกดสั่ง",rule:"เมื่อผ่าน จะได้ทักษะเช็กรายการสั่งซื้อ"},
+  latte:{name:"กาแฟแก้วละร้อย",pic:"encounters/latte.webp",place:"events/eatery.webp",target:1,free:2,skill:"กาแฟชงเอง",detail:"แวะร้านกาแฟก่อนเข้างาน",rule:"เมื่อผ่าน จะได้ทักษะกาแฟชงเอง"},
+  fridge:{name:"ตู้เย็นหยุดทำงาน",pic:"crises/fridge.webp",place:"rental-room.webp",target:9,free:6,crisis:true,detail:"ของที่ซื้อตุนไว้เริ่มละลาย",rule:"พลังถึงเป้าและจ่ายยอดบังคับไหวจึงผ่าน"},
+  overtime:{name:"งานด่วนก่อนเลิกงาน",pic:"crises/late_work.webp",place:"events/office.webp",target:17,free:6,crisis:true,detail:"งานกองอยู่ตรงหน้า ทั้งที่ใกล้เลิกงานแล้ว",rule:"พลังรวม +1 ต่อรายการบนโต๊ะ รวมรายการที่เลิกแล้ว"}
+};
+const items = {
+  bus:{name:"นั่งรถเมล์",pic:"habit/bus.webp",power:1,note:"ประหยัดค่าเดินทาง"},
+  routine:{name:"ใช้ชีวิตตามปกติ",pic:"habit/routine.webp",power:0,note:"พลังคงเดิม"},
+  coffee:{name:"ติดกาแฟ",pic:"habit/coffee.webp",power:-1,note:"พลังลดลง 1 แต้ม"},
+  lunch:{name:"พกข้าวกล่อง",pic:"habit/lunchbox.webp",power:1,note:"ประหยัดค่าอาหาร"},
+  cook:{name:"ทำอาหารกินเอง",pic:"habit/cook.webp",power:2,note:"จัดการค่าอาหารได้ดีขึ้น"}
+};
+const samples = {
+  pass:{name:"ผ่าน",event:"cod",power:1,target:0,paid:0,stress:0,quota:0,choices:[],checked:[],kind:"pass"},
+  fail:{name:"พลาดเป้า",event:"latte",power:-2,target:2,paid:600,stress:0,quota:4,choices:["coffee","routine","bus","lunch"],checked:["coffee","routine","bus","lunch"],kind:"fail"},
+  more:{name:"เกินโควตา",event:"latte",power:0,target:2,paid:300,stress:0,quota:2,choices:["coffee","routine","bus","lunch"],checked:["coffee","routine","bus"],kind:"fail"}
+};
+const sceneLabels = {play:"หน้าเล่น",offer:"เลือกสถานการณ์",road:"ทางถึงเงินเดือน",crisis:"ประกาศฉุกเฉิน",result:"สรุปเรื่อง"};
+const pathLabels = ["ต้นเดือน","สัปดาห์ 2","สัปดาห์ 3","สิ้นเดือน","เงินเดือนออก"];
+const weeks = ["สัปดาห์ 1 · วันที่ 1–7","สัปดาห์ 2 · วันที่ 8–14","สัปดาห์ 3 · วันที่ 15–21","สัปดาห์ 4 · วันที่ 22–28","ผ่านช่วงวิกฤตเพื่อไปถึงวันเงินเดือนออก"];
+const visibility = matchMedia("(prefers-reduced-motion: reduce)");
+let motion = !visibility.matches;
+let scene = "play";
+let offerPick = "";
+let crisisPick = "";
+let routeStop = 1;
+let example = "pass";
+let chosen = new Set();
+let confirmed = false;
+let liveResult = null;
+let arrivalItem = "";
+let run = {event:"cod",day:10,money:1650,steps:["bus","routine","coffee"],resolved:false};
+const queue = ["bus","routine","coffee","lunch","cook"];
+const active = () => eventData[run.event];
+const free = () => Math.max(0,active().free - run.steps.length);
+const cash = value => "฿" + value.toLocaleString("th-TH");
+const signed = points => points < 0 ? "−" + Math.abs(points) : String(points);
+const score = () => run.steps.reduce((sum,id) => sum + items[id].power,0) + (run.event === "overtime" ? run.steps.length : 0);
+const ico = id => `<span class="icon ${tones[id] || ""}" aria-hidden="true">${icons[id].length > 1 ? `<img src="${iconPath + icons[id]}.png" alt="">` : icons[id]}</span>`;
+const image = (url,alt="",className="") => `<img class="${className}" src="${art + url}" alt="${alt}">`;
+const eventImage = (id,className="visual") => image("cards/" + eventData[id].pic,eventData[id].name,className);
+function btn(label,icon,act,{primary=false,danger=false,price="",disabled=false}={}) {
+  return `<button type="button" class="tap ${primary ? "primary" : danger ? "danger" : ""}" data-action="${act}" ${disabled ? "disabled" : ""}>
+    ${ico(icon)}<span>${label}</span>${price ? `<span class="price">${price}</span>` : ""}</button>`;
+}
+const actions = html => `<div class="actions">${html}</div>`;
+const fact = (key,label) => `<span class="fact">${ico(key)} ${label}</span>`;
+function title(text,icon,side="",danger=false) {
+  return `<header class="sheetTitle ${danger ? "danger" : ""}"><div>${ico(icon)}<h2 tabindex="-1">${text}</h2></div>${side ? `<small>${side}</small>` : ""}</header>`;
+}
+function hud() {
+  return `<div class="hud"><div class="stats">
+    <span class="stat" aria-label="เงินคงเหลือ ${cash(run.money)}">${ico("wallet")} ${cash(run.money)}</span>
+    <span class="stat">${ico("day")} วันที่ ${run.day} / 28</span>
+    </div><nav aria-label="ทางลัดในเกม">${btn("ทางถึงเงินเดือน","day","go:road")} ${btn("ประกาศฉุกเฉิน","alert","go:crisis")}</nav></div>`;
+}
+function pictureCard(id,source,index) {
+  const event = eventData[id];
+  const picked = (source === "crisis" ? crisisPick : offerPick) === id;
+  return `<button type="button" class="pictureCard reveal" style="--beat:${index + 1}" data-action="${source}:${id}" aria-pressed="${picked}">
+    ${eventImage(id)}<span class="pickSeal" aria-hidden="true">${picked ? "✓" : "○"}</span>
+    <span class="paperDetails"><strong>${event.name}</strong><span class="facts">${fact("goal","เป้า " + event.target)}
+      ${fact("day","ฟรี " + event.free)}${event.skill ? fact("skill",event.skill) : ""}</span></span></button>`;
+}
+const pair = source => `<div class="pair">${(source === "crisis" ? ["fridge","overtime"] : ["cod","latte"]).map((id,i)=>pictureCard(id,source,i)).join("")}</div>`;
+function offerFooter() {
+  return `<div class="lower"><span class="selectedHint">${offerPick ? eventData[offerPick].name : "เลือกหนึ่งเรื่อง"}</span>
+    ${btn("รับมือเรื่องนี้","check","begin:offer",{primary:true,disabled:!offerPick})}</div>`;
+}
+function offerScreen() {
+  return `<div class="sheetWrap"><section class="sheet arrival">
+    ${title("เลือกสถานการณ์","story","วันที่ " + run.day)}
+    ${pair("offer")}${offerFooter()}
+  </section></div>`;
+}
+function roadScreen() {
+  const displayedWeek = Math.min(3,Math.floor((run.day - 1) / 7));
+  const progress = Math.min(100,(run.day - 1) / 27 * 100);
+  return `<div class="sheetWrap"><section class="sheet arrival">
+    ${title("ทางถึงเงินเดือน","day","วันที่ " + run.day + " / 28")}
+    <section class="road" aria-label="เส้นทาง 28 วัน">
+      <div class="roadHead"><div>${ico("day")}<strong>อีก ${28-run.day} วัน</strong></div><span>${ico("wallet")}<strong>${cash(run.money)}</strong></span></div>
+      <ol class="stops" style="--progress:${progress}%">${pathLabels.map((label,index) => `<li class="${index < displayedWeek ? "done" : ""}">
+        <button type="button" data-action="week:${index}" aria-pressed="${routeStop === index}" ${index === displayedWeek ? 'aria-current="step"' : ""}>
+          <span class="stopMark">${index === 4 ? "฿" : index < displayedWeek ? "✓" : index + 1}</span><span>${label}</span>
+        </button></li>`).join("")}</ol>
+      <p class="roadNote" aria-live="polite">${weeks[routeStop]}</p>
+    </section>
+    <section class="routeChoices"><h3>เลือกสถานการณ์ถัดไป</h3>${pair("offer")}${offerFooter()}</section>
+  </section></div>`;
+}
+function crisisScreen() {
+  return `<div class="sheetWrap"><section class="sheet arrival">
+    ${title("ประกาศฉุกเฉิน","alert","ปลายเดือน",true)}
+    ${pair("crisis")}
+    <div class="lower"><span class="${crisisPick ? "selectedHint" : "warning"}">${crisisPick ? eventData[crisisPick].name : "แตะภาพเพื่อดูเงื่อนไข"}</span>
+      ${btn("ลองรับมือ","check","begin:crisis",{primary:true,disabled:!crisisPick})}</div>
+  </section></div>`;
+}
+function token(id,{chosen=null,animate=false}={}) {
+  const item = items[id];
+  const mark = chosen ? "✓" : item.power > 0 ? "+" + item.power : signed(item.power);
+  const action = chosen === null ? "item:" + id : "remove:" + id;
+  return `<button type="button" class="token ${animate ? "new" : ""}" data-action="${action}" ${chosen === null ? "" : 'aria-pressed="' + chosen + '"'} aria-label="${item.name}${chosen === null ? ' · ' + signed(item.power) + ' แต้ม' : ''}">
+    ${image("cards/" + item.pic,item.name)}<span class="miniMark" aria-hidden="true">${mark}</span><b>${item.name}</b></button>`;
+}
+function table() {
+  const groups = [["up","ช่วย",1,""],["equal","คงเดิม",0,"zero"],["down","ถ่วง",-1,"low"]];
+  return `<section class="table reveal" style="--beat:2"><h3>สิ่งที่ส่งผล</h3><div class="lanes">${groups.map(([glyph,label,points,tone]) => {
+    const matching = run.steps.filter(id => Math.sign(items[id].power) === points);
+    return `<section class="lane ${tone}"><h4>${icons[glyph]} ${label}</h4>
+      <div class="plates">${matching.map(id => token(id,{animate:id === arrivalItem})).join("") || "–"}</div></section>`;
+  }).join("")}</div></section>`;
+}
+function playScreen() {
+  const event = active();
+  const limit = run.steps.length >= queue.length || (!event.crisis && run.day >= 28);
+  const unavailable = limit || run.resolved || (!free() && run.money < 150);
+  return `<div class="battle arrival">
+    <button type="button" class="currentCard reveal" style="--beat:1" data-action="active-detail" aria-label="รายละเอียด ${event.name}">
+      ${eventImage(run.event,"sceneArt")}
+      <span class="paperDetails"><small>กำลังรับมือ</small><span class="currentName">${event.name}</span>
+        <span class="facts">${fact("goal",signed(score()) + " / " + event.target)}${free() ? fact("day","ฟรี " + free()) : ""}</span>
+      </span>
+    </button>
+    <section class="side reveal" style="--beat:2" aria-label="คำสั่งรับมือ">
+      ${run.resolved ? "<p>สรุปเรื่องแล้ว</p>" : limit ? "<p>ถึงจุดสรุปของตัวอย่าง</p>" : ""}
+      ${actions(btn(event.crisis ? "รับมือต่อ" : "เปลี่ยนวัน","day","advance",{primary:true,price:free() ? "ฟรี" : cash(150),disabled:unavailable}) +
+        btn("สรุปเรื่อง","check","settle",{disabled:!run.steps.length && !run.resolved}))}
+    </section>${table()}
+  </div>`;
+}
+
+
+function outcome(icon,label,value,fee=false) {
+  return `<div class="outcome ${fee ? "fee" : ""}"><small>${label}</small><div>${ico(icon)}<strong>${value}</strong></div></div>`;
+}
+function resultScreen() {
+  const result = example === "live" ? liveResult : samples[example];
+  if (!result) return "";
+  const event = eventData[result.event];
+  const used = chosen.size;
+  const extra = Math.max(0,used - result.quota) * 150;
+  const canAdjust = result.kind === "fail" && result.choices.length > 0;
+  const cannotPayExtra = example === "live" && extra > run.money;
+  const titleText = result.kind === "pass" ? "ผ่านเรื่องนี้" : result.kind === "stop" ? "จบเดือน" : "พลาดเป้า";
+  const details = `<details class="breakdown"><summary>รายละเอียดค่าใช้จ่าย</summary>
+    <dl><dt>เป้าหมายที่ขาด</dt><dd>${Math.max(0,result.target - result.power)} แต้ม</dd>
+    <dt>ค่าแต้ม</dt><dd>${cash(result.penalty ?? result.paid - result.stress)}</dd>
+    <dt>ค่าความเครียด</dt><dd>${cash(result.stress)}</dd>
+    <dt>จ่ายแล้ว</dt><dd>${cash(result.paid)}</dd>
+    ${confirmed && extra ? `<dt>จ่ายเพิ่มแล้ว</dt><dd>${cash(extra)}</dd>` : ""}</dl></details>`;
+  const examples = `<div class="miniTabs" role="group" aria-label="กรณีตัวอย่าง">
+    ${Object.entries(samples).map(([key,item]) => `<button type="button" data-action="sample:${key}" aria-pressed="${example === key}">${item.name}</button>`).join("")}</div>`;
+  const adjustments = canAdjust && !confirmed
+    ? `<section class="cleanup reveal" style="--beat:3"><div class="cleanupTitle"><h3>เลือกเลิกกิจวัตร</h3>
+      <small>ใช้ ${used} / ${result.quota} แต้ม</small></div>
+      <div class="plates">${result.choices.map(id=>token(id,{chosen:chosen.has(id)})).join("")}</div></section>`
+    : confirmed ? `<p class="warning cleanup" role="status">เลิกถาวรแล้ว · ${used} รายการ${extra ? " · จ่าย " + cash(extra) : ""}</p>` : "";
+  const reward = result.kind === "pass" && event.skill ? `<div class="reward">
+    ${eventImage(result.event,"rewardArt")}${ico("skill")}<div><small>ทักษะใหม่</small><b>${event.skill}</b></div></div>` : "";
+  return `<div class="summaryWrap"><section class="resultSheet arrival">
+    ${title(titleText,result.kind === "pass" ? "check" : "alert",example === "live" ? event.name : "สรุปเรื่อง",result.kind !== "pass")}
+    ${examples}
+    <div class="outcomes reveal" style="--beat:2">
+      ${outcome("goal","พลัง / เป้า",signed(result.power) + " / " + result.target)}
+      ${result.paid ? outcome("wallet","จ่ายแล้ว",cash(result.paid)) : outcome("wallet",result.kind === "stop" ? "ยังไม่ได้จ่าย" : "ค่าใช้จ่าย","฿0")}
+      ${extra ? outcome("wallet",confirmed ? "จ่ายเพิ่มแล้ว" : "จ่ายเพิ่ม",cash(extra),true)
+        : canAdjust ? outcome("skill","โควตาที่เหลือ",String(Math.max(0,result.quota - used))) : ""}</div>
+    ${reward}${adjustments}${result.kind !== "pass" ? details : ""}
+    ${cannotPayExtra ? '<p class="warning">เงินคงเหลือไม่พอจ่ายเพิ่ม</p>' : ""}
+    <div class="lower"><span class="selectedHint">${canAdjust && !confirmed && used ? "มีผลถาวรในเดือนนี้" : ""}</span>
+      ${actions(canAdjust && !confirmed && used
+        ? btn("เลิกถาวร " + used + " รายการ","alert","confirm",{danger:true,price:extra ? "+" + cash(extra) : "",disabled:cannotPayExtra}) +
+          btn("ข้าม","next","go:road")
+        : btn("ไปต่อ","next","go:road",{primary:true}))}</div>
+  </section></div>`;
+}
+const screens = {play:playScreen,offer:offerScreen,road:roadScreen,crisis:crisisScreen,result:resultScreen};
+function render({enter=false,focus=""}={}) {
+  const frame = $("frame");
+  const mode = motion ? "on" : "off";
+  frame.dataset.motion = mode;
+  document.documentElement.dataset.motion = mode;
+  $("motion").setAttribute("aria-pressed",String(motion));
+  $("replay").disabled = !motion;
+  $("previewTabs").querySelectorAll("[data-scene]").forEach(button => button.setAttribute("aria-pressed",String(button.dataset.scene === scene)));
+  const city = ["offer","road","crisis"].includes(scene);
+  const background = city ? "bangkok-morning.webp" : active().place;
+  frame.innerHTML = `<div class="stage ${city ? "sheet-stage" : ""}" data-scene-view="${scene}" aria-label="${sceneLabels[scene]}">
+    ${image("backgrounds/" + background,"","backdrop")}${hud()}${screens[scene]()}</div>`;
+  if (!enter) frame.querySelector(".arrival")?.classList.remove("arrival");
+  if (focus) {
+    const replacement = [...frame.querySelectorAll("[data-action]")].find(el => el.dataset.action === focus && !el.disabled);
+    (replacement || frame.querySelector("h2[tabindex]"))?.focus({preventScroll:true});
+  }
+}
+function go(next,{focus=false}={}) {
+  scene = next;
+  arrivalItem = "";
+  if (scene === "road") routeStop = Math.min(3,Math.floor((run.day - 1) / 7));
+  render({enter:true});
+  if (focus) $("frame").querySelector("h2[tabindex], .currentCard")?.focus({preventScroll:true});
+}
+function selectSample(key) {
+  example = key;
+  chosen = new Set(samples[key].checked);
+  confirmed = false;
+  render({enter:true,focus:"sample:" + key});
+}
+function popupEvent(id,crisis=false) {
+  const event = eventData[id];
+  $("detailTitle").textContent = event.name;
+  $("detailBody").innerHTML = eventImage(id,"detailArt") + `<div class="detailCopy">
+    <div class="facts">${fact("goal","เป้า " + event.target)} ${fact("day","ฟรี " + event.free)}</div>
+    <p>${event.detail}</p><strong>${event.rule}</strong>
+    ${crisis ? `<p class="warning">พลาดเป้าหรือจ่ายยอดบังคับไม่ไหว รอบจะจบ</p>${btn("เลือกเรื่องนี้","check","close-detail",{primary:true})}` : ""}</div>`;
+  $("detail").showModal();
+  $("closeDetail").focus({preventScroll:true});
+}
+function popupItem(id) {
+  const item = items[id];
+  $("detailTitle").textContent = item.name;
+  $("detailBody").innerHTML = image("cards/" + item.pic,item.name,"detailArt") +
+    `<div class="detailCopy">${fact("goal",signed(item.power) + " แต้ม")}<p>${item.note}</p></div>`;
+  $("detail").showModal();
+  $("closeDetail").focus({preventScroll:true});
+}
+function advance() {
+  if (run.resolved || run.steps.length >= queue.length || (!active().crisis && run.day >= 28)) return;
+  if (!free()) {
+    if (run.money < 150) return;
+    run.money -= 150;
+  }
+  if (!active().crisis) run.day++;
+  arrivalItem = queue[run.steps.length];
+  run.steps.push(arrivalItem);
+  render({focus:"advance"});
+}
+function settle() {
+  if (!run.resolved) {
+    if (!run.steps.length) return;
+    const power = score(),target = active().target,quota = Math.max(0,target - power),penalty = quota * 150;
+    const kind = (active().crisis && quota) || penalty > run.money ? "stop" : quota ? "fail" : "pass";
+    const paid = kind === "stop" ? 0 : penalty;
+    run.money -= paid;
+    run.resolved = true;
+    liveResult = {event:run.event,power,target,paid,penalty,quota,stress:0,choices:[...run.steps],kind};
+  }
+  example = "live";
+  chosen = new Set();
+  confirmed = false;
+  go("result",{focus:true});
+}
+function onAction(action) {
+  const [type,arg] = action.split(":");
+  if (type === "go") go(arg,{focus:true});
+  else if (type === "week") {
+    routeStop = Number(arg);
+    render({focus:action});
+  } else if (type === "offer") {
+    offerPick = arg;
+    render({focus:action});
+  } else if (type === "crisis") {
+    crisisPick = arg;
+    render({focus:action});
+    popupEvent(arg,true);
+  } else if (type === "begin") {
+    const next = arg === "crisis" ? crisisPick : offerPick;
+    if (!next) return;
+    run = {event:next,day:arg === "crisis" ? 28 : run.day,money:run.money,steps:[],resolved:false};
+    offerPick = "";
+    crisisPick = "";
+    go("play",{focus:true});
+  } else if (type === "active-detail") popupEvent(run.event,Boolean(active().crisis));
+  else if (type === "item") popupItem(arg);
+  else if (type === "advance") advance();
+  else if (type === "settle") settle();
+  else if (type === "sample") selectSample(arg);
+  else if (type === "remove" && !confirmed) {
+    if (chosen.has(arg)) chosen.delete(arg);
+    else chosen.add(arg);
+    render({focus:action});
+  } else if (type === "confirm" && !confirmed && chosen.size) {
+    const result = example === "live" ? liveResult : samples[example];
+    const extra = Math.max(0,chosen.size - result.quota) * 150;
+    if (example === "live" && extra > run.money) return;
+    if (example === "live") run.money -= extra;
+    confirmed = true;
+    render({focus:action});
+  } else if (type === "close-detail") $("detail").close();
+}
+$("previewTabs").addEventListener("click",event => {
+  const next = event.target.closest("[data-scene]")?.dataset.scene;
+  if (next) go(next);
+});
+$("frame").addEventListener("click",event => {
+  const action = event.target.closest("[data-action]")?.dataset.action;
+  if (action) onAction(action);
+});
+$("detail").addEventListener("click",event => {
+  const action = event.target.closest("[data-action]")?.dataset.action;
+  if (action) onAction(action);
+});
+$("closeDetail").addEventListener("click",()=>$("detail").close());
+$("motion").addEventListener("click",() => {
+  motion = !motion;
+  render({enter:motion});
+});
+$("replay").addEventListener("click",() => render({enter:true}));
+render({enter:true});
+</script>
+</body>
+</html>
+
