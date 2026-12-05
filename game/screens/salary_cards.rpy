@@ -190,76 +190,67 @@ screen salary_offer_metric(icon, label, value, accent="#d9eadc", limit=460):
             text label style "salary_card_note" size 21 yalign .5
         text str(value) style "salary_card_title" size 24 xmaximum limit language "anywhere" yalign .5
 
-screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, details=False, compact=False, calendar_page=False):
+screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, compact=False, calendar_page=False):
     $ definition = g.definition(cid)
     $ target, free, rule = g.crisis_preview(cid) if crisis else (g.encounter_difficulty(cid), definition.free_draw, None)
     $ defeated = cid in g.run.defeated_crises
-    vbox:
+    button:
+        id ("salary_offer_{}".format(index))
+        style ("salary_calendar_offer" if calendar_page else "salary_offer_button")
         xsize 626
-        spacing 4
-        button:
-            id ("salary_offer_{}".format(index))
-            style ("salary_calendar_offer" if calendar_page else "salary_offer_button")
-            xsize 626
-            action operation
-            selected chosen
-            alt ("{} · เป้า {} · ฟรี {}{}".format(definition.name, target, free, " · เลือกแล้ว" if chosen else ""))
-            at ([salary_fade_arrive] if renpy.game.preferences.transitions else [])
-            vbox:
-                xsize 606
-                spacing 6
-                fixed:
-                    xysize (606, 214 if compact else 288)
-                    use salary_card_picture(definition, 606, 214 if compact else 288, "crisis" if crisis else "encounter")
-                    if calendar_page and chosen:
-                        frame:
-                            id "salary_ui_event_calendar_selected"
-                            background salary_card_corner(8, "#265744")
-                            xalign 1.0
-                            xoffset -13
-                            ypos 13
-                            padding (12, 5)
-                            text "{font=DejaVuSans.ttf}✓{/font} เลือกแล้ว" style "salary_card_title" size 24 color "#fffaf1"
-                    else:
-                        frame:
-                            background salary_card_corner(8, "#265744" if chosen or defeated else "#fffaf1")
-                            xysize (44, 44)
-                            xpos 549
-                            ypos 13
-                            padding (0, 0)
-                            text ("✓" if chosen or defeated else "…" if crisis else "○") font "DejaVuSans.ttf" size 25 color ("#fffaf1" if chosen or defeated else "#265744") align (.5, .5)
-                text definition.name style "salary_card_title" size 33 xmaximum 606 language "anywhere"
-                if defeated:
-                    use salary_offer_metric("skill-target", "", "รับมือแล้ว")
+        action operation
+        selected chosen
+        alt ("{} · เป้า {} · ฟรี {}{}".format(definition.name, target, free, " · เลือกแล้ว" if chosen else ""))
+        at ([salary_fade_arrive] if renpy.game.preferences.transitions else [])
+        vbox:
+            xsize 606
+            spacing 6
+            fixed:
+                xysize (606, 214 if compact else 288)
+                use salary_card_picture(definition, 606, 214 if compact else 288, "crisis" if crisis else "encounter")
+                if calendar_page and chosen:
+                    frame:
+                        id "salary_ui_event_calendar_selected"
+                        background salary_card_corner(8, "#265744")
+                        xalign 1.0
+                        xoffset -13
+                        ypos 13
+                        padding (12, 5)
+                        text "{font=DejaVuSans.ttf}✓{/font} เลือกแล้ว" style "salary_card_title" size 24 color "#fffaf1"
                 else:
-                    hbox:
-                        spacing 18
-                        use salary_offer_metric("skill-target", "เป้า", target)
-                        use salary_offer_metric("calendar", "ฟรี", free, "#e5ebc2")
-                        if not crisis:
-                            use salary_offer_metric("reward", "", definition.reward_name, "#f6dfb6", limit=272)
-        if details:
-            frame:
-                id ("salary_ui_offer_description_{}".format(index))
-                background (salary_calendar_cell("#fffaf0") if calendar_page else salary_card_corner(8, "#fffaf1"))
-                xsize 626
-                padding (12, 8)
+                    frame:
+                        background salary_card_corner(8, "#265744" if chosen or defeated else "#fffaf1")
+                        xysize (44, 44)
+                        xpos 549
+                        ypos 13
+                        padding (0, 0)
+                        text ("✓" if chosen or defeated else "…" if crisis else "○") font "DejaVuSans.ttf" size 25 color ("#fffaf1" if chosen or defeated else "#265744") align (.5, .5)
+            text definition.name style "salary_card_title" size 33 xmaximum 606 language "anywhere"
+            if defeated:
+                use salary_offer_metric("skill-target", "", "รับมือแล้ว")
+            else:
+                hbox:
+                    spacing 18
+                    use salary_offer_metric("skill-target", "เป้า", target)
+                    use salary_offer_metric("calendar", "ฟรี", free, "#e5ebc2")
+                    if not crisis:
+                        use salary_offer_metric("reward", "", definition.reward_name, "#f6dfb6", limit=272)
+            if calendar_page:
                 viewport:
-                    xysize (602, 119 if compact else 142)
+                    id ("salary_ui_offer_description_{}".format(index))
+                    xysize (606, 119)
                     mousewheel "change"
                     draggable True
                     scrollbars "vertical"
-                    style_prefix ("salary_calendar_offer" if calendar_page else None)
-                    scrollbar_unscrollable "hide"
-                    scrollbar_xsize 6
+                    style_prefix "salary_calendar_offer"
                     vbox:
                         xmaximum 584
                         spacing 4
                         text definition.description style "salary_card_ink" size 23 xmaximum 584 language "anywhere"
-                        if not crisis:
-                            text ("{} · {:+d} พลัง".format(definition.reward_name, definition.base_power)) style "salary_card_ink" size 22 xmaximum 584 language "anywhere"
-                            for effect in definition.effects:
-                                text effect_text(effect) style "salary_card_note" size 21 xmaximum 584 language "anywhere"
+                        text ("{} · {:+d} พลัง".format(definition.reward_name, definition.base_power)) style "salary_card_ink" size 22 xmaximum 584 language "anywhere"
+                        for effect in definition.effects:
+                            text effect_text(effect) style "salary_card_note" size 21 xmaximum 584 language "anywhere"
+
 
 screen salary_situation_detail(g, cid, pick=None):
     modal True

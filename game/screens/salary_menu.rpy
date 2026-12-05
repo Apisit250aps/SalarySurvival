@@ -118,11 +118,11 @@ screen salary_main():
                 fit "contain"
                 at salary_title_motion
         null height 16
-        use salary_labeled_button("calendar", "เริ่มเกมใหม่", Start(), "salary_ui_start_game", "salary_primary", width=367)
-        use salary_labeled_button("skill-target", "วิธีเล่น", ShowMenu("salary_tutorial", _transition=None), "salary_ui_tutorial", width=367)
-        use salary_labeled_button("save", "โหลดเกม", ShowMenu("load"), width=367)
-        use salary_labeled_button("settings", "ตั้งค่า", ShowMenu("preferences"), width=367)
-        use salary_labeled_button("history", "ออกจากเกม", Quit(confirm=True), width=367)
+        use salary_labeled_button("calendar", "เริ่มเกมใหม่", Start(), "salary_ui_start_game", "salary_primary", width=367, content_xalign=0.0)
+        use salary_labeled_button("skill-target", "วิธีเล่น", ShowMenu("salary_tutorial", _transition=None), "salary_ui_tutorial", width=367, content_xalign=0.0)
+        use salary_labeled_button("save", "โหลดเกม", ShowMenu("load"), width=367, content_xalign=0.0)
+        use salary_labeled_button("settings", "ตั้งค่า", ShowMenu("preferences"), width=367, content_xalign=0.0)
+        use salary_labeled_button("history", "ออกจากเกม", Quit(confirm=True), width=367, content_xalign=0.0)
 
 define SALARY_DIFFICULTY_ART = {
     "easy": ("#ffd79b", "เริ่มงานใหม่ มีเงินสำรองให้ลองผิดลองถูก"),

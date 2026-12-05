@@ -128,12 +128,11 @@ transform salary_fade_arrive:
 
 screen salary_table():
     default offer_pick = None
-    default offer_details = False
     default road_week = None
-    use salary_board(salary_game, popup=salary_popup, offer_pick=offer_pick, offer_details=offer_details, road_week=road_week)
+    use salary_board(salary_game, popup=salary_popup, offer_pick=offer_pick, road_week=road_week)
     use salary_tooltip("salary_table")
 
-screen salary_board(g, guide=None, popup="", offer_pick=None, offer_details=False, road_week=None):
+screen salary_board(g, guide=None, popup="", offer_pick=None, road_week=None):
     $ run = g.run
     $ phase = run.current_state
     $ choosing = phase in (State.ENCOUNTER_SELECTION, State.CRISIS_SELECTION)
@@ -157,7 +156,7 @@ screen salary_board(g, guide=None, popup="", offer_pick=None, offer_details=Fals
             use salary_hud(g, guide is not None or bool(popup))
         if selection_sheet:
             $ mode = popup or ("calendar" if changing_week else "")
-            use salary_offer(g, mode, guide, offer_pick, offer_details, road_week, bool(popup)) id ("salary_sheet_" + mode + phase.value)
+            use salary_offer(g, mode, guide, offer_pick, road_week, bool(popup)) id ("salary_sheet_" + mode + phase.value)
         elif ended:
             use salary_terminal(g)
         elif g.battle:
@@ -226,7 +225,7 @@ screen salary_event_calendar_header(g, road, close=None):
             if close:
                 textbutton "ปิด" id "salary_ui_close_overlay" style "salary_folder_action" yalign .5 action close
 
-screen salary_offer(g, mode, guide=None, offer_pick=None, offer_details=False, road_week=None, can_close=False):
+screen salary_offer(g, mode, guide=None, offer_pick=None, road_week=None, can_close=False):
     $ phase = g.run.current_state
     $ calendar = mode == "calendar"
     $ crisis = mode == "crises" or phase == State.CRISIS_SELECTION
@@ -293,7 +292,7 @@ screen salary_offer(g, mode, guide=None, offer_pick=None, offer_details=False, r
                             else:
                                 $ operation = pick
                             use salary_offer_card(g, cid, offers.index(cid), crisis, operation,
-                                cid == picked, offer_details and not crisis, calendar, calendar_page=event_calendar)
+                                chosen=(cid == picked), compact=calendar, calendar_page=event_calendar)
             elif calendar and g.battle:
                 hbox:
                     spacing 24
@@ -303,19 +302,12 @@ screen salary_offer(g, mode, guide=None, offer_pick=None, offer_details=False, r
                 text "ไม่มีสถานการณ์ให้เลือก" style "salary_card_title" size 28 xalign .5
 
             if choosing and guide is None:
-                fixed:
-                    xysize (1264, 58)
-                    if not crisis:
-                        textbutton ("ซ่อนรายละเอียด" if offer_details else "รายละเอียด") id "salary_ui_offer_details":
-                            style ("salary_folder_action" if event_calendar else "salary_button")
-                            yalign .5
-                            action ToggleScreenVariable("offer_details")
-                    hbox:
-                        align (1.0, .5)
-                        use salary_labeled_button("skill-target", "รับมือเรื่องนี้",
-                            [SetScreenVariable("offer_pick", None), SetScreenVariable("offer_details", False), SetScreenVariable("road_week", None),
-                             salary_button(command, picked)], "salary_ui_confirm_offer", "salary_offer_confirm",
-                            enabled=(picked is not None), width=236, sound=None)
+                hbox:
+                    xalign 1.0
+                    use salary_labeled_button("skill-target", "รับมือเรื่องนี้",
+                        [SetScreenVariable("offer_pick", None), SetScreenVariable("road_week", None),
+                         salary_button(command, picked)], "salary_ui_confirm_offer", "salary_offer_confirm",
+                        enabled=(picked is not None), width=236, sound=None)
             elif phase == State.WEEK_TRANSITION:
                 use salary_labeled_button("calendar", "เลือกสถานการณ์", salary_button("continue_week"),
                     tone="salary_primary", sound=None)

@@ -60,7 +60,7 @@ screen salary_tooltip(screen_name):
                 yoffset (8 if below else -8)
                 text hint style "salary_scene_body" size 22 xmaximum 528 language "anywhere"
 
-screen salary_labeled_button(icon, label, operation, widget_id=None, tone="salary_button", badge=None, enabled=True, width=None, sound=SALARY_UI_CLICK, touch_target=False):
+screen salary_labeled_button(icon, label, operation, widget_id=None, tone="salary_button", badge=None, enabled=True, width=None, sound=SALARY_UI_CLICK, touch_target=False, content_xalign=.5):
     button:
         id widget_id
         style tone
@@ -72,7 +72,7 @@ screen salary_labeled_button(icon, label, operation, widget_id=None, tone="salar
         alt (label + (" · " + badge if badge else ""))
         hbox:
             spacing 6
-            align (.5, .5)
+            align (content_xalign, .5)
             add salary_icon(icon, 23, "#29493d") yalign .5
             text label style "salary_button_text" size (27 if touch_target and renpy.variant("small") else 22) yalign .5
             if badge:
