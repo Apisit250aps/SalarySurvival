@@ -5,7 +5,7 @@
   "paid_draw_cost": 150,
   "require_first_free_draw": true,
   "total_weeks": 4,
-  "encounter_difficulty_steps": [1, 1, 2, 3],
+  "encounter_difficulty_steps": [1, 2, 3],
   "starting_deck_size": 18,
   "encounter_deck_size": 30,
   "stress_deck_size": 11,
@@ -13,8 +13,6 @@
   "required_crisis_count": 2,
   "normal_card_removal_cost": 1,
   "stress_card_removal_cost": 2,
-  "remaining_crisis_max_difficulty": 16,
-  "remaining_crisis_max_free_draw": 10,
   "score": {
     "money": 5,
     "encounter": 3,

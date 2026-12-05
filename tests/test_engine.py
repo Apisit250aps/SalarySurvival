@@ -44,7 +44,7 @@ class EngineTest(unittest.TestCase):
         if cid not in self.r.available_crises:
             self.g._move(self.r.available_crises[1], "unselected_crises")
             self.g._move(cid, "available_crises")
-        self.r.completed_weeks = self.g.config["total_weeks"]
+        self.r.completed_weeks = self.g.encounter_weeks
         self.r.current_week = self.g.config["total_weeks"]
         self.action("begin")
         self.action("select_crisis", cid)
@@ -100,6 +100,9 @@ class EngineTest(unittest.TestCase):
             (5, (5, 9, 14)): 2,
         })
         self.assertEqual(Counter(card.base_power for card in cards), {0: 10, 1: 6, 2: 8, 3: 4, 4: 2})
+        self.assertEqual(Counter((card.free_draw, card.base_power) for card in cards), {
+            (1, 0): 10, (2, 1): 6, (2, 2): 2, (3, 2): 6, (4, 3): 4, (5, 4): 2,
+        })
         self.assertEqual(Counter((effect.id, effect.amount) for card in cards for effect in card.effects), {
             ("GAIN_MONEY", 150): 5,
             ("DESTROY_CARD", 1): 4,
@@ -113,9 +116,6 @@ class EngineTest(unittest.TestCase):
             ("COPY_EFFECT", 1): 2,
             ("REDUCE_DIFFICULTY_STEP", 1): 1,
         })
-        gain_powers = [card.base_power for card in cards if any(effect.id == "GAIN_MONEY" for effect in card.effects)]
-        self.assertEqual(sorted(gain_powers), [0, 0, 1, 1, 2])
-        self.assertEqual(sorted(card.base_power for card in cards if not card.effects), [2, 2, 4, 4])
         for name in ("flash", "bogo"):
             card = self.g.definitions[name]
             self.assertEqual((card.base_power, card.effects), (4, ()))
@@ -123,6 +123,15 @@ class EngineTest(unittest.TestCase):
             card = self.g.definitions[name]
             self.assertEqual(card.base_power, 0)
             self.assertEqual([(effect.id, effect.amount) for effect in card.effects], [("EXCHANGE_CARD", 2)])
+
+    def test_crisis_catalog_matches_printed_targets_and_draws(self):
+        cards = [card for card in self.g.definitions.values() if card.card_type == "crisis"]
+        self.assertEqual(sorted((card.difficulties[0], card.free_draw) for card in cards if not card.effects),
+                         [(20, 6), (25, 7), (30, 8), (35, 9), (40, 10)])
+        self.assertEqual({card.effects[0].id: (card.difficulties[0], card.free_draw) for card in cards if card.effects}, {
+            "DOUBLE_DRAW_COST": (16, 7), "HALF_CARDS_COUNT": (22, 9), "POWER_PER_ACTIVE_CARD": (52, 10),
+            "STRESS_SCALING": (0, 5), "REMAINING_ENCOUNTERS": (0, 0),
+        })
 
     def test_legacy_save_allows_paid_draw_before_free(self):
         del self.g.config["require_first_free_draw"]
@@ -321,22 +330,22 @@ class EngineTest(unittest.TestCase):
         self.assertFalse(self.r.cards[destroy].effect_used)
 
     def test_reduce_stops_at_first_stage_without_altering_quota(self):
-        self.r.current_week = 3
+        self.r.current_week = 2
         b = self.battle("bbq:1")
         (source,) = self.put("trip")
         free = b.free_draw_limit
         self.action("activate_effect", source)
         self.assertFalse(self.g._effect_can_reduce())
         self.assertEqual((b.base_difficulty, b.effective_difficulty, b.free_draw_limit, self.r.current_week),
-                         (5, 2, free, 3))
+                         (5, 2, free, 2))
 
-    def test_reduce_in_week_four_starts_from_the_last_printed_stage(self):
-        self.r.current_week = 4
+    def test_reduce_in_week_three_starts_from_the_last_printed_stage(self):
+        self.r.current_week = 3
         battle = self.battle("bbq:1")
         (source,) = self.put("trip")
         self.assertEqual((battle.difficulty_step, battle.effective_difficulty), (3, 8))
         self.action("activate_effect", source)
-        self.assertEqual((battle.difficulty_step, battle.effective_difficulty, self.r.current_week), (2, 5, 4))
+        self.assertEqual((battle.difficulty_step, battle.effective_difficulty, self.r.current_week), (2, 5, 3))
 
     def test_reduce_cannot_activate_in_crisis(self):
         self.crisis("rent")
@@ -422,16 +431,16 @@ class EngineTest(unittest.TestCase):
         self.action("draw_free_card")
 
     def test_multiple_nullifiers_after_double_prompt_for_each_tie(self):
-        b = self.battle("bbq:1")
-        doubler, cook, curry, bus, lunchbox, first, second = self.put(
-            "birthday", "cook", "curry", "bus", "lunchbox", "brain_fog:1", "brain_fog:2"
+        b = self.battle("rain:1")
+        doubler, cook, bonus, bus, curry, lunchbox, first, second = self.put(
+            "birthday", "cook", "bbq", "bus", "curry", "lunchbox", "brain_fog:1", "brain_fog:2"
         )
         self.draw_first()
         self.target(doubler, bus)
         self.action("end_encounter")
-        self.assertEqual(set(b.pending_targets), {cook, bus, doubler})
+        self.assertEqual(set(b.pending_targets), {cook, bus, bonus})
         self.action("resolve_choice", bus)
-        self.assertEqual(set(b.pending_targets), {cook, doubler})
+        self.assertEqual(set(b.pending_targets), {cook, bonus})
         self.action("resolve_choice", cook)
         self.assertEqual(b.result["power"], 4)
         self.assertTrue(b.result["won"])
@@ -519,8 +528,8 @@ class EngineTest(unittest.TestCase):
         self.g.restore_pending_offer()
         self.assertEqual(self.g.snapshot(), first)
 
-    def test_last_pair_of_week_four_goes_to_crises_after_resolution(self):
-        self.r.current_week = self.g.config["total_weeks"]
+    def test_last_pair_of_week_three_enters_boss_week_four(self):
+        self.r.current_week = 3
         self.r.completed_weeks = self.r.current_week - 1
         for cid in self.r.encounter_draw_pile[2:]:
             self.g._move(cid, "encounter_discard_pile")
@@ -529,8 +538,23 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.r.current_state, State.WEEK_TRANSITION)
         self.action("continue_week")
         self.assertEqual(self.r.current_state, State.CRISIS_SELECTION)
-        self.assertEqual(self.r.completed_weeks, self.g.config["total_weeks"])
+        self.assertEqual((self.r.completed_weeks, self.r.current_week), (3, 4))
+        self.assertEqual(self.r.encounter_offer, [])
+        self.assertEqual([summary["week"] for summary in self.r.weekly_summaries], [3])
         self.assertTrue(self.r.encounter_discard_pile)
+
+    def test_legacy_save_keeps_its_four_encounter_weeks(self):
+        self.g.config["encounter_difficulty_steps"] = [1, 1, 2, 3]
+        self.r.current_week = 3
+        self.r.completed_weeks = 2
+        for cid in self.r.encounter_draw_pile[2:]:
+            self.g._move(cid, "encounter_discard_pile")
+        self.action("begin")
+        self.reload()
+        self.win_current_offer()
+        self.action("continue_week")
+        self.assertEqual((self.r.current_week, self.r.current_state), (4, State.ENCOUNTER_SELECTION))
+        self.assertEqual(self.g.encounter_difficulty_step(), 3)
 
     def test_exhausted_encounters_trigger_early_crises(self):
         for cid in self.r.encounter_draw_pile[:]:
@@ -539,6 +563,7 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.r.current_state, State.CRISIS_SELECTION)
         self.assertTrue(self.r.early_completion)
         self.assertEqual(self.r.completed_weeks, 0)
+        self.assertEqual(self.r.current_week, 4)
 
     def test_crisis_cost_and_failed_crisis_are_terminal(self):
         self.crisis("illness")
@@ -585,16 +610,16 @@ class EngineTest(unittest.TestCase):
         self.r.stress_cards_introduced = 4
         self.r.stress_cards_destroyed = 2
         b = self.crisis("body")
-        self.assertEqual(b.effective_difficulty, 12)
+        self.assertEqual((b.effective_difficulty, b.free_draw_limit), (8, 5))
         self.empty_player()
         self.action("draw_free_card")
         self.assertEqual(self.r.stress_cards_introduced, 5)
         self.assertEqual(b.stress_snapshot, 4)
-        self.assertEqual(b.effective_difficulty, 12)
-        self.assertEqual(self.g.crisis_preview(b.card_id)[:2], (12, b.free_draw_limit))
-        self.assertEqual(self.r.completed_weeks, 4)
+        self.assertEqual(b.effective_difficulty, 8)
+        self.assertEqual(self.g.crisis_preview(b.card_id)[:2], (8, b.free_draw_limit))
+        self.assertEqual(self.r.completed_weeks, 3)
 
-    def test_remaining_encounters_cap_and_zero(self):
+    def test_remaining_encounters_sum_red_targets_and_free_draws(self):
         for cid in self.r.encounter_draw_pile[:-1]:
             self.g._move(cid, "player_discard_pile")
         last = self.r.encounter_draw_pile[0]
@@ -604,6 +629,8 @@ class EngineTest(unittest.TestCase):
         self.g._move(last, "player_discard_pile")
         self.assertEqual(self.g.crisis_preview("delayed_pay:1")[:2], (0, 0))
         fresh = Engine(120)
+        self.assertEqual(fresh.crisis_preview("delayed_pay:1")[:2], (198, 70))
+        fresh.config.update(remaining_crisis_max_difficulty=16, remaining_crisis_max_free_draw=10)
         self.assertEqual(fresh.crisis_preview("delayed_pay:1")[:2], (16, 10))
         battle = self.crisis("delayed_pay")
         self.assertFalse(self.g.first_free_draw_required)
@@ -616,12 +643,13 @@ class EngineTest(unittest.TestCase):
         second = self.r.available_crises[0]
         self.r.current_money = 0
         self.draw_first("cook:1")
-        self.put("flash", "bogo")
+        self.put("flash", "bogo", "car", "trip", "urgent_ride", "weekend", "bbq", "phone")
         self.action("end_encounter")
         self.assertTrue(first.result["won"])
         self.action("continue_result")
         self.assertEqual(self.r.defeated_crises, [one])
         self.assertEqual(self.r.current_state, State.CRISIS_SELECTION)
+        self.assertEqual(self.r.current_week, 4)
         self.action("select_crisis", second)
         self.g.battle.effective_difficulty = 0
         if self.g.first_free_draw_required:
@@ -630,6 +658,7 @@ class EngineTest(unittest.TestCase):
         self.action("continue_result")
         self.assertTrue(self.r.is_victory)
         self.assertEqual(self.r.crises_defeated, 2)
+        self.assertEqual(self.r.current_week, 4)
         self.assertEqual(self.g.ending_tier, "ผู้รอดชีวิตในตำนาน")
 
     def reload(self):
@@ -673,7 +702,7 @@ class EngineTest(unittest.TestCase):
         content = load_content()
         victory = play(20261203, "easy", "deck_thinning", content)
         self.assertTrue(victory.run.is_victory)
-        self.assertEqual((victory.run.completed_weeks, victory.run.current_week, victory.run.crises_defeated), (4, 4, 2))
+        self.assertEqual((victory.run.completed_weeks, victory.run.current_week, victory.run.crises_defeated), (3, 4, 2))
         loss = play(20261201, "expert", "random", content)
         self.assertTrue(loss.run.is_game_over)
 

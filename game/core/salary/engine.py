@@ -57,6 +57,11 @@ class Engine(Effects):
     def profile(self):
         return self.profiles[self.run.difficulty_level]
 
+    @property
+    def encounter_weeks(self):
+        steps = self.config.get("encounter_difficulty_steps")
+        return len(steps) if steps else self.config["total_weeks"]
+
     def dispatch(self, command, *args):
         previous_state = self.run.current_state
         previous_money = self.run.current_money
@@ -170,7 +175,7 @@ class Engine(Effects):
 
     def _offer_encounters(self):
         run = self.run
-        if run.completed_weeks >= self.config["total_weeks"]:
+        if run.completed_weeks >= self.encounter_weeks:
             self._offer_crises()
             return
         if not run.encounter_draw_pile and run.encounter_discard_pile:
@@ -233,6 +238,8 @@ class Engine(Effects):
         self._state(State.PLAYER_ACTION)
 
     def _offer_crises(self):
+        if self.encounter_weeks < self.config["total_weeks"]:
+            self.run.current_week = self.config["total_weeks"]
         if len(self.run.defeated_crises) >= self.config["required_crisis_count"]:
             self._state(State.VICTORY)
             self._event("GAME_WON", money=self.run.current_money, score=self.score)
@@ -254,10 +261,13 @@ class Engine(Effects):
         rule = next(iter(card.effects), None)
         if rule and rule.id == "REMAINING_ENCOUNTERS":
             remaining = self.run.encounter_draw_pile + self.run.encounter_discard_pile + self.run.encounter_offer
-            difficulty = sum(difficulty_for(self.definition(other), self.config["total_weeks"]) for other in remaining)
+            steps = self.config.get("encounter_difficulty_steps")
+            final_step = steps[-1] if steps else self.encounter_weeks
+            difficulty = sum(difficulty_for(self.definition(other), final_step) for other in remaining)
             free_draw = sum(self.definition(other).free_draw for other in remaining)
-            difficulty = min(difficulty + self.profile["crisis_modifier"], self.config["remaining_crisis_max_difficulty"])
-            free_draw = min(free_draw, self.config["remaining_crisis_max_free_draw"])
+            difficulty += self.profile["crisis_modifier"]
+            difficulty = min(difficulty, self.config.get("remaining_crisis_max_difficulty", difficulty))
+            free_draw = min(free_draw, self.config.get("remaining_crisis_max_free_draw", free_draw))
             return max(0, difficulty), free_draw, rule
         elif rule and rule.id == "STRESS_SCALING":
             difficulty += self.run.stress_cards_introduced * rule.amount
@@ -652,11 +662,12 @@ class Engine(Effects):
     def score(self):
         run = self.run
         score = self.config["score"]
+        boss_week_completed = run.is_victory and self.encounter_weeks < self.config["total_weeks"]
         return (
             run.current_money // self.config["money_per_point"] * score["money"]
             + run.encounters_won * score["encounter"]
             + run.crises_defeated * score["crisis"]
-            + run.completed_weeks * score["week"]
+            + (run.completed_weeks + boss_week_completed) * score["week"]
             + run.stress_cards_destroyed * score["stress_destroyed"]
             + self.retained_stress * score["stress_retained"]
         )

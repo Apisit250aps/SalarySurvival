@@ -13,40 +13,44 @@ init python:
             draw = salary_cash(settings["paid_draw_cost"])
             income = salary_cash(cards["side_job"].effects[0].amount)
             self.steps = (
-                SalaryTutorialStep("salary_offer_0", ("select_encounter", "forgot:1"), "เลือกเรื่อง",
-                    "แตะภาพ «ลืมเอาข้าวกล่อง» เทียบเป้ากับสิทธิ์ฟรีก่อนเลือก"),
+                SalaryTutorialStep("salary_offer_0", ("preview_encounter", "forgot:1"), "เลือกเรื่อง",
+                    "แตะ «ลืมเอาข้าวกล่อง» แล้วดูเป้ากับสิทธิ์ฟรี"),
+                SalaryTutorialStep("salary_ui_confirm_offer", ("select_encounter", "forgot:1"), "ยืนยันเรื่อง",
+                    "เลือกแล้ว กดรับมือเรื่องนี้"),
                 SalaryTutorialStep("salary_ui_draw_free", ("draw_free_card",), "ใช้ชีวิตต่อ",
                     "กด «ใช้ชีวิตต่อ» เพื่อพบสิ่งใหม่ แม้เป้าเป็น 0 ให้ใช้สิทธิ์ฟรีก่อน"),
                 SalaryTutorialStep("salary_hand_side_job:1", ("inspect_card", "side_job:1"), "เปิดดูผล",
                     "แตะใบที่เพิ่งลงบนโต๊ะเพื่ออ่านผลและดูว่ามีทักษะให้ใช้ไหม"),
                 SalaryTutorialStep("salary_ui_use_card", ("activate_effect", "side_job:1"), "ใช้ทักษะ",
-                    "กด «ใช้ทักษะ» เพื่อรับ {} ทักษะนี้ใช้ได้ครั้งเดียวต่อเรื่อง".format(income)),
+                    "กด «ใช้ทักษะ» รับ {} ใช้ได้ครั้งเดียวต่อเรื่อง".format(income)),
                 SalaryTutorialStep("salary_ui_end", ("end_encounter",), "สรุปเรื่อง",
-                    "ซ้ายมือแสดง 0 / 0 ถึงเป้าแล้ว กด «สรุปเรื่อง»"),
+                    "ซ้ายมือแสดง 0 / 0 ถึงเป้าแล้ว กด «สรุปเรื่อง» แล้วตรวจผลก่อนยืนยัน"),
                 SalaryTutorialStep("salary_ui_continue_result", ("continue_result",), "ไปต่อ",
                     "ทักษะใหม่จะพักไว้และอาจพบอีกเมื่อเริ่มรอบกิจวัตรใหม่"),
-                SalaryTutorialStep("salary_offer_0", ("select_encounter", "latte:1"), "ลองเรื่องถัดไป",
-                    "แตะภาพ «กาแฟแก้วละร้อย» รอบนี้ต้องการ 1 แต้ม"),
+                SalaryTutorialStep("salary_offer_0", ("preview_encounter", "latte:1"), "เลือกเรื่องถัดไป",
+                    "แตะ «กาแฟแก้วละร้อย» รอบนี้ต้องการ 1 แต้ม"),
+                SalaryTutorialStep("salary_ui_confirm_offer", ("select_encounter", "latte:1"), "เริ่มรับมือ",
+                    "กดรับมือเรื่องนี้ เพื่อเริ่มใช้สิทธิ์ฟรี"),
                 SalaryTutorialStep("salary_ui_draw_free", ("draw_free_card",), "ใช้สิทธิ์ฟรี",
                     "ใช้ชีวิตต่อเพื่อดูสิ่งที่มีผลกับเรื่องนี้"),
                 SalaryTutorialStep("salary_hand_coffee:1", ("inspect_card", "coffee:1"), "อ่านผลติดลบ",
                     "แตะ «ติดกาแฟ» ในช่องถ่วง เพื่อดูว่าพลังลดลงเท่าไร"),
-                SalaryTutorialStep("salary_tutorial_close_card", ("close_card",), "ผลติดลบ",
+                SalaryTutorialStep("salary_ui_close_card", ("close_card",), "ผลติดลบ",
                     "«ติดกาแฟ» ทำให้พลังลด กด «ปิดรายละเอียด» เพื่อกลับไปดูโต๊ะ"),
                 SalaryTutorialStep("salary_ui_draw_free", ("draw_free_card",), "ใช้ฟรีอีกครั้ง",
                     "ดูป้ายฟรีข้างปุ่ม «ใช้ชีวิตต่อ»"),
                 SalaryTutorialStep("salary_hand_routine:1", ("inspect_card", "routine:1"), "อ่านผลคงเดิม",
                     "แตะ «ใช้ชีวิตตามปกติ» ในช่องคงเดิม"),
-                SalaryTutorialStep("salary_tutorial_close_card", ("close_card",), "ผลคงเดิม",
+                SalaryTutorialStep("salary_ui_close_card", ("close_card",), "ผลคงเดิม",
                     "«ใช้ชีวิตตามปกติ» มีค่า 0 กดปิดรายละเอียดแล้วดูพลังรวม"),
                 SalaryTutorialStep("salary_ui_draw_paid", ("draw_paid_card",), "ดูราคาก่อนกด",
                     "สิทธิ์ฟรีหมดแล้ว ใช้ชีวิตต่อครั้งนี้จ่าย {}".format(draw)),
                 SalaryTutorialStep("salary_hand_lunchbox:1", ("inspect_card", "lunchbox:1"), "อ่านผลบวก",
                     "แตะ «พกข้าวกล่อง» ในช่องช่วย แล้วดูพลังที่เพิ่มขึ้น"),
-                SalaryTutorialStep("salary_tutorial_close_card", ("close_card",), "ผลบวก",
+                SalaryTutorialStep("salary_ui_close_card", ("close_card",), "ผลบวก",
                     "«พกข้าวกล่อง» เพิ่มพลัง กดปิดรายละเอียดเพื่อดูยอดเมื่อปิดเรื่อง"),
                 SalaryTutorialStep("salary_ui_end", ("end_encounter",), "ปิดเรื่อง",
-                    "รอบนี้ขาด 1 แต้ม กดปิดเรื่องแล้วจ่าย {}".format(point)),
+                    "รอบนี้ขาด 1 แต้ม กด «ปิดเรื่อง» แล้วตรวจยอด {} ก่อนยืนยัน".format(point)),
                 SalaryTutorialStep("salary_hand_coffee:1", ("select_removal_card", "coffee:1"), "ปรับกิจวัตร",
                     "แตะภาพ «ติดกาแฟ» ในหน้าสรุป เพื่อเลือกเลิกนิสัยนี้"),
                 SalaryTutorialStep("salary_ui_confirm_removal", ("confirm_removal",), "เลิกถาวร",
@@ -81,7 +85,7 @@ init python:
             elif command == "close_card":
                 self.preview = None
                 salary_cue("ui-click", "salary_ui")
-            else:
+            elif command != "preview_encounter":
                 result = self.game.dispatch(command, *args)
                 if not result.success:
                     renpy.notify(result.message)
@@ -92,11 +96,11 @@ init python:
             self.step_index += 1
 
     class SalaryTutorialSpotlight(renpy.Displayable):
-        def __init__(self, target, child):
+        def __init__(self, target, preview_open, child):
             super().__init__()
             self.child = child
             self.target = target
-            self.shade = Solid("#07101abd")
+            self.shade = Solid("#07101a52" if preview_open else "#07101aa5")
             self.outline = Solid("#ffe48e")
 
         def visit(self):
@@ -146,15 +150,16 @@ screen salary_tutorial():
     tag menu
     modal True
     default guide = SalaryTutorial(salary_content)
+    default offer_pick = None
     $ step = guide.step
     $ leave = ShowMenu("main_menu") if main_menu else Return()
     key "game_menu" action leave
 
     fixed:
-        at partial(SalaryTutorialSpotlight, step.target if step else None)
-        use salary_board(guide.game, guide)
+        at partial(SalaryTutorialSpotlight, step.target if step else None, bool(guide.preview))
+        use salary_board(guide.game, guide, offer_pick=offer_pick)
         if guide.preview:
-            add Solid("#070f1b90")
+            add Solid("#070f1bd0")
             use salary_card_preview(guide.game, *guide.preview, guide=guide)
 
     if step:
@@ -162,20 +167,21 @@ screen salary_tutorial():
             style "salary_tutorial_leave"
             xpos 1856
             xanchor 1.0
-            ypos 44
+            ypos 130
             action leave
         $ choosing = guide.game.run.current_state == State.ENCOUNTER_SELECTION
         $ resolving = guide.game.run.current_state in (State.ENCOUNTER_CLEANUP, State.CARD_REMOVAL_SELECTION)
+        $ small_preview = guide.preview and renpy.variant("small")
         frame:
             style "salary_tutorial_panel"
-            xpos (64 if choosing or resolving else 1340 if guide.preview else 514)
-            ypos (302 if choosing else 490 if resolving else 270 if guide.preview else 310)
-            xsize (414 if choosing else 560 if resolving else 516 if guide.preview else 670)
+            xpos (42 if choosing else 64 if resolving else 1524 if small_preview else 1340 if guide.preview else 514)
+            ypos (260 if choosing else 490 if resolving else 270 if guide.preview else 310)
+            xsize (250 if choosing else 560 if resolving else 332 if small_preview else 516 if guide.preview else 670)
             vbox:
                 spacing 10
-                text ("วิธีเล่น  ·  ขั้นที่ {} / {}".format(guide.step_index + 1, len(guide.steps))) style "salary_label"
+                text ("ขั้นที่ {} / {}".format(guide.step_index + 1, len(guide.steps))) style "salary_label"
                 text step.title style "salary_heading" language "anywhere"
-                text step.explanation style "salary_tutorial_body"
+                text step.explanation style "salary_tutorial_body" size (25 if choosing or small_preview else 27)
     else:
         use salary_tutorial_complete(guide, leave)
 

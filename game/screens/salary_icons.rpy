@@ -24,8 +24,8 @@ screen salary_icon_button(icon, label, operation):
         id ("salary_ui_" + icon)
         style "salary_icon_control"
         action operation
-        alternate Notify(label)
-        tooltip label
+        alternate (Notify(label) if operation is not None else None)
+        tooltip (label if operation is not None else None)
         alt label
         add salary_icon(icon, 32, "#241e27") align (.5, .5)
 

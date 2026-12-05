@@ -18,13 +18,15 @@
 
 ### บิลด์เว็บ
 
-ใน Ren’Py Launcher เลือก **Web (Beta) → Build and Open in Browser** หรือรันคำสั่งนี้จากรากโปรเจกต์
+รันคำสั่งนี้จากรากโปรเจกต์เพื่อบิลด์ Web พร้อมแถบโหลดของ Salary Survivor ถ้า SDK อยู่ที่อื่นให้ระบุ `--sdk` ตามด้วยพาธไปยังโฟลเดอร์ SDK
 
 ```sh
-../renpy.sh ../launcher web_build "$PWD" --destination ../SalarySurvival-web --launch
+python3 game/core/scripts/build_web.py --destination ../SalarySurvival-web
 ```
 
-บิลด์เว็บใช้ [ภาพกำลังโหลดของ Salary Survivor](web-presplash.webp) จากรากโปรเจกต์ ภาพนี้ใช้ไอคอน ภาพชื่อเกม และฟอนต์ Itim จากฉากเปิดของเกม เบราว์เซอร์ซ่อนภาพเมื่อ Ren’Py วาดเฟรมแรกเสร็จ
+สคริปต์เรียก Web build ของ Ren’Py แล้วใส่ [ธีมแถบโหลด](game/core/scripts/web_loading.css) ลงใน HTML และแพ็กใหม่เป็น `../SalarySurvival-web.zip` แถบใช้ความคืบหน้าที่ Ren’Py รายงานและวางใต้ข้อความใน [ภาพกำลังโหลดของเกม](web-presplash.webp) เบราว์เซอร์ซ่อนชุดโหลดเมื่อ Ren’Py วาดเฟรมแรกเสร็จ การกด Build ใน Launcher โดยตรงจะใช้แถบมาตรฐานของ SDK
+
+เปิดบิลด์ในเบราว์เซอร์ด้วย `python3 -m http.server --bind 127.0.0.1 --directory ../SalarySurvival-web 8042` แล้วเข้า `http://127.0.0.1:8042/`
 
 ## เวอร์ชันและชื่อเกม
 

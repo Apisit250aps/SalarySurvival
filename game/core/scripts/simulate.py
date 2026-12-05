@@ -330,8 +330,9 @@ def simulate_batch(args, content, store, model, batch_id, notify):
         total_activity = defaultdict(Counter)
         for counts in activity.values():
             combine_stats(total_activity, counts)
+        games = [game for samples in by_strategy.values() for game in samples]
         level_result = {
-            "overall": performance_summary([game for samples in by_strategy.values() for game in samples], total_activity),
+            "overall": performance_summary(games, total_activity),
             "strategies": {
                 name: performance_summary(samples, activity[name]) for name, samples in by_strategy.items()
             },
@@ -347,7 +348,7 @@ def simulate_batch(args, content, store, model, batch_id, notify):
                 "neither": pairs.count((False, False)),
             }
         if args.plots:
-            level_result["milestones"] = milestone_statistics(by_strategy, content[0]["total_weeks"])
+            level_result["milestones"] = milestone_statistics(by_strategy, games[0].encounter_weeks)
         output["results"][level] = level_result
     if evaluation_seeds:
         output["holdout_seeds"] = evaluation_seeds

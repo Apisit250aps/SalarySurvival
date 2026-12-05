@@ -24,7 +24,6 @@
     "crisis_modifier": 0,
     "encounter_modifiers": [
       0,
-      0,
       1,
       1
     ]
@@ -36,7 +35,6 @@
     "crisis_modifier": 2,
     "encounter_modifiers": [
       0,
-      1,
       1,
       1
     ]

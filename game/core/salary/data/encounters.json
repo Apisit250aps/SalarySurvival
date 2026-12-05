@@ -10,7 +10,7 @@
       8
     ],
     "reward_name": "ศิลปะการปฏิเสธ",
-    "base_power": 3,
+    "base_power": 2,
     "effects": [
       [
         "DESTROY_CARD",
@@ -45,7 +45,7 @@
       11
     ],
     "reward_name": "เบอร์ช่างข้างทาง",
-    "base_power": 1,
+    "base_power": 3,
     "effects": [
       [
         "MOVE_TO_BOTTOM",
@@ -65,7 +65,7 @@
       3
     ],
     "reward_name": "เงินโอที",
-    "base_power": 1,
+    "base_power": 0,
     "effects": [
       [
         "GAIN_MONEY",
@@ -85,7 +85,7 @@
       3
     ],
     "reward_name": "วางแผนเผื่อฝน",
-    "base_power": 2,
+    "base_power": 0,
     "effects": [],
     "artwork_path": "images/cards/encounters/rain.webp"
   },
@@ -100,7 +100,7 @@
       3
     ],
     "reward_name": "เมนูสำรอง",
-    "base_power": 2,
+    "base_power": 0,
     "effects": [
       [
         "DRAW_CARDS",
@@ -140,7 +140,7 @@
       8
     ],
     "reward_name": "หารของขวัญ",
-    "base_power": 1,
+    "base_power": 2,
     "effects": [
       [
         "COPY_EFFECT",
@@ -160,7 +160,7 @@
       3
     ],
     "reward_name": "เค้กแบ่งกัน",
-    "base_power": 2,
+    "base_power": 0,
     "effects": [
       [
         "DOUBLE_POWER",
@@ -180,7 +180,7 @@
       11
     ],
     "reward_name": "ตั้งงบทริป",
-    "base_power": 0,
+    "base_power": 3,
     "effects": [
       [
         "REDUCE_DIFFICULTY_STEP",
@@ -255,7 +255,7 @@
       6
     ],
     "reward_name": "ล้างรายการสมาชิก",
-    "base_power": 0,
+    "base_power": 1,
     "effects": [
       [
         "DESTROY_CARD",
@@ -275,7 +275,7 @@
       8
     ],
     "reward_name": "เผื่อเวลา",
-    "base_power": 0,
+    "base_power": 2,
     "effects": [
       [
         "DRAW_CARDS",
@@ -315,7 +315,7 @@
       8
     ],
     "reward_name": "ซื้อแบบเติม",
-    "base_power": 0,
+    "base_power": 2,
     "effects": [
       [
         "GAIN_MONEY",
@@ -335,7 +335,7 @@
       6
     ],
     "reward_name": "แชร์ทางกลับบ้าน",
-    "base_power": 0,
+    "base_power": 1,
     "effects": [
       [
         "COPY_EFFECT",
@@ -355,7 +355,7 @@
       6
     ],
     "reward_name": "เทียบราคาก่อนซื้อ",
-    "base_power": 2,
+    "base_power": 1,
     "effects": [
       [
         "SORT_TOP_CARDS",
@@ -375,7 +375,7 @@
       8
     ],
     "reward_name": "ตั้งขอบเขต",
-    "base_power": 0,
+    "base_power": 2,
     "effects": [
       [
         "MOVE_TO_BOTTOM",
@@ -395,7 +395,7 @@
       6
     ],
     "reward_name": "เดินไปรับเอง",
-    "base_power": 0,
+    "base_power": 1,
     "effects": [
       [
         "GAIN_MONEY",
@@ -415,7 +415,7 @@
       3
     ],
     "reward_name": "แยกบิล",
-    "base_power": 1,
+    "base_power": 0,
     "effects": [
       [
         "DOUBLE_POWER",
@@ -435,7 +435,7 @@
       3
     ],
     "reward_name": "ตั้งสติก่อนจ่าย",
-    "base_power": 3,
+    "base_power": 0,
     "effects": [
       [
         "DRAW_CARDS",
@@ -455,7 +455,7 @@
       3
     ],
     "reward_name": "เดินเล่นไม่ติดถุง",
-    "base_power": 3,
+    "base_power": 0,
     "effects": [
       [
         "EXCHANGE_CARD",
@@ -495,7 +495,7 @@
       3
     ],
     "reward_name": "เช็กรายการสั่งซื้อ",
-    "base_power": 3,
+    "base_power": 0,
     "effects": [
       [
         "SORT_TOP_CARDS",
@@ -515,7 +515,7 @@
       11
     ],
     "reward_name": "รู้ทางลัดกลับบ้าน",
-    "base_power": 0,
+    "base_power": 3,
     "effects": [
       [
         "DRAW_CARDS",
@@ -555,7 +555,7 @@
       11
     ],
     "reward_name": "เก็บค่าทำงานวันหยุด",
-    "base_power": 2,
+    "base_power": 3,
     "effects": [
       [
         "GAIN_MONEY",

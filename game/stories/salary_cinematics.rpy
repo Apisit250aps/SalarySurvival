@@ -71,8 +71,20 @@ define SALARY_PAYDAY_STATEMENT = (
     ("ค่าผ่อนรถ", -7000),
     ("บัตรเครดิต", -4500),
     ("ค่าน้ำ ค่าไฟ อินเทอร์เน็ต", -1500),
-    ("หนี้เดือนที่แล้ว", -2500),
+    ("PayLater", -2500),
 )
+
+init python:
+    def salary_payday_statement(opening_budget):
+        before_debt = sum(amount for _, amount in SALARY_PAYDAY_STATEMENT[:-1])
+        debt_label, usual_debt = SALARY_PAYDAY_STATEMENT[-1]
+        if opening_budget < before_debt:
+            return SALARY_PAYDAY_STATEMENT[:-1] + ((debt_label, opening_budget - before_debt),)
+
+        # Keep the final entry a debit if a custom budget exceeds the usual balance before debt.
+        salary_label, usual_salary = SALARY_PAYDAY_STATEMENT[0]
+        salary = usual_salary + opening_budget - (before_debt + usual_debt)
+        return ((salary_label, salary),) + SALARY_PAYDAY_STATEMENT[1:]
 
 transform salary_transaction_enter:
     alpha 0.0
@@ -82,9 +94,9 @@ transform salary_transaction_enter:
 screen salary_phone():
     on "show" action Function(salary_start_payday_audio)
     default step = 0
-    $ last_step = len(SALARY_PAYDAY_STATEMENT) - 1
-    $ balance = sum(amount for name, amount in SALARY_PAYDAY_STATEMENT[:step+1])
-    $ budget_adjustment = salary_game.run.current_money - balance if step == last_step else 0
+    $ statement = salary_payday_statement(salary_game.run.current_money)
+    $ last_step = len(statement) - 1
+    $ balance = sum(amount for _, amount in statement[:step+1])
     $ room_art = salary_asset("images/backgrounds/rental-room.webp")
 
     add Solid("#122031")
@@ -107,9 +119,9 @@ screen salary_phone():
                 text "บัญชีเงินเดือน" style "salary_heading" size 38
                 null height 18
                 text "ยอดคงเหลือ" style "salary_muted"
-                text ("฿{:,}".format(balance)) style "salary_title" size 69
+                text ("฿{:,}".format(balance)) id "salary_ui_payday_balance" style "salary_title" size 69
                 null height 10
-                for index, (name, amount) in enumerate(SALARY_PAYDAY_STATEMENT):
+                for index, (name, amount) in enumerate(statement):
                     if index <= step:
                         frame:
                             background salary_card_corner(8, "#27383c" if index == step else "#1c242e")
@@ -119,18 +131,14 @@ screen salary_phone():
                             at salary_transaction_enter
                             fixed:
                                 text name style "salary_body" size 23 yalign .5
-                                text ("{:+,}".format(amount)) style "salary_body" size 23 xalign 1.0 yalign .5 color ("#a2e8bd" if amount > 0 else "#ffb4a5")
+                                text ("{:+,}".format(amount)) id ("salary_ui_payday_amount_{}".format(index)) style "salary_body" size 23 xalign 1.0 yalign .5 color ("#a2e8bd" if amount > 0 else "#ffb4a5")
                 if step == last_step:
                     frame:
                         id "salary_ui_payday_budget"
                         background salary_card_corner(8, "#253932")
                         xfill True
                         padding (12, 8)
-                        vbox:
-                            xfill True
-                            if budget_adjustment:
-                                text ("ปรับงบตามระดับ  {:+,} บาท".format(budget_adjustment)) style "salary_body" size 22
-                            text ("งบเริ่มเล่น  {}".format(salary_cash(salary_game.run.current_money))) style "salary_body" size 27 color "#a4e8c0"
+                        text ("งบเริ่มเล่น  {}".format(salary_cash(balance))) style "salary_body" size 27 color "#a4e8c0"
             if step < last_step:
                 textbutton "ข้ามไปยอดคงเหลือ":
                     style "salary_button"

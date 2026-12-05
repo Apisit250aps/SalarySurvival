@@ -445,7 +445,7 @@ screen salary_card_preview(g, cid, cause, guide=None, collection=None):
     $ usable = not inspecting_deck and g.can_activate(cid)
     $ power = d.base_power if inspecting_deck else g.effective_card_power(cid)
     $ held = g.run.cards[cid]
-    $ small = renpy.variant("small") and guide is None
+    $ small = renpy.variant("small")
     $ width = 1000 if small else 618
     $ body_size = 32 if small else 24
     frame:
@@ -477,18 +477,15 @@ screen salary_card_preview(g, cid, cause, guide=None, collection=None):
             elif not active and d.effects:
                 text "ผลนี้ทำงานอัตโนมัติ" style "salary_card_note" size 22
             elif d.flavor_text:
-                text d.flavor_text style "salary_card_note" size 22 xmaximum 618 language "anywhere"
+                text d.flavor_text style "salary_card_note" size 22 xmaximum width language "anywhere"
             hbox:
                 xalign 1.0
                 spacing 10
-                if guide is None:
-                    textbutton "ปิดรายละเอียด":
-                        id ("salary_ui_close_deck_card" if inspecting_deck else "salary_ui_close_card")
-                        style "salary_button"
-                        yminimum (96 if small else 56)
-                        action Hide("salary_card_dialog")
-                elif not usable:
-                    textbutton "ปิดรายละเอียด" id "salary_tutorial_close_card" style "salary_primary" action guide.action("close_card")
+                textbutton "ปิดรายละเอียด":
+                    id ("salary_ui_close_deck_card" if inspecting_deck else "salary_ui_close_card")
+                    style "salary_button"
+                    yminimum (96 if small else 56)
+                    action (guide.action("close_card") if guide else Hide("salary_card_dialog"))
                 if usable:
                     use salary_labeled_button("reward", "ใช้ทักษะ", salary_button("activate_effect", cid, dismiss_card=True, guide=guide),
                         "salary_ui_use_card", "salary_primary", sound=None, touch_target=True)

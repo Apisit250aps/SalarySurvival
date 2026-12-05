@@ -5,6 +5,7 @@
 # +/- type path
 - image game/gui/**
 - image game/images/gui/folder/**
+- image game/images/gui/hud/**
 - image game/images/gui/calendar/event-calendar-*.png
 + image game/**
 - music game/audio/sfx/**

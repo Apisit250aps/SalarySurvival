@@ -114,6 +114,6 @@ def save_chart(path, difficulty, statistics, *, paired, ceiling):
     band = " Shading shows the middle 50%." if show_band else ""
     figure.text(.105, .065, "Cash shows the median among runs reaching each milestone." + band,
                 fontsize=9, color="#4d6174")
-    figure.text(.105, .035, "Progression uses every run as the denominator. A crisis can start before Week 4 is complete.",
+    figure.text(.105, .035, "Progression counts all runs. The crisis can begin early if all encounters are resolved.",
                 fontsize=9, color="#4d6174")
     figure.savefig(path)

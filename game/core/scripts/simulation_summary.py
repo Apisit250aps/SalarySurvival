@@ -290,12 +290,16 @@ def _overview(summary, path):
     cash_axis.legend(frameon=False, ncols=4, loc="upper center", bbox_to_anchor=(.5, -.15), prop=thai)
 
     _axis(reach_axis, "สัดส่วนเกมที่ไปถึงแต่ละช่วง", thai)
-    milestones = ("week1", "week2", "week3", "week4", "crisis", "victory")
+    legacy = any("week4" in row.reach for row in data)
+    week_markers = [("week1", "สัปดาห์ 1"), ("week2", "2"), ("week3", "3")]
+    if legacy:
+        week_markers.append(("week4", "4"))
+    milestones = week_markers + [("crisis", "วิกฤต" if legacy else "4 · วิกฤต"), ("victory", "ชนะ")]
     for index, (level, row) in enumerate(zip(labels, data, strict=True)):
-        points = [row.reach.get(key, float("nan")) / row.runs for key in milestones]
+        points = [row.reach.get(key, float("nan")) / row.runs for key, _ in milestones]
         reach_axis.plot(range(len(milestones)), points, color=PALETTE[index], marker=("o", "s", "D", "^")[index],
                         linestyle=("-", "--", "-.", ":")[index], linewidth=2, label=level)
-    reach_axis.set_xticks(range(len(milestones)), ["สัปดาห์ 1", "2", "3", "4", "วิกฤต", "ชนะ"], fontproperties=thai)
+    reach_axis.set_xticks(range(len(milestones)), [label for _, label in milestones], fontproperties=thai)
     reach_axis.set_ylim(-.06, 1.06)
     reach_axis.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     reach_axis.legend(frameon=False, loc="best", ncols=2, fontsize=9)
@@ -303,7 +307,7 @@ def _overview(summary, path):
     _top_bars(spend_axis, "เงินจ่ายตามสาเหตุ", summary.activity.get("spent_by_reason", {}), {},
               thai, labels=SPEND_LABELS, unit="บาท")
     training = summary.training
-    note = "สัปดาห์นับเกมที่ผ่านช่วงนั้น วิกฤตอาจเริ่มก่อนครบสัปดาห์ 4"
+    note = "สัปดาห์นับเกมที่ผ่านช่วงนั้น ผู้เล่นอาจไปถึงวิกฤตได้ก่อนเมื่ออุปสรรคหมด"
     if training.get("status") == "trained":
         note += f"   ·   train {training['episodes']:,} เกม / {training['decisions']:,} การตัดสินใจ"
     figure.text(.06, .023, note, fontproperties=thai, fontsize=12, color=MUTED)

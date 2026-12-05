@@ -96,7 +96,7 @@ def performance_summary(games, activity):
         "crisis_passes": activity["crises_defeated"].total(),
         "endings": Counter(game.ending_tier for game in games if game.run.is_victory),
         "weeks_completed": {week: sum(run.completed_weeks >= week for run in runs)
-                            for week in range(1, games[0].config["total_weeks"] + 1)},
+                            for week in range(1, games[0].encounter_weeks + 1)},
         "average_deck_size": mean(len(game.owned_cards) for game in games),
         "average_stress_count": mean(game.retained_stress for game in games),
         "failure_reasons": Counter(run.failure_reason for run in runs if run.is_game_over),

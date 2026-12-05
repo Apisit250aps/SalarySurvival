@@ -1,0 +1,43 @@
+body:has(#presplash) #canvas {
+  background: #13293a;
+}
+
+#statusDiv:has(#statusProgress[style*="display: block"]) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: min(72vw, 62vh, 30rem);
+  /* Follow the caption on the 16:10 presplash as it scales to fit the viewport. */
+  top: calc(50% + min(26.5vw, 42.5vh));
+  padding: 0;
+  background: none;
+}
+
+#statusDiv:has(#statusProgress[style*="display: block"]) #statusTextDiv {
+  display: none;
+}
+
+#statusProgress {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  height: clamp(10px, 2.8vh, 17px);
+  margin: 0;
+  overflow: hidden;
+  border: 2px solid #ffe8bc;
+  border-radius: 999px;
+  background: #294440;
+}
+
+#statusProgress::-webkit-progress-bar {
+  background: #294440;
+}
+
+#statusProgress::-webkit-progress-value {
+  border-radius: 999px;
+  background: #7fcdbb;
+}
+
+#statusProgress::-moz-progress-bar {
+  border-radius: 999px;
+  background: #7fcdbb;
+}

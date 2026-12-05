@@ -378,11 +378,11 @@ screen help():
                 text meaning style "salary_folder_note" xmaximum 800
 
 
-screen confirm(message, yes_action, no_action):
+screen confirm(message, yes_action, no_action, copy=None, confirm_style="salary_folder_danger"):
     modal True
     zorder 200
     add Solid("#13241dbd")
-    $ title, detail, accept, cancel = salary_confirmation_copy(message)
+    $ title, detail, accept, cancel = copy if copy is not None else salary_confirmation_copy(message)
     $ file_data = salary_confirmation_slot(yes_action)
     frame:
         background salary_folder_paper()
@@ -419,7 +419,7 @@ screen confirm(message, yes_action, no_action):
                     action no_action
                 textbutton accept:
                     id "salary_folder_confirm_accept"
-                    style "salary_folder_danger"
+                    style confirm_style
                     action yes_action
     key "game_menu" action no_action
 

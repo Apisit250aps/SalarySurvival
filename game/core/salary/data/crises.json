@@ -4,9 +4,9 @@
     "name": "ป่วยก่อนเงินเดือนออก",
     "description": "ร่างกายเลือกป่วยในวันที่เงินเก็บใกล้หมด",
     "difficulties": [
-      9
+      16
     ],
-    "free_draw": 6,
+    "free_draw": 7,
     "effects": [
       [
         "DOUBLE_DRAW_COST",
@@ -20,9 +20,9 @@
     "name": "โทรศัพท์มือถือพัง",
     "description": "ครึ่งจอไม่ติด งานทั้งกองยังต้องส่ง",
     "difficulties": [
-      8
+      22
     ],
-    "free_draw": 8,
+    "free_draw": 9,
     "effects": [
       [
         "HALF_CARDS_COUNT",
@@ -36,9 +36,9 @@
     "name": "งานด่วนก่อนเลิกงาน",
     "description": "ทุกอย่างที่เคยฝึกมีโอกาสได้ใช้พร้อมกัน",
     "difficulties": [
-      17
+      52
     ],
-    "free_draw": 6,
+    "free_draw": 10,
     "effects": [
       [
         "POWER_PER_ACTIVE_CARD",
@@ -68,9 +68,9 @@
     "name": "ร่างกายเริ่มประท้วง",
     "description": "กาแฟทุกแก้วที่ยืมแรงไว้เริ่มส่งใบแจ้งหนี้",
     "difficulties": [
-      4
+      0
     ],
-    "free_draw": 9,
+    "free_draw": 5,
     "effects": [
       [
         "STRESS_SCALING",
@@ -84,9 +84,9 @@
     "name": "เจ้าของห้องทวงค่ามัดจำ",
     "description": "เสียงเคาะประตูดังขึ้นก่อนเสียงเงินเดือนเข้า",
     "difficulties": [
-      10
+      25
     ],
-    "free_draw": 6,
+    "free_draw": 7,
     "effects": [],
     "artwork_path": "images/cards/crises/rent.webp"
   },
@@ -95,7 +95,7 @@
     "name": "ตู้เย็นหยุดทำงาน",
     "description": "ของที่ซื้อตุนไว้เริ่มละลายพร้อมแผนประหยัด",
     "difficulties": [
-      9
+      20
     ],
     "free_draw": 6,
     "effects": [],
@@ -106,9 +106,9 @@
     "name": "ที่บ้านมีเรื่องด่วน",
     "description": "สายจากบ้านมาตอนที่คุณเพิ่งดูยอดคงเหลือ",
     "difficulties": [
-      11
+      35
     ],
-    "free_draw": 7,
+    "free_draw": 9,
     "effects": [],
     "artwork_path": "images/cards/crises/family.webp"
   },
@@ -117,9 +117,9 @@
     "name": "ไฟดับจนงานหาย",
     "description": "งานที่ยังไม่ได้กดเซฟเหลือเพียงหน้าจอสีดำ",
     "difficulties": [
-      11
+      40
     ],
-    "free_draw": 7,
+    "free_draw": 10,
     "effects": [],
     "artwork_path": "images/cards/crises/blackout.webp"
   },
@@ -128,9 +128,9 @@
     "name": "เบิกค่าใช้จ่ายไม่ทัน",
     "description": "ใบเสร็จถูกตีกลับพร้อมคำว่า แก้แล้วส่งใหม่",
     "difficulties": [
-      10
+      30
     ],
-    "free_draw": 7,
+    "free_draw": 8,
     "effects": [],
     "artwork_path": "images/cards/crises/delivery_error.webp"
   }
