@@ -140,6 +140,58 @@ testsuite salary:
         assert eval (salary_popup == "active" and len(salary_game.live_cards) == 1)
         assert id "salary_deck_grid_active"
 
+    testcase folder_save_overwrite_and_load:
+        click id "salary_ui_save"
+        pause until screen "save"
+        assert id "salary_folder_paper"
+        run FilePage(23801)
+        assert eval not FileLoadable(1)
+        click id "salary_folder_slot_1"
+        assert eval (FileJson(1, "salary_run")["money"] == 3000)
+        click id "salary_folder_slot_1"
+        pause until screen "confirm"
+        assert id "salary_folder_confirm_cancel"
+        keysym "K_ESCAPE"
+        pause until not screen "confirm"
+        assert id "salary_folder_slot_1"
+        click id "salary_folder_slot_1"
+        pause until screen "confirm"
+        assert id "salary_folder_confirm_record"
+        click id "salary_folder_confirm_accept"
+        pause until not screen "confirm"
+        assert eval (FileJson(1, "salary_run")["difficulty"] == "มนุษย์เงินเดือน")
+        click id "salary_folder_nav_load"
+        pause until screen "load"
+        click id "salary_folder_slot_1"
+        pause until screen "confirm"
+        click id "salary_folder_confirm_accept"
+        pause until screen "salary_table"
+        assert eval (salary_game.run.current_money == 3000 and salary_game.run.current_week == 1)
+        run FileDelete(1, confirm=False)
+        run FilePage(1)
+
+    testcase folder_settings_use_live_preferences:
+        click id "salary_ui_settings"
+        pause until screen "preferences"
+        assert id "salary_folder_paper"
+        run Preference("music volume", .4)
+        run Preference("sound volume", .6)
+        run Preference("all mute", "disable")
+        click id "salary_folder_mute"
+        assert eval (preferences.get_mute("music") and preferences.get_mute("sfx"))
+        click id "salary_folder_transitions"
+        assert eval (preferences.transitions == 0)
+        run Preference("auto-forward", "disable")
+        click id "salary_folder_auto_read"
+        assert eval preferences.afm_enable
+        click id "salary_folder_reset_settings"
+        assert eval (not preferences.get_mute("music") and not preferences.get_mute("sfx"))
+        assert eval (preferences.get_mixer("music") == config.default_music_volume and preferences.get_mixer("sfx") == config.default_sfx_volume)
+        assert eval (preferences.transitions == 2)
+        assert eval not preferences.afm_enable
+        click id "salary_folder_close"
+        pause until screen "salary_table"
+
     testcase interactive_audio_preserves_distinct_feedback:
         assert eval (salary_test_cues(("MONEY_SPENT", {"amount": 150}), ("CARD_DRAWN", {}), ("DECK_SHUFFLED", {})) == {"salary_notification": ["debit"], "salary_card": ["draw"], "salary_shuffle": ["shuffle"]})
         assert eval (salary_test_cues(("MONEY_SPENT", {"amount": 300}), ("MONEY_SPENT", {"amount": 150}), ("MONEY_GAINED", {"amount": 100}), ("ENCOUNTER_WON", {})) == {"salary_notification": ["debit", "credit"], "salary_outcome": ["pass"]})
@@ -267,12 +319,12 @@ testsuite salary:
             pause until eval (GetTooltip("salary_table") == "ประวัติการเล่น")
             assert eval (GetFocusRect("tooltip")[0] < 200 and GetFocusRect("tooltip")[1] > 680)
         click id "salary_ui_history"
-        assert eval (salary_popup == "history")
-        click id "salary_ui_close_overlay"
+        pause until screen "salary_run_history"
+        click id "salary_folder_close"
         click id "salary_ui_save"
         pause until screen "save"
         run FileSave(1, confirm=False, page="salary-smoke")
-        click "Return"
+        click id "salary_folder_close"
         pause until not screen "save"
         pause until screen "salary_table"
         click id "salary_ui_draw_paid"
@@ -457,7 +509,7 @@ testsuite salary:
         click id "salary_ui_save"
         pause until screen "save"
         run FileSave(2, confirm=False, page="salary-smoke")
-        click "Return"
+        click id "salary_folder_close"
         pause until not screen "save"
         click id "salary_ui_confirm_effect"
         assert eval salary_game.run.cards["coffee:1"].is_destroyed
@@ -475,7 +527,7 @@ testsuite salary:
         click id "salary_ui_save"
         pause until screen "save"
         run FileSave(3, confirm=False, page="salary-smoke")
-        click "Return"
+        click id "salary_folder_close"
         pause until not screen "save"
         click id "salary_ui_reset_sort"
         assert eval (len(salary_game.battle.pending_effect.sort_order) == 0)
@@ -486,7 +538,13 @@ testsuite salary:
         run Function(salary_test_replay, "easy", "deck_thinning", 20261203)
         assert eval (salary_game.run.is_victory and salary_game.run.crises_defeated == 2)
         click id "salary_ui_terminal"
-        advance until screen "salary_summary"
+        pause until id "salary_ending_continue"
+        click id "salary_ending_continue"
+        click id "salary_ending_continue"
+        click id "salary_ending_continue"
+        click id "salary_ending_continue"
+        click id "salary_ending_continue"
+        pause until screen "salary_summary"
         click id "salary_ui_restart"
         pause until screen "salary_difficulty"
 
@@ -494,7 +552,11 @@ testsuite salary:
         run Function(salary_test_replay, "expert", "random")
         assert eval salary_game.run.is_game_over
         click id "salary_ui_terminal"
-        advance until screen "salary_summary"
+        pause until id "salary_ending_continue"
+        click id "salary_ending_continue"
+        click id "salary_ending_continue"
+        click id "salary_ending_continue"
+        pause until screen "salary_summary"
         click id "salary_ui_return_menu"
         pause until screen "main_menu"
 
@@ -513,8 +575,9 @@ testsuite salary:
         pause until eval (renpy.get_screen_variable("step", "salary_phone") == len(SALARY_PAYDAY_STATEMENT) - 1) timeout 12
         assert eval (sum(amount for name, amount in SALARY_PAYDAY_STATEMENT) == 3000)
         assert id "salary_ui_payday_budget"
+        assert id "salary_ui_payday_leave"
         assert eval (renpy.get_screen_variable("budget_adjustment", "salary_phone") == 600)
-        click "ออกไปเริ่มวัน"
+        click id "salary_ui_payday_leave"
         pause until screen "salary_new_month"
         assert eval (salary_game.run.current_money == 3600)
         click "เริ่มวันแรก"

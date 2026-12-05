@@ -11,9 +11,12 @@ init python:
     config.play_channel = "salary_ui"
     renpy.music.register_channel("salary_victory", mixer="music")
     renpy.music.register_channel("salary_failure", mixer="music")
+    renpy.music.register_channel("salary_menu_music_sample", mixer="music")
+    renpy.music.register_channel("salary_menu_sound_sample", mixer="sfx")
 
     SALARY_SCORE_CHANNELS = ("music", "salary_victory", "salary_failure")
-    config.main_menu_stop_channels.extend((*SALARY_SCORE_CHANNELS, *SALARY_SFX_CHANNELS, "salary_ambient"))
+    config.main_menu_stop_channels.extend((*SALARY_SCORE_CHANNELS, *SALARY_SFX_CHANNELS,
+                                           "salary_ambient", "salary_menu_music_sample", "salary_menu_sound_sample"))
     salary_last_blocked_sound = float("-inf")
 
     SALARY_CUES = {

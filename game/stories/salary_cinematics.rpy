@@ -1,5 +1,5 @@
-define worker = Character("มนุษย์เงินเดือน", color="#99edbf")
-define bank = Character("แจ้งเตือนธนาคาร", color="#f9d38d")
+define worker = Character("มนุษย์เงินเดือน", color="#315747")
+define bank = Character("แจ้งเตือนธนาคาร", color="#794a23")
 
 screen salary_room(clock, balance, mood, calendar=False):
     $ room_art = salary_asset("images/backgrounds/rental-room.webp")
@@ -43,17 +43,17 @@ screen salary_room(clock, balance, mood, calendar=False):
                 add Solid("#bf8268") xpos 258 ypos (phone_top + 66) xysize (50, 30)
                 text ("ดีใจ" if mood == "happy" else ("ตกใจ" if mood == "shocked" else "หมดแรง")) style "salary_label" xalign .5 ypos 456
     frame:
-        background Solid("#10202acb")
-        xpos 1205
-        ypos 210
-        xysize (495, 400)
-        padding (40, 35)
+        background salary_folder_paper()
+        xpos 1310
+        ypos 166
+        xysize (468, 252)
+        padding (32, 24)
         vbox:
-            spacing 20
-            text clock style "salary_label"
-            text "ยอดคงเหลือ" style "salary_muted"
-            text balance style "salary_title" size 71
-            text "บัญชีเงินเดือน" style "salary_label"
+            spacing 8
+            text (clock + " · บัญชีเงินเดือน") style "salary_folder_note"
+            use salary_folder_rule()
+            text "ยอดคงเหลือ" style "salary_folder_meta"
+            text balance style "salary_folder_title"
     if calendar:
         frame:
             background Solid("#e6c382")
@@ -140,6 +140,7 @@ screen salary_phone():
                     action [SetScreenVariable("step", last_step), Function(renpy.music.stop, channel="salary_notification", fadeout=0)]
             else:
                 textbutton "ออกไปเริ่มวัน":
+                    id "salary_ui_payday_leave"
                     style "salary_primary"
                     xsize 290
                     xalign .5
@@ -158,17 +159,20 @@ screen salary_new_month(g):
         add art fit "cover" xysize (1920, 1080)
     add Solid("#0a141a44")
     frame:
-        xpos 108
-        ypos 558
-        xsize 1040
-        background Solid("#122631ca")
-        padding (36, 26)
+        xpos 1810
+        xanchor 1.0
+        ypos 982
+        yanchor 1.0
+        xsize 980
+        background salary_folder_paper()
+        padding (36, 31)
         vbox:
-            spacing 14
-            text "กรุงเทพฯ · เช้าวันแรกของเดือน" style "salary_heading" size 39
-            text "กลิ่นข้าวแกงลอยมาจากปากซอย วินมอเตอร์ไซค์เริ่มเรียกคนไปขึ้นรถไฟฟ้า ส่วนคุณกำลังคิดว่ามื้อเที่ยงวันนี้จะกินอะไรดี" style "salary_body" size 29
-            text ("เงินที่ใช้ได้เดือนนี้มี {} และอีกสี่สัปดาห์กว่าจะถึงเงินเดือนรอบหน้า".format(budget)) style "salary_body" color "#a4e8c0" size 28
-            textbutton "เริ่มวันแรก" style "salary_primary" action Return()
+            spacing 12
+            text "กรุงเทพฯ · เช้าวันแรกของเดือน" style "salary_folder_heading" size 44
+            text "กลิ่นข้าวแกงลอยมาจากปากซอย วินมอเตอร์ไซค์เริ่มเรียกคนไปขึ้นรถไฟฟ้า ส่วนคุณกำลังคิดว่ามื้อเที่ยงวันนี้จะกินอะไรดี" style "salary_folder_ink"
+            use salary_folder_rule()
+            text ("งบเริ่มเล่น  {}    ·    อีก 4 สัปดาห์ถึงเงินเดือนออก".format(budget)) style "salary_folder_ink" color "#315747"
+            textbutton "เริ่มวันแรก" style "salary_folder_primary" xalign 1.0 action Return()
 
 label salary_opening:
     $ salary_cue("credit", "salary_notification")

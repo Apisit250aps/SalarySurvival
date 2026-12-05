@@ -70,8 +70,11 @@ init python:
         cards = " → ".join(game.display_name(cid) for cid in (event.source_id, event.target_id) if cid in game.run.cards)
         data = event.payload
         details = ""
-        if "balance" in data:
-            details = "{} · คงเหลือ {}".format(salary_cash(data["amount"]), salary_cash(data["balance"]))
+        if event.event_type == "GAME_STARTED":
+            details = "ระดับ {}".format(game.profile["name"])
+        elif "balance" in data:
+            sign = "−" if event.event_type == "MONEY_SPENT" else "+"
+            details = "{}{} · คงเหลือ {}".format(sign, salary_cash(data["amount"]), salary_cash(data["balance"]))
         elif "shortfall" in data:
             details = "พลัง {} / {} · จ่าย {}".format(data["power"], data["difficulty"], salary_cash(data["paid"]))
         elif "difficulty" in data:
@@ -332,9 +335,9 @@ screen salary_battle(g, guide=None):
             ypos 708
             xysize (190 if renpy.variant("small") else 60, 56)
             if renpy.variant("small"):
-                use salary_labeled_button("history", "ประวัติ", SetVariable("salary_popup", "history"), "salary_ui_history")
+                use salary_labeled_button("history", "ประวัติ", ShowMenu("salary_run_history"), "salary_ui_history")
             else:
-                use salary_icon_button("history", "ประวัติการเล่น", SetVariable("salary_popup", "history"))
+                use salary_icon_button("history", "ประวัติการเล่น", ShowMenu("salary_run_history"))
 
     if not resolving:
         frame:
@@ -777,21 +780,24 @@ screen salary_payday_road(g, selected_week=None, interactive=False):
 
 screen salary_terminal(g):
     frame:
-        style "salary_panel"
+        background salary_folder_paper()
         align (.5, .5)
         xsize 1080
-        at ([salary_panel_arrive] if renpy.game.preferences.transitions else [])
+        padding (36, 28)
+        at ([salary_fade_arrive] if renpy.game.preferences.transitions else [])
         vbox:
             spacing 14
             use salary_ending_heading(g)
             if g.run.last_result:
                 use salary_result(g.run.last_result, show_costs=True)
-            textbutton "ดูฉากจบและสถิติ" id "salary_ui_terminal" style "salary_primary" action Return("ending")
+            textbutton "ดูฉากจบและสถิติ" id "salary_ui_terminal" style "salary_folder_primary" action Return("ending")
 
 screen salary_summary(g):
     add Solid("#0a1422")
+    add "images/backgrounds/rental-room.webp" fit "cover" xysize (1920, 1080)
+    add Solid("#19352bd0")
     frame:
-        style "salary_panel"
+        background salary_folder_paper()
         xsize 1120
         align (.5, .5)
         padding (46, 38)
@@ -799,14 +805,15 @@ screen salary_summary(g):
         vbox:
             spacing 14
             use salary_ending_heading(g)
-            text ("เงินเหลือ {} · คะแนน {}".format(salary_cash(g.run.current_money), g.score)) style "salary_heading"
+            use salary_folder_rule()
+            text ("เงินเหลือ {} · คะแนน {}".format(salary_cash(g.run.current_money), g.score)) style "salary_folder_heading"
             use salary_payday_road(g)
-            use salary_help_row("skill-target", "ผ่าน {} เรื่อง · วิกฤต {}".format(g.run.encounters_won, g.run.crises_defeated))
-            use salary_help_row("wallet", "รายรับ {} · รายจ่าย {}".format(salary_cash(g.run.total_money_earned), salary_cash(g.run.total_money_spent)))
+            text ("ผ่าน {} เรื่อง · วิกฤต {}".format(g.run.encounters_won, g.run.crises_defeated)) style "salary_folder_ink"
+            text ("รายรับ {} · รายจ่าย {}".format(salary_cash(g.run.total_money_earned), salary_cash(g.run.total_money_spent))) style "salary_folder_note"
             hbox:
                 spacing 12
-                textbutton "เริ่มเดือนใหม่" id "salary_ui_restart" style "salary_primary" action Return("restart")
-                textbutton "กลับเมนูหลัก" id "salary_ui_return_menu" style "salary_button" action Return("menu")
+                textbutton "เริ่มเดือนใหม่" id "salary_ui_restart" style "salary_folder_primary" action Return("restart")
+                textbutton "กลับเมนูหลัก" id "salary_ui_return_menu" style "salary_folder_action" action Return("menu")
 
 screen salary_ending_heading(g):
     $ won = g.run.is_victory
@@ -816,11 +823,11 @@ screen salary_ending_heading(g):
         vbox:
             spacing 7
             yalign .5
-            text ("ถึงวันเงินเดือนออกแล้ว" if won else "เดือนนี้ไปต่อไม่ไหว") style "salary_title"
+            text ("ถึงวันเงินเดือนออกแล้ว" if won else "เดือนนี้ไปต่อไม่ไหว") style "salary_folder_title"
             if g.run.failure_reason:
-                text SALARY_FAILURES[g.run.failure_reason] style "salary_body" color "#ffd4c8"
+                text SALARY_FAILURES[g.run.failure_reason] style "salary_folder_ink" color "#863c32"
             elif g.ending_tier:
-                text g.ending_tier style "salary_label" size 26
+                text g.ending_tier style "salary_folder_note" color "#315747"
 
 screen salary_overlay(g, tab):
     modal True
@@ -869,8 +876,7 @@ screen salary_overlay(g, tab):
                         if tab == "rules":
                             use salary_rules(g)
                         elif tab == "history":
-                            for event in reversed(g.run.events):
-                                text salary_event_line(g, event) style "salary_body"
+                            use salary_run_history_entries(g)
 
 
 screen salary_deck_view(g, tab):

@@ -4,6 +4,7 @@
 #
 # +/- type path
 - image game/gui/**
+- image game/images/gui/folder/**
 + image game/**
 - music game/audio/sfx/**
 + music game/audio/**

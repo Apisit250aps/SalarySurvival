@@ -97,25 +97,26 @@ style frame:
 ## https://www.renpy.org/doc/html/screen_special.html#say
 
 screen say(who, what):
+    if renpy.get_screen("salary_room"):
+        use salary_ending_dialogue(who, what)
+    else:
+        window:
+            id "window"
 
-    window:
-        id "window"
+            if who is not None:
 
-        if who is not None:
+                window:
+                    id "namebox"
+                    style "namebox"
+                    text who id "who"
 
-            window:
-                id "namebox"
-                style "namebox"
-                text who id "who"
-
-        text what id "what"
+            text what id "what"
 
 
-    ## If there's a side image, display it above the text. Do not display on the
-    ## phone variant - there's no room.
-    if not renpy.variant("small"):
-        add SideImage() xalign 0.0 yalign 1.0
-
+        ## If there's a side image, display it above the text. Do not display on the
+        ## phone variant - there's no room.
+        if not renpy.variant("small"):
+            add SideImage() xalign 0.0 yalign 1.0
 
 ## Make the namebox available for styling through the Character object.
 init python:
@@ -235,921 +236,193 @@ style choice_button_text is salary_system_button_text:
 ## menus.
 
 screen quick_menu():
-
-    ## Ensure this appears on top of other screens.
     zorder 100
+    if quick_menu and not renpy.get_screen("salary_room") and not renpy.get_screen("salary_summary"):
+        textbutton "เมนู":
+            style "salary_folder_action"
+            align (.98, .98)
+            action ShowMenu("preferences")
 
-    if quick_menu:
-
-        hbox:
-            style_prefix "quick"
-            style "quick_menu"
-
-            textbutton _("Back") action Rollback()
-            textbutton _("History") action ShowMenu('history')
-            textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Auto") action Preference("auto-forward", "toggle")
-            textbutton _("Save") action ShowMenu('save')
-            textbutton _("Q.Save") action QuickSave()
-            textbutton _("Q.Load") action QuickLoad()
-            textbutton _("Prefs") action ShowMenu('preferences')
-
-
-## This code ensures that the quick_menu screen is displayed in-game, whenever
-## the player has not explicitly hidden the interface.
 init python:
     config.overlay_screens.append("quick_menu")
 
 default quick_menu = True
 
-style quick_menu is hbox
-style quick_button is salary_system_button
-style quick_button_text is salary_system_button_text
-
-style quick_menu:
-    xalign 0.5
-    yalign 1.0
-
-style quick_button:
-    padding (18, 7)
-
-style quick_button_text:
-    size gui.quick_button_text_size
-
-
-################################################################################
-## Main and Game Menu Screens
-################################################################################
-
-## Navigation screen ###########################################################
-##
-## This screen is included in the main and game menus, and provides navigation
-## to other menus, and to start the game.
 
 screen navigation():
+    use salary_folder_rail(CurrentScreenName())
 
-    vbox:
-        style_prefix "navigation"
-
-        xpos gui.navigation_xpos
-        yalign 0.5
-
-        spacing gui.navigation_spacing
-
-        if main_menu:
-
-            textbutton _("Start") action Start()
-
-        else:
-
-            textbutton _("History") action ShowMenu("history")
-
-            textbutton _("Save") action ShowMenu("save")
-
-        textbutton _("Load") action ShowMenu("load")
-
-        textbutton _("Preferences") action ShowMenu("preferences")
-
-        if _in_replay:
-
-            textbutton _("End Replay") action EndReplay(confirm=True)
-
-        elif not main_menu:
-
-            textbutton _("Main Menu") action MainMenu()
-
-        textbutton _("About") action ShowMenu("about")
-
-        if renpy.variant("pc") or (renpy.variant("web") and not renpy.variant("mobile")):
-
-            ## Help isn't necessary or relevant to mobile devices.
-            textbutton _("Help") action ShowMenu("help")
-
-        if renpy.variant("pc"):
-
-            ## The quit button is banned on iOS and unnecessary on Android and
-            ## Web.
-            textbutton _("Quit") action Quit(confirm=not main_menu)
-
-
-style navigation_button is salary_system_button
-style navigation_button_text is salary_system_button_text
-
-style navigation_button:
-    size_group "navigation"
-    padding (18, 7)
-
-style navigation_button_text:
-    size 30
-
-
-## Main Menu screen ############################################################
-##
-## Used to display the main menu when Ren'Py starts.
-##
-## https://www.renpy.org/doc/html/screen_special.html#main-menu
 
 screen main_menu():
     tag menu
     use salary_main
 
-screen game_menu(title, scroll=None, yinitial=0.0, spacing=0):
-
-    style_prefix "game_menu"
-
-    add Solid("#111d25")
-
-    frame:
-        style "game_menu_outer_frame"
-
-        hbox:
-
-            ## Reserve space for the navigation section.
-            frame:
-                style "game_menu_navigation_frame"
-
-            frame:
-                style "game_menu_content_frame"
-
-                if scroll == "viewport":
-
-                    viewport:
-                        yinitial yinitial
-                        scrollbars "vertical"
-                        mousewheel True
-                        draggable True
-                        pagekeys True
-
-                        side_yfill True
-
-                        vbox:
-                            spacing spacing
-
-                            transclude
-
-                elif scroll == "vpgrid":
-
-                    vpgrid:
-                        cols 1
-                        yinitial yinitial
-
-                        scrollbars "vertical"
-                        mousewheel True
-                        draggable True
-                        pagekeys True
-
-                        side_yfill True
-
-                        spacing spacing
-
-                        transclude
-
-                else:
-
-                    transclude
-
+screen game_menu(title, scroll=None, yinitial=0.0, spacing=0, subtitle=None):
+    add Solid("#172d27")
+    add "images/gui/main-menu.webp" fit "cover" xysize (1920, 1080)
+    add Solid("#142b263e")
     use navigation
 
-    textbutton _("Return"):
-        style "return_button"
-
-        action Return()
-
-    label title
+    frame:
+        id "salary_folder_paper"
+        background salary_folder_paper()
+        xpos 510
+        ypos 72
+        xysize (1340, 936)
+        padding (40, 30)
+        vbox:
+            xsize 1240
+            spacing 12
+            vbox:
+                spacing 5
+                text title style "salary_folder_title"
+                if subtitle:
+                    text subtitle style "salary_folder_note"
+            use salary_folder_rule()
+            if scroll in ("viewport", "vpgrid"):
+                viewport:
+                    id "salary_folder_content"
+                    xysize (1235, 732)
+                    yinitial yinitial
+                    mousewheel True
+                    draggable True
+                    pagekeys True
+                    scrollbars "vertical"
+                    vscrollbar_xsize 9
+                    vscrollbar_unscrollable "hide"
+                    vscrollbar_base_bar Solid("#e5d8bd")
+                    vscrollbar_thumb Solid("#779b85")
+                    vbox:
+                        spacing spacing
+                        transclude
+            else:
+                transclude
 
     if main_menu:
         key "game_menu" action ShowMenu("main_menu")
 
 
-style game_menu_outer_frame is empty
-style game_menu_navigation_frame is empty
-style game_menu_content_frame is empty
-style game_menu_viewport is gui_viewport
-style game_menu_side is gui_side
-style game_menu_scrollbar is gui_vscrollbar
-
-style game_menu_label is gui_label
-style game_menu_label_text is gui_label_text
-
-style return_button is navigation_button
-style return_button_text is navigation_button_text
-
-style game_menu_outer_frame:
-    bottom_padding 45
-    top_padding 180
-
-    background Solid("#192933")
-
-style game_menu_navigation_frame:
-    xsize 420
-    yfill True
-
-style game_menu_content_frame:
-    left_margin 60
-    right_margin 30
-    top_margin 15
-
-style game_menu_viewport:
-    xsize 1380
-
-style game_menu_vscrollbar:
-    unscrollable gui.unscrollable
-
-style game_menu_side:
-    spacing 15
-
-style game_menu_label:
-    xpos 75
-    ysize 180
-
-style game_menu_label_text:
-    size 75
-    color "#fff6e9"
-    yalign 0.5
-
-style return_button:
-    xpos gui.navigation_xpos
-    yalign 1.0
-    yoffset -45
-
-
-## About screen ################################################################
-##
-## This screen gives credit and copyright information about the game and Ren'Py.
-##
-## There's nothing special about this screen, and hence it also serves as an
-## example of how to make a custom screen.
-
 screen about():
-
     tag menu
-
-    ## This use statement includes the game_menu screen inside this one. The
-    ## vbox child is then included inside the viewport inside the game_menu
-    ## screen.
-    use game_menu(_("About"), scroll="viewport"):
-
-        style_prefix "about"
-
+    use game_menu(_("เกี่ยวกับเกม"), scroll="viewport"):
         vbox:
-
-            label "[config.name!t]"
-            text _("Version [config.version!t]\n")
-
-            ## gui.about is usually set in options.rpy.
+            xsize 1140
+            spacing 15
+            text "[config.name!t]" style "salary_folder_heading"
+            text ("เวอร์ชัน " + config.version) style "salary_folder_note"
+            text "ใช้ภาพประกอบและตัวละครของ Salary Survivor · ฟอนต์ Itim" style "salary_folder_ink"
             if gui.about:
-                text "[gui.about!t]\n"
+                text "[gui.about!t]" style "salary_folder_ink"
+            use salary_folder_rule()
+            text ("พัฒนาด้วย {a=https://www.renpy.org/}Ren’Py{/a} " + renpy.version_only) style "salary_folder_ink"
+            text renpy.license style "salary_folder_note" substitute False
 
-            text _("Made with {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]")
-
-
-style about_label is gui_label
-style about_label_text is gui_label_text
-style about_text is gui_text
-
-style about_label_text:
-    size gui.label_text_size
-
-
-## Load and Save screens #######################################################
-##
-## These screens are responsible for letting the player save the game and load
-## it again. Since they share nearly everything in common, both are implemented
-## in terms of a third screen, file_slots.
-##
-## https://www.renpy.org/doc/html/screen_special.html#save https://
-## www.renpy.org/doc/html/screen_special.html#load
 
 screen save():
-
     tag menu
-
-    use file_slots(_("Save"))
-
+    use game_menu(_("บันทึกรอบเล่น"), subtitle=_("เก็บเงินและความคืบหน้าของรอบนี้ไว้เล่นต่อ")):
+        use salary_folder_slots(False)
 
 screen load():
-
     tag menu
-
-    use file_slots(_("Load"))
-
-
-screen file_slots(title):
-
-    default page_name_value = FilePageNameInputValue(pattern=_("Page {}"), auto=_("Automatic saves"), quick=_("Quick saves"))
-
-    use game_menu(title):
-
-        fixed:
-
-            ## This ensures the input will get the enter event before any of the
-            ## buttons do.
-            order_reverse True
-
-            ## The page name, which can be edited by clicking on a button.
-            button:
-                style "page_label"
-
-                key_events True
-                xalign 0.5
-                action page_name_value.Toggle()
-
-                input:
-                    style "page_label_text"
-                    value page_name_value
-
-            ## The grid of file slots.
-            grid gui.file_slot_cols gui.file_slot_rows:
-                style_prefix "slot"
-
-                xalign 0.5
-                yalign 0.41
-
-                spacing gui.slot_spacing
-
-                for i in range(gui.file_slot_cols * gui.file_slot_rows):
-
-                    $ slot = i + 1
-
-                    button:
-                        action FileAction(slot)
-
-                        has vbox
-
-                        add FileScreenshot(slot) xalign 0.5
-
-                        text FileTime(slot, format=_("{#file_time}%A, %B %d %Y, %H:%M"), empty=_("empty slot")):
-                            style "slot_time_text"
-
-                        text FileSaveName(slot):
-                            style "slot_name_text"
-
-                        key "save_delete" action FileDelete(slot)
-
-            ## Buttons to access other pages.
-            vbox:
-                style_prefix "page"
-
-                xalign 0.5
-                yalign 1.0
-
-                hbox:
-                    xalign 0.5
-
-                    spacing max(4, gui.page_spacing)
-
-                    textbutton _("<") action FilePagePrevious()
-                    key "save_page_prev" action FilePagePrevious()
-
-                    if config.has_autosave:
-                        textbutton _("{#auto_page}A") action FilePage("auto")
-
-                    if config.has_quicksave:
-                        textbutton _("{#quick_page}Q") action FilePage("quick")
-
-                    ## range(1, 10) gives the numbers from 1 to 9.
-                    for page in range(1, 10):
-                        textbutton "[page]" action FilePage(page)
-
-                    textbutton _(">") action FilePageNext()
-                    key "save_page_next" action FilePageNext()
-
-                if config.has_sync:
-                    if CurrentScreenName() == "save":
-                        textbutton _("Upload Sync"):
-                            action UploadSync()
-                            xalign 0.5
-                    else:
-                        textbutton _("Download Sync"):
-                            action DownloadSync()
-                            xalign 0.5
-
-
-style page_label is gui_label
-style page_label_text is gui_label_text
-style page_button is salary_system_button
-style page_button_text is salary_system_button_text
-
-style slot_button is salary_system_button
-style slot_button_text is salary_system_button_text
-style slot_time_text is slot_button_text
-style slot_name_text is slot_button_text
-
-style page_label:
-    background salary_button_surface("#344954")
-    hover_background salary_button_surface("#466877")
-    xpadding 75
-    ypadding 5
-    xalign 0.5
-
-style page_label_text:
-    color "#fff6e9"
-    textalign 0.5
-    layout "subtitle"
-    hover_color "#d1edf5"
-
-style page_button:
-    padding (18, 7)
-
-style page_button_text:
-    size 30
-
-style slot_button:
-    xysize (gui.slot_button_width, gui.slot_button_height)
-    padding gui.slot_button_borders.padding
-
-style slot_button_text:
-    size 25
-
-
-## Preferences screen ##########################################################
-##
-## The preferences screen allows the player to configure the game to better suit
-## themselves.
-##
-## https://www.renpy.org/doc/html/screen_special.html#preferences
+    use game_menu(_("โหลดรอบเล่น"), subtitle=_("เลือกช่องที่มีรอบบันทึกไว้เพื่อเล่นต่อ")):
+        use salary_folder_slots(True)
 
 screen preferences():
-
     tag menu
+    on "hide" action [Stop("salary_menu_music_sample"), Stop("salary_menu_sound_sample")]
+    on "replaced" action [Stop("salary_menu_music_sample"), Stop("salary_menu_sound_sample")]
+    use game_menu(_("ตั้งค่าเกม"), scroll="viewport", spacing=20):
+        use salary_folder_settings
 
-    use game_menu(_("Preferences"), scroll="viewport"):
-
-        vbox:
-
-            hbox:
-                box_wrap True
-
-                if renpy.variant("pc") or renpy.variant("web"):
-
-                    vbox:
-                        style_prefix "radio"
-                        label _("Display")
-                        textbutton _("Window") action Preference("display", "window")
-                        textbutton _("Fullscreen") action Preference("display", "fullscreen")
-
-                vbox:
-                    style_prefix "check"
-                    label _("Skip")
-                    textbutton _("Unseen Text") action Preference("skip", "toggle")
-                    textbutton _("After Choices") action Preference("after choices", "toggle")
-                    textbutton _("Transitions") action InvertSelected(Preference("transitions", "toggle"))
-
-                ## Additional vboxes of type "radio_pref" or "check_pref" can be
-                ## added here, to add additional creator-defined preferences.
-
-            null height (4 * gui.pref_spacing)
-
-            hbox:
-                style_prefix "slider"
-                box_wrap True
-
-                vbox:
-
-                    label _("Text Speed")
-
-                    bar value Preference("text speed")
-
-                    label _("Auto-Forward Time")
-
-                    bar value Preference("auto-forward time")
-
-                vbox:
-
-                    if config.has_music:
-                        label _("Music Volume")
-
-                        hbox:
-                            bar value Preference("music volume")
-
-                    if config.has_sound:
-
-                        label _("Sound Volume")
-
-                        hbox:
-                            bar value Preference("sound volume")
-
-                            if config.sample_sound:
-                                textbutton _("Test") action Play("sound", config.sample_sound)
-
-
-                    if config.has_voice:
-                        label _("Voice Volume")
-
-                        hbox:
-                            bar value Preference("voice volume")
-
-                            if config.sample_voice:
-                                textbutton _("Test") action Play("voice", config.sample_voice)
-
-                    if config.has_music or config.has_sound or config.has_voice:
-                        null height gui.pref_spacing
-
-                        textbutton _("Mute All"):
-                            action Preference("all mute", "toggle")
-                            style "mute_all_button"
-
-
-style pref_label is gui_label
-style pref_label_text is gui_label_text
-style pref_vbox is vbox
-
-style radio_label is pref_label
-style radio_label_text is pref_label_text
-style radio_button is salary_system_button
-style radio_button_text is salary_system_button_text
-style radio_vbox is pref_vbox
-
-style check_label is pref_label
-style check_label_text is pref_label_text
-style check_button is salary_system_button
-style check_button_text is salary_system_button_text
-style check_vbox is pref_vbox
-
-style slider_label is pref_label
-style slider_label_text is pref_label_text
-style slider_slider is gui_slider
-style slider_button is salary_system_button
-style slider_button_text is salary_system_button_text
-style slider_pref_vbox is pref_vbox
-
-style mute_all_button is check_button
-style mute_all_button_text is check_button_text
-
-style pref_label:
-    top_margin gui.pref_spacing
-    bottom_margin 3
-
-style pref_label_text:
-    color "#a7d8f0"
-    yalign 1.0
-
-style pref_vbox:
-    xsize 338
-
-style radio_vbox:
-    spacing max(7, gui.pref_button_spacing)
-
-style radio_button:
-    padding (18, 7)
-
-style radio_button_text:
-    size 30
-
-style check_vbox:
-    spacing max(7, gui.pref_button_spacing)
-
-style check_button:
-    padding (18, 7)
-
-style check_button_text:
-    size 30
-
-style slider_slider:
-    xsize 525
-    left_bar salary_button_surface("#7fcdbb")
-    right_bar salary_button_surface("#889a9e")
-    thumb salary_button_surface("#ffc98b")
-
-style slider_button:
-    padding (18, 7)
-    yalign 0.5
-    left_margin 15
-
-style slider_button_text:
-    size 30
-
-style slider_vbox:
-    xsize 675
-
-
-## History screen ##############################################################
-##
-## This is a screen that displays the dialogue history to the player. While
-## there isn't anything special about this screen, it does have to access the
-## dialogue history stored in _history_list.
-##
-## https://www.renpy.org/doc/html/history.html
 
 screen history():
-
     tag menu
-
-    ## Avoid predicting this screen, as it can be very large.
     predict False
-
-    use game_menu(_("History"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=gui.history_spacing):
-
-        style_prefix "history"
-
-        for h in _history_list:
-
-            window:
-
-                ## This lays things out properly if history_height is None.
-                has fixed:
-                    yfit True
-
-                if h.who:
-
-                    label h.who:
-                        style "history_name"
-                        substitute False
-
-                        ## Take the color of the who text from the Character, if
-                        ## set.
-                        if "color" in h.who_args:
-                            text_color h.who_args["color"]
-
-                $ what = renpy.filter_text_tags(h.what, allow=gui.history_allow_tags)
-                text what:
-                    substitute False
-
+    use game_menu(_("บทสนทนาที่ผ่านมา"), scroll="viewport", yinitial=1.0, spacing=13):
+        for entry in _history_list:
+            vbox:
+                xsize 1140
+                spacing 5
+                if entry.who:
+                    text entry.who style "salary_folder_heading" size 29 substitute False
+                text renpy.filter_text_tags(entry.what, allow=gui.history_allow_tags) style "salary_folder_ink" substitute False
+                use salary_folder_rule()
         if not _history_list:
-            label _("The dialogue history is empty.")
-
-
-## This determines what tags are allowed to be displayed on the history screen.
+            text "ยังไม่มีบทสนทนา" style "salary_folder_note"
 
 define gui.history_allow_tags = { "alt", "noalt", "rt", "rb", "art" }
 
-
-style history_window is empty
-
-style history_name is gui_label
-style history_name_text is gui_label_text
-style history_text is gui_text
-
-style history_label is gui_label
-style history_label_text is gui_label_text
-
-style history_window:
-    xfill True
-    ysize gui.history_height
-
-style history_name:
-    xpos gui.history_name_xpos
-    xanchor gui.history_name_xalign
-    ypos gui.history_name_ypos
-    xsize gui.history_name_width
-
-style history_name_text:
-    min_width gui.history_name_width
-    textalign gui.history_name_xalign
-
-style history_text:
-    xpos gui.history_text_xpos
-    ypos gui.history_text_ypos
-    xanchor gui.history_text_xalign
-    xsize gui.history_text_width
-    min_width gui.history_text_width
-    textalign gui.history_text_xalign
-    layout ("subtitle" if gui.history_text_xalign else "tex")
-
-style history_label:
-    xfill True
-
-style history_label_text:
-    xalign 0.5
-
-
-## Help screen #################################################################
-##
-## A screen that gives information about key and mouse bindings. It uses other
-## screens (keyboard_help, mouse_help, and gamepad_help) to display the actual
-## help.
-
 screen help():
-
     tag menu
-
-    default device = "keyboard"
-
-    use game_menu(_("Help"), scroll="viewport"):
-
-        style_prefix "help"
-
-        vbox:
-            spacing 23
-
+    default controls = "keyboard"
+    use game_menu(_("การควบคุม"), scroll="viewport", spacing=16):
+        hbox:
+            spacing 10
+            textbutton "แป้นพิมพ์" style "salary_folder_action" selected controls == "keyboard" action SetScreenVariable("controls", "keyboard")
+            textbutton "เมาส์" style "salary_folder_action" selected controls == "mouse" action SetScreenVariable("controls", "mouse")
+            textbutton "สัมผัส" style "salary_folder_action" selected controls == "touch" action SetScreenVariable("controls", "touch")
+            if GamepadExists():
+                textbutton "จอย" style "salary_folder_action" selected controls == "gamepad" action SetScreenVariable("controls", "gamepad")
+        use salary_folder_rule()
+        $ bindings = {
+            "keyboard": (("ปุ่มลูกศร", "ย้ายโฟกัสระหว่างปุ่ม"), ("Enter", "กดปุ่มที่โฟกัส"), ("Space", "อ่านบทสนทนาต่อ"), ("Esc", "เปิดเมนูหรือปิดหน้าต่าง"), ("Shift+A", "เปิดเมนูการเข้าถึง"), ("V", "สลับเสียงอ่านหน้าจอ")),
+            "mouse": (("คลิกซ้าย", "กดปุ่มหรือเปิดรายละเอียดการ์ด"), ("คลิกขวา", "เปิดเมนูหรือปิดหน้าต่าง"), ("ล้อเมาส์", "เลื่อนรายการ")),
+            "touch": (("แตะ", "กดปุ่มหรือเปิดรายละเอียดการ์ด"), ("ลาก", "เลื่อนรายการหรือโต๊ะการ์ด"), ("ปุ่มปิด", "กลับจากหน้ารายละเอียด")),
+            "gamepad": (("D-pad", "ย้ายโฟกัสระหว่างปุ่ม"), ("A / กากบาท", "กดปุ่มหรืออ่านต่อ"), ("B / วงกลม", "เปิดเมนูหรือปิดหน้าต่าง")),
+        }[controls]
+        for key_name, meaning in bindings:
             hbox:
+                spacing 14
+                text key_name style "salary_folder_ink" xsize 310 color "#284c3f"
+                text meaning style "salary_folder_note" xmaximum 800
 
-                textbutton _("Keyboard") action SetScreenVariable("device", "keyboard")
-                textbutton _("Mouse") action SetScreenVariable("device", "mouse")
-
-                if GamepadExists():
-                    textbutton _("Gamepad") action SetScreenVariable("device", "gamepad")
-
-            if device == "keyboard":
-                use keyboard_help
-            elif device == "mouse":
-                use mouse_help
-            elif device == "gamepad":
-                use gamepad_help
-
-
-screen keyboard_help():
-
-    hbox:
-        label _("Enter")
-        text _("Advances dialogue and activates the interface.")
-
-    hbox:
-        label _("Space")
-        text _("Advances dialogue without selecting choices.")
-
-    hbox:
-        label _("Arrow Keys")
-        text _("Navigate the interface.")
-
-    hbox:
-        label _("Escape")
-        text _("Accesses the game menu.")
-
-    hbox:
-        label _("Ctrl")
-        text _("Skips dialogue while held down.")
-
-    hbox:
-        label _("Tab")
-        text _("Toggles dialogue skipping.")
-
-    hbox:
-        label _("Page Up")
-        text _("Rolls back to earlier dialogue.")
-
-    hbox:
-        label _("Page Down")
-        text _("Rolls forward to later dialogue.")
-
-    hbox:
-        label "H"
-        text _("Hides the user interface.")
-
-    hbox:
-        label "S"
-        text _("Takes a screenshot.")
-
-    hbox:
-        label "V"
-        text _("Toggles assistive {a=https://www.renpy.org/l/voicing}self-voicing{/a}.")
-
-    hbox:
-        label "Shift+A"
-        text _("Opens the accessibility menu.")
-
-
-screen mouse_help():
-
-    hbox:
-        label _("Left Click")
-        text _("Advances dialogue and activates the interface.")
-
-    hbox:
-        label _("Middle Click")
-        text _("Hides the user interface.")
-
-    hbox:
-        label _("Right Click")
-        text _("Accesses the game menu.")
-
-    hbox:
-        label _("Mouse Wheel Up")
-        text _("Rolls back to earlier dialogue.")
-
-    hbox:
-        label _("Mouse Wheel Down")
-        text _("Rolls forward to later dialogue.")
-
-
-screen gamepad_help():
-
-    hbox:
-        label _("Right Trigger\nA/Bottom Button")
-        text _("Advances dialogue and activates the interface.")
-
-    hbox:
-        label _("Left Trigger\nLeft Shoulder")
-        text _("Rolls back to earlier dialogue.")
-
-    hbox:
-        label _("Right Shoulder")
-        text _("Rolls forward to later dialogue.")
-
-    hbox:
-        label _("D-Pad, Sticks")
-        text _("Navigate the interface.")
-
-    hbox:
-        label _("Start, Guide, B/Right Button")
-        text _("Accesses the game menu.")
-
-    hbox:
-        label _("Y/Top Button")
-        text _("Hides the user interface.")
-
-    textbutton _("Calibrate") action GamepadCalibrate()
-
-
-style help_button is salary_system_button
-style help_button_text is salary_system_button_text
-style help_label is gui_label
-style help_label_text is gui_label_text
-style help_text is gui_text
-
-style help_button:
-    padding (18, 7)
-    xmargin 12
-
-style help_button_text:
-    size 30
-
-style help_label:
-    xsize 375
-    right_padding 30
-
-style help_label_text:
-    size gui.text_size
-    xalign 1.0
-    textalign 1.0
-
-
-
-################################################################################
-## Additional screens
-################################################################################
-
-
-## Confirm screen ##############################################################
-##
-## The confirm screen is called when Ren'Py wants to ask the player a yes or no
-## question.
-##
-## https://www.renpy.org/doc/html/screen_special.html#confirm
 
 screen confirm(message, yes_action, no_action):
-
-    ## Ensure other screens do not get input while this screen is displayed.
     modal True
-
     zorder 200
-
-    style_prefix "confirm"
-
-    add Solid("#05080bc0")
-
+    add Solid("#13241dbd")
+    $ title, detail, accept, cancel = salary_confirmation_copy(message)
+    $ file_data = salary_confirmation_slot(yes_action)
     frame:
-
+        background salary_folder_paper()
+        align (.5, .5)
+        xsize 820
+        padding (36, 28)
         vbox:
-            xalign .5
-            yalign .5
-            spacing 45
-
-            label _(message):
-                style "confirm_prompt"
-                xalign 0.5
-
+            spacing 15
             hbox:
-                xalign 0.5
-                spacing 150
-
-                textbutton _("Yes") action yes_action
-                textbutton _("No") action no_action
-
-    ## Right-click and escape answer "no".
+                spacing 12
+                add salary_icon("alert", 39, "#863c32") yalign .5
+                text title style "salary_folder_heading" xmaximum 675 language "anywhere" yalign .5
+            if detail:
+                text detail style "salary_folder_ink" xmaximum 730 language "anywhere"
+            if file_data:
+                frame:
+                    id "salary_folder_confirm_record"
+                    background salary_card_corner(8, "#f0e5cf")
+                    xfill True
+                    padding (14, 10)
+                    vbox:
+                        $ snapshot = file_data.get("salary_run")
+                        text (snapshot["title"] if snapshot else file_data.get("_save_name") or "รอบที่บันทึกไว้") style "salary_folder_ink"
+                        if snapshot:
+                            text ("สัปดาห์ {} · ฿{:,}".format(snapshot["week"], snapshot["money"])) style "salary_folder_note"
+            use salary_folder_rule()
+            hbox:
+                spacing 13
+                xalign 1.0
+                textbutton cancel:
+                    id "salary_folder_confirm_cancel"
+                    style "salary_folder_action"
+                    default_focus True
+                    action no_action
+                textbutton accept:
+                    id "salary_folder_confirm_accept"
+                    style "salary_folder_danger"
+                    action yes_action
     key "game_menu" action no_action
 
-
-style confirm_frame is gui_frame
-style confirm_prompt is gui_prompt
-style confirm_prompt_text is gui_prompt_text
-style confirm_button is salary_system_button
-style confirm_button_text is salary_system_button_text
-
-style confirm_frame:
-    background salary_button_surface("#263740")
-    padding gui.confirm_frame_borders.padding
-    xalign .5
-    yalign .5
-
-style confirm_prompt_text:
-    color "#fff6e9"
-    textalign 0.5
-    layout "subtitle"
-
-style confirm_button:
-    padding (18, 7)
-
-style confirm_button_text:
-    size 30
-
-
-## Skip indicator screen #######################################################
-##
-## The skip_indicator screen is displayed to indicate that skipping is in
-## progress.
-##
-## https://www.renpy.org/doc/html/screen_special.html#skip-indicator
 
 screen skip_indicator():
 
@@ -1461,25 +734,6 @@ style pref_vbox:
     variant "medium"
     xsize 675
 
-## Since a mouse may not be present, we replace the quick menu with a version
-## that uses fewer and bigger buttons that are easier to touch.
-screen quick_menu():
-    variant "touch"
-
-    zorder 100
-
-    if quick_menu:
-
-        hbox:
-            style "quick_menu"
-            style_prefix "quick"
-
-            textbutton _("Back") action Rollback()
-            textbutton _("Skip") action Skip() alternate Skip(fast=True, confirm=True)
-            textbutton _("Auto") action Preference("auto-forward", "toggle")
-            textbutton _("Menu") action ShowMenu()
-
-
 style window:
     variant "small"
     background "gui/phone/textbox.png"
@@ -1491,26 +745,6 @@ style nvl_window:
 style main_menu_frame:
     variant "small"
     background "gui/phone/overlay/main_menu.png"
-
-style game_menu_outer_frame:
-    variant "small"
-    background Solid("#192933")
-
-style game_menu_navigation_frame:
-    variant "small"
-    xsize 510
-
-style game_menu_content_frame:
-    variant "small"
-    top_margin 0
-
-style game_menu_viewport:
-    variant "small"
-    xsize 1305
-
-style pref_vbox:
-    variant "small"
-    xsize 600
 
 style bar:
     variant "small"
@@ -1547,11 +781,3 @@ style vslider:
     xsize gui.slider_size
     base_bar Frame("gui/phone/slider/vertical_[prefix_]bar.png", gui.vslider_borders, tile=gui.slider_tile)
     thumb "gui/phone/slider/vertical_[prefix_]thumb.png"
-
-style slider_vbox:
-    variant "small"
-    xsize None
-
-style slider_slider:
-    variant "small"
-    xsize 900
