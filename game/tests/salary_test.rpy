@@ -286,6 +286,7 @@ testsuite salary:
         run Function(salary_test_crisis, "illness:1", False)
         run Function(salary_game._move, next(cid for cid in salary_game.run.available_crises if cid != "illness:1"), "defeated_crises")
         assert id "salary_ui_offer_dialog"
+        assert id "salary_ui_crisis_heading"
         assert eval (renpy.get_displayable("salary_table", "salary_offer_1") is None)
         click id "salary_offer_0"
         pause until screen "salary_situation_detail"
@@ -300,6 +301,9 @@ testsuite salary:
         run Call("salary_test_draw", "lanes", "latte:1")
         pause until screen "salary_table"
         assert id "salary_ui_action_power"
+        assert id "salary_ui_lane_empty_gain"
+        assert id "salary_ui_lane_empty_neutral"
+        assert id "salary_ui_lane_empty_loss"
         click id "salary_ui_draw_free"
         assert eval (renpy.get_screen("salary_card_dialog") is None and salary_game.live_cards == ["cook:1"])
         click id "salary_ui_draw_free"
@@ -308,6 +312,7 @@ testsuite salary:
         assert id "salary_ui_lane_gain"
         assert id "salary_ui_lane_neutral"
         assert id "salary_ui_lane_loss"
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_lane_empty_gain") is None)
         move id "salary_hand_cook:1"
         run CaptureFocus("salary_gain_position")
         move id "salary_hand_routine:1"
@@ -595,6 +600,19 @@ testsuite salary:
         assert eval (len(salary_game.battle.pending_effect.sort_order) == 0)
         run FileLoad(3, confirm=False, page="salary-smoke")
         assert eval (salary_game.run.current_state == State.CARD_SORTING and len(salary_game.battle.pending_effect.sort_order) == 1)
+        $ incoming = salary_game.battle.pending_effect.sort_cards[:]
+        assert eval (renpy.get_displayable("salary_table", "salary_ui_sort_art_" + incoming[0]) is not None)
+        click id ("salary_ui_sort_discard_" + incoming[2])
+        assert eval (salary_game.battle.pending_effect.sort_discard == incoming[2])
+        assert eval (not salary_game.battle.pending_effect.sort_order)
+        click id ("salary_ui_sort_next_" + incoming[1])
+        click id ("salary_ui_sort_next_" + incoming[0])
+        move id "salary_ui_confirm_sort"
+        run CaptureFocus("salary_sort_confirmation")
+        assert eval (GetFocusRect("salary_sort_confirmation")[0] >= 1260 and sum(GetFocusRect("salary_sort_confirmation")[1::2]) <= 764)
+        click id "salary_ui_confirm_sort"
+        assert eval (salary_game.run.current_state == State.PLAYER_ACTION and salary_game.run.player_draw_pile[:2] == [incoming[1], incoming[0]])
+        assert eval (incoming[2] in salary_game.run.player_discard_pile)
 
     testcase victory_ending:
         run Function(salary_test_replay, "easy", "deck_thinning", 20261203)

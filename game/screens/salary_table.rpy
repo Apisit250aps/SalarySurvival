@@ -1,9 +1,9 @@
 init python:
     SALARY_ZONE_LABELS = {"free": "ฟรี", "additional": "จากทางอื่น"}
     SALARY_TABLE_LANES = (
-        ("gain", "+  ช่วย", "#aedbc1", "#263b38"),
-        ("neutral", "0  คงเดิม", "#e5dac3", "#293640"),
-        ("loss", "−  ถ่วง", "#f0b3a9", "#3b323d"),
+        ("gain", "+  ช่วย", "#aedbc1", "ยังไม่มีสิ่งที่เพิ่มพลัง"),
+        ("neutral", "0  คงเดิม", "#e5dac3", "ยังไม่มีการ์ดพลัง 0"),
+        ("loss", "−  ถ่วง", "#f0b3a9", "ยังไม่มีสิ่งที่ลดพลัง"),
     )
 
     def salary_table_cards(game):
@@ -256,9 +256,15 @@ screen salary_offer(g, mode, guide=None, offer_pick=None, road_week=None, can_cl
 
     if can_close:
         key "game_menu" action close
+    if event_calendar:
+        $ offer_background = Frame("images/gui/calendar/event-calendar-stock.png", 36, 62, 36, 34)
+    elif crisis:
+        $ offer_background = Frame("images/gui/board/crisis-docket.png", 24, 24)
+    else:
+        $ offer_background = salary_card_corner(8, "#f8f2e6")
     frame:
         id "salary_ui_offer_dialog"
-        background (Frame("images/gui/calendar/event-calendar-stock.png", 36, 62, 36, 34) if event_calendar else salary_card_corner(8, "#f8f2e6"))
+        background offer_background
         xsize 1300
         xalign .5
         yalign (.70 if event_calendar and calendar else .54)
@@ -271,7 +277,8 @@ screen salary_offer(g, mode, guide=None, offer_pick=None, road_week=None, can_cl
                 use salary_folder_rule()
             else:
                 frame:
-                    background salary_card_corner(8, "#233f36")
+                    id ("salary_ui_crisis_heading" if crisis else None)
+                    background ("images/gui/board/crisis-heading.png" if crisis else salary_card_corner(8, "#233f36"))
                     xsize 1264
                     padding (20, 10)
                     fixed:
@@ -279,7 +286,7 @@ screen salary_offer(g, mode, guide=None, offer_pick=None, road_week=None, can_cl
                         hbox:
                             spacing 12
                             yalign .5
-                            add salary_icon(emblem, 34, "#e1eab6") yalign .5
+                            add salary_icon(emblem, 34, "#ffceaf" if crisis else "#e1eab6") yalign .5
                             text title style "salary_title" size 42 yalign .5
                         if can_close:
                             textbutton "ปิด" id "salary_ui_close_overlay" style "salary_button" action close align (1.0, .5)
@@ -442,15 +449,15 @@ screen salary_hand(g, guide=None):
                 text str(len(cards)) style "salary_scene_muted" size 18 yalign .5
             hbox:
                 spacing 10
-                for key, label, accent, background index key in SALARY_TABLE_LANES:
+                for key, label, accent, empty_text index key in SALARY_TABLE_LANES:
                     $ entries = lanes[key]
                     $ arriving = new_draw if new_draw and any(cid == new_draw.source_id for cid, _ in entries) else None
-                    use salary_hand_lane(g, key, label, accent, background, entries, draws, arriving, guide)
+                    use salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriving, guide)
 
-screen salary_hand_lane(g, key, label, accent, background, entries, draws, arriving, guide):
+screen salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriving, guide):
     frame:
         id ("salary_ui_lane_" + key)
-        background salary_card_corner(8, "#3f5050" if arriving else background)
+        background ("images/gui/board/lane-{}.png".format(key))
         xysize (580, 230)
         padding (8, 5)
         vbox:
@@ -484,7 +491,13 @@ screen salary_hand_lane(g, key, label, accent, background, entries, draws, arriv
                             $ cause = draws[cid].payload["cause"] if cid in draws else None
                             use salary_hand_card(g, cid, power, cause, animate, guide)
             else:
-                text "–" style "salary_scene_muted" size 22 align (.5, .45)
+                fixed:
+                    xysize (564, 192)
+                    hbox:
+                        align (.5, .45)
+                        spacing 9
+                        add salary_icon("deck", 23, accent) yalign .5
+                        text empty_text id ("salary_ui_lane_empty_" + key) style "salary_scene_label" size 23 color accent yalign .5
 
 
 screen salary_player_actions(g, guide=None):
@@ -646,23 +659,50 @@ screen salary_sort(g):
     $ p = g.battle.pending_effect
     text "จัดเรื่องถัดไป" style "salary_scene_heading"
     text "พักได้หนึ่งรายการ แล้วเลือกสิ่งที่จะพบก่อน" style "salary_scene_muted"
-    for cid in p.sort_cards:
-        $ place = "พัก" if p.sort_discard == cid else ("ลำดับ {}".format(p.sort_order.index(cid) + 1) if cid in p.sort_order else "ยังไม่จัด")
-        hbox:
-            spacing 9
-            vbox:
-                xsize 226
-                text g.display_name(cid) style "salary_scene_body" size 20 xmaximum 226 language "anywhere"
-                text place style "salary_scene_muted" size 18
-            if cid not in p.sort_order and cid != p.sort_discard:
-                textbutton "ต่อคิว" style "salary_button" activate_sound None action salary_button("sort_next", cid)
-            textbutton ("เก็บไว้" if p.sort_discard == cid else "พักไว้") style "salary_button" activate_sound None action salary_button("set_sort_discard", "" if p.sort_discard == cid else cid)
+    for cid index cid in p.sort_cards:
+        $ resting = p.sort_discard == cid
+        $ ordered = cid in p.sort_order
+        $ place = "พักไว้" if resting else ("ลำดับ {}".format(p.sort_order.index(cid) + 1) if ordered else "ยังไม่จัด")
+        frame:
+            background salary_ledger_paper()
+            xysize (506, 76)
+            padding (8, 6)
+            fixed:
+                hbox:
+                    spacing 9
+                    yalign .5
+                    fixed:
+                        id ("salary_ui_sort_art_" + cid)
+                        xysize (68, 56)
+                        use salary_card_picture(g.definition(cid), 68, 56, g.card_kind(cid), compact=True)
+                    vbox:
+                        xsize 210
+                        yalign .5
+                        spacing 1
+                        text g.display_name(cid) style "salary_card_title" size 22 xmaximum 210 language "anywhere"
+                        text place style "salary_card_note" size 19 color ("#7a4238" if resting else "#30594a" if ordered else "#655257")
+                hbox:
+                    align (1.0, .5)
+                    spacing 6
+                    if not ordered and not resting:
+                        textbutton "ต่อคิว":
+                            id ("salary_ui_sort_next_" + cid)
+                            style "salary_primary"
+                            text_size 24
+                            activate_sound None
+                            action salary_button("sort_next", cid)
+                    textbutton ("เก็บไว้" if resting else "พักไว้"):
+                        id ("salary_ui_sort_discard_" + cid)
+                        style "salary_button"
+                        text_size 24
+                        activate_sound None
+                        action salary_button("set_sort_discard", "" if resting else cid)
     hbox:
         spacing 8
         if p.sort_order:
             textbutton "เริ่มจัดใหม่" id "salary_ui_reset_sort" style "salary_button" activate_sound None action salary_button("reset_sort_order")
         if len(p.sort_order) == len(p.sort_cards) - bool(p.sort_discard):
-            textbutton "ยืนยันลำดับ" style "salary_primary" activate_sound None action salary_button("confirm_sort_order")
+            textbutton "ยืนยันลำดับ" id "salary_ui_confirm_sort" style "salary_primary" activate_sound None action salary_button("confirm_sort_order")
         use salary_finish_effect(p)
 
 screen salary_result_metric(icon, label, value, accent="#e4ecd9", width=238, widget_id=None):
