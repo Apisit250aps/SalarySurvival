@@ -141,8 +141,13 @@ screen salary_difficulty():
     $ modifiers = profile["encounter_modifiers"]
     $ adjustment = "{:+d}".format(modifiers[0]) if min(modifiers) == max(modifiers) else "{:+d} ถึง {:+d}".format(min(modifiers), max(modifiers))
     $ art = salary_asset("images/gui/difficulty/{}.webp".format(preview))
+    $ preview_size = (688, 596)
 
     add Solid("#101b24") at salary_bleed
+    $ backdrop = salary_asset("images/gui/difficulty-background.webp")
+    if backdrop:
+        use salary_backdrop(backdrop)
+        add Solid("#101b2440") at salary_bleed
     hbox:
         xalign .5
         yalign .5
@@ -169,11 +174,11 @@ screen salary_difficulty():
             vbox:
                 spacing 16
                 fixed:
-                    xysize (688, 596)
-                    add Solid(accent)
+                    xysize preview_size
                     if art:
-                        add art fit "cover" xysize (688, 596)
+                        add salary_card_window(art, *preview_size, radius=18, fit="cover")
                     else:
+                        add salary_card_corner(18, accent, size=preview_size)
                         text profile["name"] style "salary_heading" color "#182630" align (.5, .5)
                 vbox:
                     xalign .5

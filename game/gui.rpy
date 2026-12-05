@@ -55,16 +55,11 @@ transform salary_bleed:
     align (.5, .5)
     xysize (config.screen_width, config.screen_height)
 
-transform salary_bleed_art:
-    align (.5, .5)
-    xysize (config.screen_width, config.screen_height)
-    fit "cover"
-    blur 36
-
 screen salary_backdrop(art):
-    if salary_bleed_x or salary_bleed_y:
-        add art at salary_bleed_art
-    add art fit "cover" xysize (1920, 1080)
+    add art:
+        align (.5, .5)
+        xysize (config.screen_width, config.screen_height)
+        fit "cover"
 
 ## Enable checks for invalid or unstable properties in screens or transforms
 define config.check_conflicting_properties = True

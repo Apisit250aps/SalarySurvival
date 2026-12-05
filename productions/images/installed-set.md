@@ -1,6 +1,6 @@
 # ภาพที่ติดตั้งในเกม
 
-ชุด `basic-style` นี้มี 19 ชิ้น ใช้เครื่องมือ ImageGen ใน Codex พรีวิวความยากสี่ภาพและฉากกรุงเทพฯ ใช้ภาพร่างที่คัดจากรอบก่อน สไปรต์หลักและการ์ดความเครียดอ้างอิงรูปลักษณ์ตัวละครจากภาพพรีวิว `normal` สไปรต์อีกสองสีหน้าอ้างอิง `happy` โดยตรง ชุด [ฉากเหตุการณ์เต็มจอ](backgrounds/event-scenes.md) บันทึกแยกไว้สำหรับภาพเพิ่มอีก 4 ชิ้น
+ชุด `basic-style` นี้มี 20 ชิ้น ใช้เครื่องมือ ImageGen ใน Codex พรีวิวความยากสี่ภาพและฉากกรุงเทพฯ ใช้ภาพร่างที่คัดจากรอบก่อน ส่วนฉากหลังหน้าเลือกความยากอิงลายเส้นจากเมนูหลัก สไปรต์หลักและการ์ดความเครียดอ้างอิงรูปลักษณ์ตัวละครจากภาพพรีวิว `normal` สไปรต์อีกสองสีหน้าอ้างอิง `happy` โดยตรง ชุด [ฉากเหตุการณ์เต็มจอ](backgrounds/event-scenes.md) บันทึกแยกไว้
 
 | ไอดี | ไฟล์จาก ImageGen | ต้นฉบับ | ไฟล์เกม |
 | --- | --- | --- | --- |
@@ -8,6 +8,7 @@
 | `gui/difficulty/normal` | `exec-57b2b3db-6b4e-494c-a682-6e7eeb43427f.png` | [PNG](../../assets/images/gui/difficulty/normal.png) | [WebP](../../game/images/gui/difficulty/normal.webp) |
 | `gui/difficulty/hard` | `exec-97e3e2d1-13f2-463c-890b-56478e06044e.png` | [PNG](../../assets/images/gui/difficulty/hard.png) | [WebP](../../game/images/gui/difficulty/hard.webp) |
 | `gui/difficulty/expert` | `exec-85960b4f-aad8-40c1-b67b-69eb6b73468b.png` | [PNG](../../assets/images/gui/difficulty/expert.png) | [WebP](../../game/images/gui/difficulty/expert.webp) |
+| `gui/difficulty-background` | `exec-436b3d18-9f2b-42e8-a401-880929fe0e18.png` | [PNG](../../assets/images/gui/difficulty-background.png) | [WebP](../../game/images/gui/difficulty-background.webp) |
 | `backgrounds/bangkok-morning` | `exec-5a804026-e2f6-44eb-b7a7-5c1e04078f0c.png` | [PNG](../../assets/images/backgrounds/bangkok-morning.png) | [WebP](../../game/images/backgrounds/bangkok-morning.webp) |
 | `backgrounds/rental-room` | `exec-257e05da-caaa-4843-929a-4886ce39a912.png` | [PNG](../../assets/images/backgrounds/rental-room.png) | [WebP](../../game/images/backgrounds/rental-room.webp) |
 | `gui/main-menu` | `exec-f1097dc4-66d9-4f5d-8492-2c5b1c2eed16.png` | [PNG](../../assets/images/gui/main-menu.png) | [WebP](../../game/images/gui/main-menu.webp) |

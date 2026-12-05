@@ -8,6 +8,7 @@
 - image game/images/gui/hud/**
 - image game/images/gui/board/**
 - image game/images/gui/calendar/event-calendar-*.png
+- image game/images/gui/difficulty-background.webp
 + image game/**
 - music game/audio/sfx/**
 + music game/audio/**

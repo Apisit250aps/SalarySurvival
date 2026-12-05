@@ -11,6 +11,21 @@ init python:
         x, y, w, h = rect
         return (x - salary_bleed_x, y - salary_bleed_y, w, h)
 
+    def salary_test_backdrop_sharp_edges():
+        image = renpy.display.draw.screenshot(renpy.game.interface.surftree)
+        width, height = image.get_size()
+        rows = range(height // 3, 2 * height // 3, 3)
+        columns = range(width // 3, 2 * width // 3, 3)
+        edges = (
+            [(12, y) for y in rows],
+            [(width - 13, y) for y in rows],
+            [(x, 12) for x in columns],
+            [(x, height - 13) for x in columns],
+        )
+        # A blurred or uncovered edge cannot show both tones of the reference checks.
+        levels = [[image.get_at(pixel)[0] for pixel in edge] for edge in edges]
+        return all(min(values) < 16 and max(values) > 239 for values in levels)
+
     def salary_test_rail_overlaps_footer():
         focuses = renpy.display.focus.focus_list
         footer = [focus for focus in focuses if isinstance(getattr(focus.widget, "clicked", None), MainMenu)]
@@ -159,6 +174,14 @@ label salary_test_sync_progress:
     call screen salary_test_sync_finished
     return
 
+screen salary_test_backdrop_grid():
+    zorder 200
+    $ white = Solid("#fff", xysize=(32, 32))
+    $ black = Solid("#000", xysize=(32, 32))
+    $ checks = Composite((64, 64), (0, 0), white, (32, 0), black, (0, 32), black, (32, 32), white)
+    $ art = Transform(Tile(checks), xysize=(1920, 1080))
+    use salary_backdrop(art)
+
 testsuite salary:
     before testcase:
         if not screen "main_menu":
@@ -177,6 +200,12 @@ testsuite salary:
         pause until screen "salary_table"
         assert eval (salary_game.run.current_money == 3000 and salary_game.run.current_week == 1)
         assert eval (len(salary_game.run.available_crises) == 2)
+
+    testcase backdrop_stays_sharp_at_canvas_edges:
+        run Show("salary_test_backdrop_grid")
+        pause 0.5
+        assert eval salary_test_backdrop_sharp_edges()
+        run Hide("salary_test_backdrop_grid")
 
     testcase calendar_road_and_life_tabs:
         click id "salary_offer_0"

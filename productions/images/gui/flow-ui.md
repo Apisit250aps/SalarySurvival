@@ -6,7 +6,7 @@
 
 ## เลือกความยาก
 
-ปุ่มสี่ระดับอยู่ทางซ้าย แผ่นภาพสีครีมอยู่ทางขวา เปลี่ยนภาพและรายละเอียดเมื่อกดระดับ กดยืนยันที่ใต้ภาพและรายละเอียดฝั่งขวาเพื่อเริ่มรอบเล่นและไปยังโทรศัพท์
+ปุ่มสี่ระดับอยู่ทางซ้าย แผ่นภาพสีครีมอยู่ทางขวา เปลี่ยนภาพและรายละเอียดเมื่อกดระดับ กดยืนยันที่ใต้ภาพและรายละเอียดฝั่งขวาเพื่อเริ่มรอบเล่นและไปยังโทรศัพท์ ภาพพรีวิวทั้งสี่ระดับใช้หน้ากากมุมมนรัศมี 18 พิกเซลที่กรอบแสดงผล
 
 ผลิตภาพเต็มกรอบ 1200 × 1040 โดยให้องค์ประกอบหลักอยู่ในพื้นที่กลาง 80% ต้นฉบับ `assets/images/gui/difficulty/<level>.png` และส่งออก `game/images/gui/difficulty/<level>.webp` แยกสี่ไฟล์
 
@@ -31,6 +31,31 @@ signage, logos, numerals, buttons, borders or watermarks.
 | `normal` | On a usual Bangkok commute, the worker holds a transit card while a blue elevated train approaches. Calm expression, a few simplified concrete buildings and muted teal shadows. |
 | `hard` | In a small rented room, the worker holds two blank utility envelopes beside a stack on the table. A little fan and a cup of tea. Coral and peach accents with a determined expression. |
 | `expert` | Under a neighborhood market awning at dusk, the worker balances grocery bags and checks an unbranded phone. Cool pastel blues, warm stall lights and a steady, focused expression. |
+
+### ฉากหลังโต๊ะวางแผนเงินเดือน
+
+ฉากร่วมของทั้งสี่ระดับเป็นโต๊ะริมหน้าต่าง มีสมุด กระเป๋าเงิน เหรียญ และซองค่าใช้จ่าย ใช้พื้นเขียวเข้มเรียบใต้หัวข้อกับปุ่มฝั่งซ้าย สร้างภาพจากหน้าเมนูหลักเป็นอ้างอิงลายเส้นและสี แล้วแก้รอบสองให้พื้นโต๊ะต่อเนื่องหลังตำแหน่งแผ่นตัวอย่างฝั่งขวา [ภาพอ้างอิง](../../../assets/images/gui/main-menu.png) · [ต้นฉบับ PNG](../../../assets/images/gui/difficulty-background.png) · [ไฟล์ในเกม](../../../game/images/gui/difficulty-background.webp)
+
+เก็บต้นฉบับ ImageGen ขนาด 1672 × 941 พิกเซล ส่งออก WebP ขนาด 1920 × 1080 เกมใช้ `salary_backdrop` วาดเต็มจอโดยรักษาสัดส่วนและครอปจากกึ่งกลาง ชั้นสีกรมท่าโปร่งช่วยให้ข้อความอ่านง่ายเมื่ออยู่เหนือฉาก [หน้าจอ Ren’Py](../../../game/screens/salary_menu.rpy) · [เกณฑ์ขนาดจอ](branding.md#ขนาดจอทุกแพลตฟอร์ม)
+
+ภาพจาก Ren’Py หลังลงฉากจริง ตรวจการเปลี่ยนภาพครบสี่ระดับ กลับเมนูหลัก และยืนยันเพื่อเข้าหน้าบัญชีเงินเดือน [จอมือถือจำลอง 19.5:9](../../briefs/previews/difficulty-phone.webp) · [จอแท็บเล็ตจำลอง 4:3](../../briefs/previews/difficulty-tablet.webp)
+
+<details>
+<summary>พรอมป์ที่ส่งให้ ImageGen</summary>
+
+รอบสร้างภาพ ใช้ภาพฉากเมนูหลักเป็นอ้างอิง
+
+```text
+Make a new original full-bleed background illustration for the difficulty selection screen in the existing Thai slice-of-life deck-building game Salary Survivor. Use the attached main menu background as a style reference for the thick softly rounded charcoal outlines, large clean shapes, warm cream and peach against dark teal, and gentle soft shading. Create a new viewpoint and layout: an overhead or shallow three-quarter view looking down at a modest Bangkok office worker's tabletop as they plan how to get to the next payday. A wide 16:9 composition, sharp illustrated art from edge to edge. One large continuous deep desaturated teal desk mat on a subdued warm wooden desk, a blank cream folded budgeting notebook with a narrow pencil, two unmarked envelopes, a small closed muted green wallet with a single coin, and a little plant. Use simple shapes and avoid overcrowding. The background is darker and quieter than a typical hero image, with the wood and peach accents muted enough to sit underneath vivid interface components. The game overlays a large white heading and a stack of buttons in the middle left, and a large cream portrait card in the middle right: reserve the entire left-center region from x=10% to 45% and y=17% to 76% as low-detail deep teal, and carry some illustrated details down the narrow center gap and along the upper and lower areas. Concentrate a few appealing, clearly readable budget props in the near foreground below the left-center controls (x around 34%–54%, y around 78%–91%), so at least the wallet and a visible corner of the notebook remain in the center-safe area when the game crops either vertically or horizontally. Use edge props as secondary visual texture. This is a game scene plate only. No person or hands, no text or numbers even on papers, no flags, no logos, no buttons, no graphical labels, no separate picture frames, no UI, no blur bands, no watermark.
+```
+
+รอบแก้ภาพ ใช้ฉากโต๊ะจากรอบแรกเป็นต้นฉบับ
+
+```text
+Make one precise correction to the attached already-approved widescreen budget desk illustration for Salary Survivor. Remove the entire large empty cream rounded rectangle in the right middle (including its dark outline and its shadow), extending the existing deep teal desk mat through that area in a natural continuous surface. Do not add any paper or object in its place. The surrounding top two envelopes, window and Bangkok skyline, curtains, wooden desk, plant, foreground wallet and coin, and the open notebook with the pencil in the bottom right must remain visually the same in position, shape, palette and texture. Preserve the original wide 16:9 framing. The game draws its own card and controls later. Output only the corrected full-bleed artwork, crisp at all four edges, without any frames, rectangles posed as UI, typography, watermarks, people, or extra props.
+```
+
+</details>
 
 ## โทรศัพท์ตอนเงินเดือนเข้า
 
