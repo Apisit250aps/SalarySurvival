@@ -145,15 +145,15 @@ screen salary_board(g, guide=None, popup="", offer_pick=None, road_week=None):
     $ ended = phase in (State.VICTORY, State.GAME_OVER)
     $ changing_week = phase == State.WEEK_TRANSITION
     $ selection_sheet = choosing or changing_week or popup in ("calendar", "crises")
-    add Solid(SALARY_WEEK_BACKGROUNDS[min(run.current_week - 1, len(SALARY_WEEK_BACKGROUNDS) - 1)])
+    add Solid(SALARY_WEEK_BACKGROUNDS[min(run.current_week - 1, len(SALARY_WEEK_BACKGROUNDS) - 1)]) at salary_bleed
     if selection_sheet:
-        add "images/backgrounds/bangkok-morning.webp" fit "cover" xysize (1920, 1080)
-        add Solid("#14291e77")
+        use salary_backdrop("images/backgrounds/bangkok-morning.webp")
+        add Solid("#14291e77") at salary_bleed
     elif g.battle and not ended:
         $ battle_art = salary_event_background(g.definition(g.battle.card_id))
         if battle_art:
-            add battle_art fit "cover" xysize (1920, 1080)
-            add "gui/salary-scene-shade.png" xysize (1920, 1080)
+            use salary_backdrop(battle_art)
+            add "gui/salary-scene-shade.png" at salary_bleed
 
     if popup and popup not in ("calendar", "crises"):
         use salary_overlay(g, popup)
@@ -773,6 +773,7 @@ screen salary_result_costs(result, extra_fee=0):
         background Solid("#091b1ed0")
         xfill True
         yfill True
+        at salary_bleed
         keyboard_focus False
         action close
     frame:
@@ -892,9 +893,9 @@ screen salary_terminal(g):
             textbutton "ดูฉากจบและสถิติ" id "salary_ui_terminal" style "salary_folder_primary" action Return("ending")
 
 screen salary_summary(g):
-    add Solid("#0a1422")
-    add "images/backgrounds/rental-room.webp" fit "cover" xysize (1920, 1080)
-    add Solid("#19352bd0")
+    add Solid("#0a1422") at salary_bleed
+    use salary_backdrop("images/backgrounds/rental-room.webp")
+    add Solid("#19352bd0") at salary_bleed
     frame:
         background salary_folder_paper()
         xsize 1120
@@ -935,6 +936,7 @@ screen salary_overlay(g, tab):
         background Solid("#041019ee")
         xfill True
         yfill True
+        at salary_bleed
         keyboard_focus False
         action NullAction()
     $ pane_width = 1376

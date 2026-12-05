@@ -330,6 +330,7 @@ screen salary_situation_detail(g, cid, pick=None):
         background Solid("#091b1ed0")
         xfill True
         yfill True
+        at salary_bleed
         keyboard_focus False
         action close
     frame:
@@ -503,6 +504,7 @@ screen salary_card_dialog(cid, cause=None, collection=None):
             background Solid("#070f1bd0")
             xfill True
             yfill True
+            at salary_bleed
             keyboard_focus False
             action Hide("salary_card_dialog")
         use salary_card_preview(g, cid, cause, collection=collection)

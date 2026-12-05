@@ -124,8 +124,10 @@ init python:
             if button is not None:
                 board.take_focuses(0, 0, width, height, renpy.display.render.IDENTITY, None, focuses)
             focus = next((item for item in focuses if item.widget is button and item.w and item.h), None)
+            # Wide canvases put the board in a centered frame; the shade also covers the side bleed.
+            pad = salary_bleed_x
             if focus is None:
-                result.blit(renpy.render(self.shade, width, height, st, at), (0, 0), focus=False)
+                result.blit(renpy.render(self.shade, width + 2 * pad, height, st, at), (-pad, 0), focus=False)
                 return result
 
             margin, stroke = 5, 3
@@ -134,10 +136,10 @@ init python:
             right = min(width, int(focus.x + focus.w) + margin)
             bottom = min(height, int(focus.y + focus.h) + margin)
             for x, y, w, h in (
-                (0, 0, width, top),
-                (0, bottom, width, height - bottom),
-                (0, top, left, bottom - top),
-                (right, top, width - right, bottom - top),
+                (-pad, 0, width + 2 * pad, top),
+                (-pad, bottom, width + 2 * pad, height - bottom),
+                (-pad, top, left + pad, bottom - top),
+                (right, top, width - right + pad, bottom - top),
             ):
                 if w > 0 and h > 0:
                     result.blit(renpy.render(self.shade, w, h, st, at), (x, y), focus=False)
@@ -163,7 +165,7 @@ screen salary_tutorial():
         at partial(SalaryTutorialSpotlight, step.target if step else None, bool(guide.preview))
         use salary_board(guide.game, guide, offer_pick=offer_pick)
         if guide.preview:
-            add Solid("#070f1bd0")
+            add Solid("#070f1bd0") at salary_bleed
             use salary_card_preview(guide.game, *guide.preview, guide=guide)
 
     if step:

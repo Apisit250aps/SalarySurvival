@@ -443,7 +443,7 @@ testsuite salary:
         if not eval renpy.variant("small"):
             move id "salary_ui_history"
             pause until eval (GetTooltip("salary_table") == "ประวัติการเล่น")
-            assert eval (GetFocusRect("tooltip")[0] < 200 and 0 < renpy.get_displayable("salary_table", "salary_ui_hand_trays").style.ypos - sum(GetFocusRect("tooltip")[1::2]) <= 40)
+            assert eval (GetFocusRect("tooltip")[0] - salary_bleed_x < 200 and 0 < renpy.get_displayable("salary_table", "salary_ui_hand_trays").style.ypos - sum(GetFocusRect("tooltip")[1::2]) <= 40)
         click id "salary_ui_history"
         pause until screen "salary_run_history"
         click id "salary_folder_close"

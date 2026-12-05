@@ -1,7 +1,3 @@
 init -100 python hide:
-    import os
-    import sys
-
-    core_dir = os.path.join(config.gamedir, "core")
-    if core_dir not in sys.path:
-        sys.path.insert(0, core_dir)
+    # Ren'Py's importer reads game/core/ through its file loader, which also works inside the Android APK.
+    renpy.add_python_directory("core/")

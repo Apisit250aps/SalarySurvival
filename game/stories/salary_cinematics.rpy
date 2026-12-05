@@ -6,9 +6,9 @@ screen salary_room(clock, balance, mood, calendar=False):
     $ person = salary_asset("images/characters/worker/{}.webp".format(mood))
     zorder -5
     if room_art:
-        add room_art fit "cover" xysize (1920, 1080)
+        use salary_backdrop(room_art)
     else:
-        add Solid("#1b3243")
+        add Solid("#1b3243") at salary_bleed
         add Solid("#304e58") xpos 1090 ypos 90 xysize (600, 540)
         add Solid("#d5b180") xpos 1110 ypos 110 xysize (560, 490)
         add Solid("#f4d5a0") xpos 1135 ypos 135 xysize (510, 440)
@@ -16,7 +16,7 @@ screen salary_room(clock, balance, mood, calendar=False):
         add Solid("#243747") ypos 690 ysize 390
         add Solid("#3c5963") xpos 0 ypos 620 xysize (790, 40)
     if mood == "tired":
-        add Solid("#182840a6")
+        add Solid("#182840a6") at salary_bleed
     if person:
         add person fit "contain" xysize (750, 960) xpos 70 ypos 25
     else:
@@ -99,10 +99,10 @@ screen salary_phone():
     $ balance = sum(amount for _, amount in statement[:step+1])
     $ room_art = salary_asset("images/backgrounds/rental-room.webp")
 
-    add Solid("#122031")
+    add Solid("#122031") at salary_bleed
     if room_art:
-        add room_art fit "cover" xysize (1920, 1080)
-        add Solid("#0b192a80")
+        use salary_backdrop(room_art)
+        add Solid("#0b192a80") at salary_bleed
     frame:
         background Frame(Transform("gui/salary-phone-shell.png", xysize=(132, 132)), 62, 62)
         xysize (450, 975)
@@ -162,10 +162,10 @@ screen salary_new_month(g):
     on "show" action Function(salary_start_first_week_audio)
     $ art = salary_asset("images/backgrounds/bangkok-morning.webp")
     $ budget = salary_cash(g.run.current_money)
-    add Solid("#203940")
+    add Solid("#203940") at salary_bleed
     if art:
-        add art fit "cover" xysize (1920, 1080)
-    add Solid("#0a141a44")
+        use salary_backdrop(art)
+    add Solid("#0a141a44") at salary_bleed
     frame:
         xpos 1810
         xanchor 1.0

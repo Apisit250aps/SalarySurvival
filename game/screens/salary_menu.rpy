@@ -91,10 +91,10 @@ transform salary_title_motion:
         repeat
 
 screen salary_main():
-    add Solid("#0a1422")
+    add Solid("#0a1422") at salary_bleed
     $ menu_art = salary_asset("images/gui/main-menu.webp")
     if menu_art:
-        add menu_art
+        use salary_backdrop(menu_art)
     else:
         add Solid("#13283a") xpos 1190 xsize 730
         add Solid("#274858") xpos 1260 ypos 190 xsize 525 ysize 635
@@ -142,7 +142,7 @@ screen salary_difficulty():
     $ adjustment = "{:+d}".format(modifiers[0]) if min(modifiers) == max(modifiers) else "{:+d} ถึง {:+d}".format(min(modifiers), max(modifiers))
     $ art = salary_asset("images/gui/difficulty/{}.webp".format(preview))
 
-    add Solid("#101b24")
+    add Solid("#101b24") at salary_bleed
     hbox:
         xalign .5
         yalign .5

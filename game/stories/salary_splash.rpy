@@ -9,7 +9,7 @@ transform salary_splash_hold:
     easeout .24 alpha 0.0
 
 screen salary_splash():
-    add Solid("#122938")
+    add Solid("#122938") at salary_bleed
 
     vbox:
         at salary_splash_hold

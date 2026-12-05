@@ -8,7 +8,7 @@ style salary_sync_input is salary_folder_ink:
     adjust_spacing False
 
 screen salary_sync_panel(title):
-    add Solid("#13241dd9")
+    add Solid("#13241dd9") at salary_bleed
     frame:
         background salary_folder_paper()
         align (.5, .5)

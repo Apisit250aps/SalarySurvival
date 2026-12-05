@@ -2,7 +2,7 @@
     "expansion": false,
     "google_play_key": null,
     "google_play_salt": null,
-    "heap_size": "4",
+    "heap_size": "3",
     "icon_name": "Salary Survivor",
     "include_pil": false,
     "include_sqlite": false,

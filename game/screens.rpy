@@ -258,9 +258,9 @@ screen main_menu():
     use salary_main
 
 screen game_menu(title, scroll=None, yinitial=0.0, spacing=0, subtitle=None):
-    add Solid("#172d27")
-    add "images/gui/main-menu.webp" fit "cover" xysize (1920, 1080)
-    add Solid("#142b263e")
+    add Solid("#172d27") at salary_bleed
+    use salary_backdrop("images/gui/main-menu.webp")
+    add Solid("#142b263e") at salary_bleed
     use navigation
 
     frame:
@@ -381,7 +381,7 @@ screen help():
 screen confirm(message, yes_action, no_action, copy=None, confirm_style="salary_folder_danger"):
     modal True
     zorder 200
-    add Solid("#13241dbd")
+    add Solid("#13241dbd") at salary_bleed
     $ title, detail, accept, cancel = copy if copy is not None else salary_confirmation_copy(message)
     $ file_data = salary_confirmation_slot(yes_action)
     frame:

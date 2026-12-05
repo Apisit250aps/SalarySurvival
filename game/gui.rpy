@@ -9,7 +9,44 @@ init offset = -2
 ## Calling gui.init resets the styles to sensible default values, and sets the
 ## width and height of the game.
 init python:
-    gui.init(1920, 1080)
+    def salary_canvas_width():
+        import os
+
+        forced = os.environ.get("SALARY_CANVAS_WIDTH")
+        if forced:
+            return int(forced)
+        if not renpy.android:
+            return 1920
+
+        # Android phones are wider than 16:9; widen the canvas to the display so backdrops reach the edges.
+        import renpy.display as display
+
+        info = display.get_info()
+        wide, tall = max(info.current_w, info.current_h), min(info.current_w, info.current_h)
+        return max(1920, min(2560, int(1080 * wide / tall) // 2 * 2))
+
+    gui.init(salary_canvas_width(), 1080)
+
+    ## Screens keep their 1920 × 1080 layout centered; backdrops use salary_bleed to fill the extra width.
+    salary_bleed_x = (config.screen_width - 1920) // 2
+    if salary_bleed_x:
+        for _layer in config.layers:
+            config.layer_transforms[_layer] = [lambda layer: Fixed(layer, xysize=(1920, 1080), xalign=.5)]
+
+transform salary_bleed:
+    xalign .5
+    xysize (config.screen_width, config.screen_height)
+
+transform salary_bleed_art:
+    xalign .5
+    xysize (config.screen_width, config.screen_height)
+    fit "cover"
+    blur 36
+
+screen salary_backdrop(art):
+    if salary_bleed_x:
+        add art at salary_bleed_art
+    add art fit "cover" xysize (1920, 1080)
 
 ## Enable checks for invalid or unstable properties in screens or transforms
 define config.check_conflicting_properties = True
