@@ -74,7 +74,7 @@ screen salary_labeled_button(icon, label, operation, widget_id=None, tone="salar
             spacing 6
             align (content_xalign, .5)
             add salary_icon(icon, 23, "#29493d") yalign .5
-            text label style "salary_button_text" size (27 if touch_target and renpy.variant("small") else 22) yalign .5
+            text label style (tone + "_text") size (27 if touch_target and renpy.variant("small") else 22) yalign .5
             if badge:
                 frame:
                     background salary_card_corner(6, "#fff8e8")

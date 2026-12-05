@@ -74,6 +74,9 @@ style salary_offer_button is salary_button:
 style salary_offer_confirm is salary_primary:
     insensitive_background salary_button_surface("#d1d7bd")
 
+style salary_offer_confirm_text is salary_primary_text:
+    insensitive_color "#3f5142"
+
 style salary_calendar_offer is salary_offer_button:
     background salary_calendar_cell("#fffaf0")
     hover_background salary_calendar_cell("#fff0cf")

@@ -182,6 +182,28 @@ testsuite salary:
         run FileDelete(1, confirm=False)
         run FilePage(1)
 
+    testcase folder_sync_shows_readable_thai_prompts:
+        click id "salary_ui_settings"
+        pause until screen "preferences"
+        click id "salary_folder_nav_load"
+        pause until screen "load"
+        click "รับเซฟจากอุปกรณ์อื่น"
+        pause until screen "sync_prompt"
+        assert id "salary_sync_submit"
+        keysym "K_a"
+        click id "salary_sync_submit"
+        pause until screen "sync_error"
+        assert eval renpy.get_displayable("sync_error", "salary_sync_error_message").get_all_text().startswith("รูปแบบรหัสเซฟไม่ถูกต้อง")
+        keysym "K_ESCAPE"
+        pause until not screen "sync_error"
+        click id "salary_folder_nav_save"
+        pause until screen "save"
+        click "แชร์เซฟไปอุปกรณ์อื่น"
+        pause until screen "sync_confirm"
+        click id "salary_sync_cancel"
+        pause until not screen "sync_confirm"
+        assert id "salary_folder_close"
+
     testcase folder_settings_use_live_preferences:
         click id "salary_ui_settings"
         pause until screen "preferences"

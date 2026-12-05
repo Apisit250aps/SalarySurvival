@@ -887,43 +887,43 @@ translate None strings:
 
     # renpy/common/00sync.rpy:70
     old "Sync downloaded."
-    new "Sync downloaded."
+    new "รับเซฟแล้ว เลือกช่องเซฟเพื่อเล่นต่อ"
 
     # renpy/common/00sync.rpy:184
     old "Could not connect to the Ren'Py Sync server."
-    new "Could not connect to the Ren'Py Sync server."
+    new "เชื่อมต่อ Ren’Py Sync ไม่ได้ ลองตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง"
 
     # renpy/common/00sync.rpy:186
     old "The Ren'Py Sync server timed out."
-    new "The Ren'Py Sync server timed out."
+    new "Ren’Py Sync ใช้เวลาตอบกลับนานเกินไป ลองอีกครั้ง"
 
     # renpy/common/00sync.rpy:188
     old "An unknown error occurred while connecting to the Ren'Py Sync server."
-    new "An unknown error occurred while connecting to the Ren'Py Sync server."
+    new "Ren’Py Sync ขัดข้อง ลองอีกครั้ง"
 
     # renpy/common/00sync.rpy:204
     old "The Ren'Py Sync server does not have a copy of this sync. The sync ID may be invalid, or it may have timed out."
-    new "The Ren'Py Sync server does not have a copy of this sync. The sync ID may be invalid, or it may have timed out."
+    new "ไม่พบเซฟสำหรับรหัสนี้ ตรวจว่ารหัสถูกต้องหรือสร้างรหัสใหม่จากอุปกรณ์เดิม"
 
     # renpy/common/00sync.rpy:310
     old "Please enter the sync ID you generated.\nNever enter a sync ID you didn't create yourself."
-    new "Please enter the sync ID you generated.\nNever enter a sync ID you didn't create yourself."
+    new "กรอกรหัสที่คุณสร้างจากอุปกรณ์ที่ส่งเซฟ\nใช้เฉพาะรหัสที่คุณสร้างเอง"
 
     # renpy/common/00sync.rpy:329
     old "The sync ID is not in the correct format."
-    new "The sync ID is not in the correct format."
+    new "รูปแบบรหัสเซฟไม่ถูกต้อง ตรวจรหัสจากอุปกรณ์ที่ส่งเซฟแล้วลองอีกครั้ง"
 
     # renpy/common/00sync.rpy:354
     old "The sync could not be decrypted."
-    new "The sync could not be decrypted."
+    new "อ่านข้อมูลเซฟไม่ได้ ลองสร้างรหัสใหม่จากอุปกรณ์เดิม"
 
     # renpy/common/00sync.rpy:377
     old "The sync belongs to a different game."
-    new "The sync belongs to a different game."
+    new "รหัสนี้เป็นของเกมอื่น ตรวจรหัสจากอุปกรณ์ที่ส่งเซฟ"
 
     # renpy/common/00sync.rpy:382
     old "The sync contains a file with an invalid name."
-    new "The sync contains a file with an invalid name."
+    new "ไฟล์เซฟมีชื่อไม่ถูกต้อง ลองสร้างรหัสใหม่จากอุปกรณ์เดิม"
 
     # renpy/common/00sync.rpy:435
     old "This will upload your saves to the {a=https://sync.renpy.org}Ren'Py Sync Server{/a}.\nDo you want to continue?"
