@@ -409,7 +409,7 @@ testsuite salary:
         move id "salary_ui_draw_free"
         run CaptureFocus("salary_test_action")
         assert eval (GetTooltip("salary_table") is None)
-        assert eval (GetFocusRect("salary_test_action")[0] > 1200 and 700 < sum(GetFocusRect("salary_test_action")[1::2]) <= 780)
+        assert eval (GetFocusRect("salary_test_action")[0] > 1200 and 0 < renpy.get_displayable("salary_table", "salary_ui_hand_trays").style.ypos - sum(GetFocusRect("salary_test_action")[1::2]) <= 60)
         assert eval (not renpy.variant("small") or GetFocusRect("salary_test_action")[3] >= 96)
         click id "salary_ui_draw_free"
         assert eval (renpy.get_screen("salary_card_dialog") is None and salary_new_draw.payload["cause"] == "free" and salary_game.run.current_week == 1)
@@ -428,7 +428,7 @@ testsuite salary:
         if not eval renpy.variant("small"):
             move id "salary_ui_history"
             pause until eval (GetTooltip("salary_table") == "ประวัติการเล่น")
-            assert eval (GetFocusRect("tooltip")[0] < 200 and GetFocusRect("tooltip")[1] > 680)
+            assert eval (GetFocusRect("tooltip")[0] < 200 and 0 < renpy.get_displayable("salary_table", "salary_ui_hand_trays").style.ypos - sum(GetFocusRect("tooltip")[1::2]) <= 40)
         click id "salary_ui_history"
         pause until screen "salary_run_history"
         click id "salary_folder_close"

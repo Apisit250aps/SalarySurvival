@@ -180,7 +180,7 @@ screen salary_folder_rail(active):
 screen salary_folder_slots(loading):
     default page_name_value = FilePageNameInputValue(pattern=_("หน้า {}"), auto=_("บันทึกอัตโนมัติ"), quick=_("บันทึกด่วน"))
     $ cols = 2 if renpy.variant("small") else 3
-    $ tile_width = 568 if cols == 2 else 372
+    $ tile_width = 568 if cols == 2 else 360
     $ page_kind = FilePageName(auto="auto", quick="quick")
     $ auto_page = page_kind == "auto"
     vbox:
@@ -207,7 +207,7 @@ screen salary_folder_slots(loading):
             xysize (1212, 597)
             draggable True
             mousewheel True
-            scrollbars ("vertical" if renpy.variant("small") else None)
+            scrollbars "vertical"
             vscrollbar_xsize 9
             vscrollbar_unscrollable "hide"
             vscrollbar_base_bar Solid("#e5d8bd")
@@ -241,23 +241,25 @@ screen salary_folder_slot(loading, auto_page, slot, width):
     $ snapshot = FileJson(slot, "salary_run")
     $ title = snapshot["title"] if snapshot else (FileSaveName(slot) or "รอบที่บันทึกไว้")
     $ action_label = "โหลดรอบนี้" if loading else "บันทึกทับ" if populated else "บันทึกที่นี่"
+    $ thumbnail_width = width - 24
+    $ thumbnail_height = thumbnail_width * 9 // 16
     button:
         id ("salary_folder_slot_" + str(slot))
         style "salary_folder_slot"
-        xysize (width, 282)
+        xysize (width, thumbnail_height + 174 + round(140 * (salary_card_scale() - 1)))
         action FileAction(slot)
         alt "{} · ช่อง {} · {}".format(action_label, slot, title if populated else "ช่องว่าง")
         if populated:
             key "save_delete" action FileDelete(slot)
         vbox:
             xsize (width - 24)
-            spacing 5
+            spacing 4
             fixed:
-                xysize (width - 24, 124)
+                xysize (thumbnail_width, thumbnail_height)
                 if populated:
-                    add salary_card_window(FileScreenshot(slot), width - 24, 124, 6)
+                    add salary_card_window(FileScreenshot(slot), thumbnail_width, thumbnail_height, 6)
                 else:
-                    add salary_card_corner(8, "#efe4cb", size=(width - 24, 124))
+                    add salary_card_corner(8, "#efe4cb", size=(thumbnail_width, thumbnail_height))
                     add salary_icon("save", 43, "#876f53") align (.5, .5)
                 frame:
                     background salary_card_corner(6, "#ffd19f")
@@ -266,10 +268,11 @@ screen salary_folder_slot(loading, auto_page, slot, width):
                     ypos 6
                     text "ช่อง {}".format(slot) style "salary_folder_meta" size 20
             if populated:
-                text title style "salary_folder_ink" size 27 xmaximum (width - 24) language "anywhere" min_width (width - 24)
+                text salary_card_text(title) style "salary_folder_ink" size 27 xmaximum (width - 24) min_width (width - 24)
                 text ("สัปดาห์ {} · {}".format(snapshot["week"], snapshot["difficulty"]) if snapshot else "เซฟจากเวอร์ชันก่อน") style "salary_folder_meta" size 21
                 hbox:
                     xfill True
+                    box_wrap True
                     spacing 10
                     if snapshot:
                         text ("฿{:,}".format(snapshot["money"])) style "salary_folder_ink" color "#244840" size 23
@@ -277,7 +280,6 @@ screen salary_folder_slot(loading, auto_page, slot, width):
             else:
                 text "ช่องว่าง" style "salary_folder_ink" size 26
                 text "ยังไม่เคยบันทึก" style "salary_folder_meta"
-            null height 3
             if loading and not populated:
                 text "ยังโหลดไม่ได้" style "salary_folder_meta"
             elif auto_page and not loading:

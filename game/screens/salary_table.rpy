@@ -437,6 +437,7 @@ screen salary_hand(g, guide, hand_extra, tile_height):
     $ draws = salary_table_draws(g)
     $ new_draw = salary_new_draw if guide is None else guide.latest_draw
     frame:
+        id "salary_ui_hand_trays"
         style "salary_panel"
         xpos 64
         ypos (780 - hand_extra)
@@ -459,7 +460,7 @@ screen salary_hand(g, guide, hand_extra, tile_height):
 screen salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriving, guide, tile_height):
     frame:
         id ("salary_ui_lane_" + key)
-        background ("images/gui/board/lane-{}.png".format(key))
+        background Frame("images/gui/board/lane-{}.png".format(key), 16, 38, 16, 16)
         xysize (580, tile_height + 46 + round(25 * (salary_card_scale() - 1)))
         padding (8, 5)
         vbox:
@@ -593,8 +594,7 @@ screen salary_removal_choices(g, guide=None):
     $ selected = len(g.battle.removal_selection)
     $ used = g.battle.removal_budget - g.removal_remaining
     $ affordable = g.removal_fee <= g.run.current_money
-    $ tile_width = round(210 * salary_card_scale())
-    $ tile_height = salary_hand_tile_size()[1]
+    $ tile_width, tile_height = salary_hand_tile_size(round(210 * salary_card_scale()))
     $ columns = max(1, min(4, 892 // (tile_width + 8)))
     if g.live_cards:
         fixed:
@@ -608,7 +608,7 @@ screen salary_removal_choices(g, guide=None):
         vpgrid:
             cols columns
             transpose False
-            xysize (892, 408 if len(g.live_cards) > columns else tile_height + 10)
+            xysize (892, min(428, 2 * tile_height + 12) if len(g.live_cards) > columns else tile_height + 10)
             spacing 8
             mousewheel "change"
             draggable True
@@ -678,8 +678,8 @@ screen salary_sort(g):
                     yalign .5
                     fixed:
                         id ("salary_ui_sort_art_" + cid)
-                        xysize (68, 56)
-                        use salary_card_picture(g.definition(cid), 68, 56, g.card_kind(cid), compact=True)
+                        xysize (68, 51)
+                        use salary_card_picture(g.definition(cid), 68, g.card_kind(cid), compact=True)
                     vbox:
                         xsize 210
                         yalign .5
