@@ -50,6 +50,15 @@ define SALARY_CARD_WRAP_POINTS = {
         "ของที่ซื้อตุนไว้เริ่มละลาย|พร้อมแผนประหยัด",
         "สายจากบ้านมา|ตอนที่คุณเพิ่งดูยอดคงเหลือ",
         "งานที่ยังไม่ได้กดเซฟ|เหลือเพียงหน้าจอสีดำ",
+        "ป้ายราคาสีแดง|อยู่ตรงระดับสายตาพอดี",
+        "คนส่งถามยอดที่คุณ|จำไม่ได้ว่าเคยกดสั่ง",
+        "ยอดขั้นต่ำสูงกว่า|ราคาจานเดียวที่อยากกิน",
+        "หัวหน้าพิมพ์ว่าแป๊บเดียว|ตอนหกโมงเย็น",
+        "ป้ายเขียนว่าหยุดหนึ่งวัน|ในวันที่คุณหิวที่สุด",
+        "อีเมลขอบคุณมาเร็วกว่า|ที่คุณจะกดยกเลิก",
+        "รถเที่ยวสุดท้ายออกไป|ตอนคุณลงบันได",
+        "บัตรเชิญสวยจนซองด้านใน|ดูบางไปทันที",
+        "คูณพลังการ์ดที่เลือกด้วย 2 การ์ดแต่ละใบ|ถูกคูณได้ครั้งเดียว|ต่อเหตุการณ์",
     )
 }
 
@@ -282,12 +291,13 @@ screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, compact
                     spacing 14
                     use salary_offer_metric("skill-target", "เป้า", target)
                     use salary_offer_metric("calendar", "ฟรี", free, "#e5ebc2")
-                    if not crisis:
+                    # The description below already names the reward; the chip only wraps the row.
+                    if not crisis and not calendar_page:
                         use salary_offer_metric("reward", "", definition.reward_name, "#f6dfb6", limit=272)
             if calendar_page:
                 viewport:
                     id ("salary_ui_offer_description_{}".format(index))
-                    xysize (width, 119)
+                    xysize (width, 147 if compact else 119)
                     mousewheel "change"
                     draggable True
                     scrollbars "vertical"
@@ -298,7 +308,7 @@ screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, compact
                         text salary_card_text(definition.description) style "salary_card_ink" size 23 xmaximum (width - 16)
                         text ("{} {:+d} พลัง".format(salary_card_text(definition.reward_name), definition.base_power)) style "salary_card_ink" size 22 xmaximum (width - 16)
                         for effect in definition.effects:
-                            text effect_text(effect) style "salary_card_note" size 21 xmaximum (width - 16)
+                            text salary_card_text(effect_text(effect)) style "salary_card_note" size 21 xmaximum (width - 16)
 
 
 screen salary_situation_detail(g, cid, pick=None):

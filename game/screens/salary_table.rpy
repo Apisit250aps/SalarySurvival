@@ -267,7 +267,7 @@ screen salary_offer(g, mode, guide=None, offer_pick=None, road_week=None, can_cl
         background offer_background
         xsize 1300
         xalign .5
-        yalign (.70 if event_calendar and calendar else .54)
+        yalign (.85 if event_calendar and calendar else .54)
         padding ((18, 48, 18, 24) if event_calendar else (18, 16))
         at ([salary_fade_arrive] if renpy.game.preferences.transitions else [])
         vbox:
@@ -821,6 +821,15 @@ screen salary_payday_road(g, selected_week=None, interactive=False):
                 hbox:
                     xalign 1.0
                     use salary_offer_metric("wallet", "", "฿{:,}".format(run.current_money), "#f6dfb6")
+                # The week note sits in the row's empty middle so the road stays short.
+                if interactive and week_summary:
+                    text ("ปิดสัปดาห์ {} เหลือ {} รับมือ {} เรื่อง".format(shown_week, salary_cash(week_summary["money"]), week_summary["encounters"])) style "salary_card_note" size 23 align (.5, .5)
+                elif interactive and shown_week <= encounter_weeks:
+                    $ steps = g.config.get("encounter_difficulty_steps") or range(1, encounter_weeks + 1)
+                    $ phase_label = SALARY_PHASES[min(steps[shown_week - 1], len(SALARY_PHASES)) - 1]
+                    text ("สัปดาห์ {} ใช้เป้า{}".format(shown_week, phase_label)) style "salary_card_note" size 21 align (.5, .5)
+                elif interactive:
+                    text ("เงินเดือนเข้าแล้ว" if run.is_victory else "ผ่านวิกฤต {} เรื่อง".format(g.config["required_crisis_count"])) style "salary_card_note" size 21 align (.5, .5)
             fixed:
                 xysize (width, 78)
                 $ line_width = step_spacing * encounter_weeks
@@ -867,14 +876,6 @@ screen salary_payday_road(g, selected_week=None, interactive=False):
                                     else:
                                         text ("{font=DejaVuSans.ttf}✓{/font}" if done else str(week)) style "salary_card_title" size 29 color ("#fff8eb" if current else "#29443a") align (.5, .46)
                                 text (label + " ตอนนี้" if current else label) style "salary_card_note" size 20 xalign .5
-            if interactive and week_summary:
-                text ("ปิดสัปดาห์ {} เหลือ {} รับมือ {} เรื่อง".format(shown_week, salary_cash(week_summary["money"]), week_summary["encounters"])) style "salary_card_note" size 23
-            elif interactive and shown_week <= encounter_weeks:
-                $ steps = g.config.get("encounter_difficulty_steps") or range(1, encounter_weeks + 1)
-                $ phase_label = SALARY_PHASES[min(steps[shown_week - 1], len(SALARY_PHASES)) - 1]
-                text phase_label style "salary_card_note" size 21
-            elif interactive:
-                text ("เงินเดือนเข้าแล้ว" if run.is_victory else "ผ่านวิกฤต {} เรื่อง".format(g.config["required_crisis_count"])) style "salary_card_note" size 21
 
 screen salary_terminal(g):
     frame:
