@@ -250,7 +250,7 @@ class Effects:
         name = self.display_name(cid)
         if effect == "DOUBLE_POWER":
             power = self._raw_power(cid)
-            suffix = " · พลังติดลบเพิ่มขึ้น" if power < 0 else ""
+            suffix = " พลังติดลบเพิ่มขึ้น" if power < 0 else ""
             return f"{name} {power:+d} → {power * 2:+d}{suffix}"
         if effect == "DESTROY_CARD":
             return f"กำจัด {name} ถาวร และยกเลิกผลต่อเนื่องของใบนี้"

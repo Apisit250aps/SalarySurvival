@@ -5,6 +5,10 @@ init python:
 
     SalaryTutorialStep = namedtuple("SalaryTutorialStep", "target command title explanation")
 
+    def salary_guide_text(text):
+        # The guide marks optional breaks where Thai has no visible space.
+        return text.replace("|", "\u200b")
+
     class SalaryTutorial:
         def __init__(self, content):
             self.content = content
@@ -14,47 +18,47 @@ init python:
             income = salary_cash(cards["side_job"].effects[0].amount)
             self.steps = (
                 SalaryTutorialStep("salary_offer_0", ("preview_encounter", "forgot:1"), "เลือกเรื่อง",
-                    "แตะ «ลืมเอาข้าวกล่อง» แล้วดูเป้ากับสิทธิ์ฟรี"),
+                    "แตะ «ลืมเอา|ข้าวกล่อง» แล้วดูเป้า|กับสิทธิ์ฟรี"),
                 SalaryTutorialStep("salary_ui_confirm_offer", ("select_encounter", "forgot:1"), "ยืนยันเรื่อง",
-                    "กด «รับมือเรื่องนี้» เพื่อเริ่มเหตุการณ์"),
+                    "กด «รับมือเรื่องนี้» เพื่อเริ่ม|เหตุการณ์"),
                 SalaryTutorialStep("salary_ui_draw_free", ("draw_free_card",), "ใช้ชีวิตต่อ",
-                    "กด «ใช้ชีวิตต่อ» เพื่อจั่วฟรี 1 ใบ แม้เป้าเป็น 0 ก็ต้องจั่วก่อนสรุปผล"),
-                SalaryTutorialStep("salary_hand_side_job:1", ("inspect_card", "side_job:1"), "ดูรายละเอียดการ์ด",
-                    "แตะการ์ดที่เพิ่งจั่ว เพื่อดูพลังและทักษะ"),
+                    "กด «ใช้ชีวิตต่อ» เพื่อจั่วฟรี 1 ใบ แม้เป้าเป็น 0 ก็ต้องจั่ว|ก่อนสรุปผล"),
+                SalaryTutorialStep("salary_hand_side_job:1", ("inspect_card", "side_job:1"), "ดูรายละเอียด|การ์ด",
+                    "แตะการ์ด|ที่เพิ่งจั่ว เพื่อดูพลัง|และทักษะ"),
                 SalaryTutorialStep("salary_ui_use_card", ("activate_effect", "side_job:1"), "ใช้ทักษะ",
-                    "กด «ใช้ทักษะ» เพื่อรับ {} ใช้ได้หนึ่งครั้งต่อเหตุการณ์".format(income)),
+                    "กด «ใช้ทักษะ» เพื่อรับ {} ใช้ได้หนึ่งครั้ง|ต่อเหตุการณ์".format(income)),
                 SalaryTutorialStep("salary_ui_end", ("end_encounter",), "สรุปผล",
-                    "พลังถึงเป้าแล้ว กด «สรุปผล» แล้วตรวจผลก่อนยืนยัน"),
+                    "พลังถึงเป้าแล้ว กด «สรุปผล» แล้วตรวจผล|ก่อนยืนยัน"),
                 SalaryTutorialStep("salary_ui_continue_result", ("continue_result",), "ไปต่อ",
-                    "การ์ดทักษะใหม่เข้าไปอยู่ในกองพัก เมื่อกองจั่วหมด เกมจะสับกลับมาพร้อมการ์ดใบอื่น"),
-                SalaryTutorialStep("salary_offer_0", ("preview_encounter", "latte:1"), "เลือกเรื่องถัดไป",
-                    "แตะ «กาแฟแก้วละร้อย» รอบนี้ต้องการ 1 แต้ม"),
+                    "การ์ดทักษะใหม่|เข้าไปอยู่ในกองพัก เมื่อกองจั่วหมด เกมจะสับกลับมา|พร้อมการ์ดใบอื่น"),
+                SalaryTutorialStep("salary_offer_0", ("preview_encounter", "latte:1"), "เลือกเรื่อง|ถัดไป",
+                    "แตะ «กาแฟ|แก้วละร้อย» รอบนี้|ต้องการ 1 แต้ม"),
                 SalaryTutorialStep("salary_ui_confirm_offer", ("select_encounter", "latte:1"), "เริ่มรับมือ",
-                    "กด «รับมือเรื่องนี้» เพื่อเริ่มเหตุการณ์"),
+                    "กด «รับมือเรื่องนี้» เพื่อเริ่ม|เหตุการณ์"),
                 SalaryTutorialStep("salary_ui_draw_free", ("draw_free_card",), "ใช้สิทธิ์ฟรี",
-                    "กด «ใช้ชีวิตต่อ» เพื่อจั่วการ์ดฟรี"),
+                    "กด «ใช้ชีวิตต่อ» เพื่อจั่ว|การ์ดฟรี"),
                 SalaryTutorialStep("salary_hand_coffee:1", ("inspect_card", "coffee:1"), "อ่านผลติดลบ",
-                    "แตะ «ติดกาแฟ» ในช่องลดพลัง เพื่อดูว่าพลังลดลงเท่าไร"),
+                    "แตะ «ติดกาแฟ» ในช่องลดพลัง เพื่อดูว่า|พลังลดลง|เท่าไร"),
                 SalaryTutorialStep("salary_ui_close_card", ("close_card",), "ผลติดลบ",
-                    "«ติดกาแฟ» ทำให้พลังลด กด «ปิดรายละเอียด» เพื่อกลับไปดูโต๊ะ"),
+                    "«ติดกาแฟ» ทำให้พลังลด กด «ปิดรายละเอียด» เพื่อกลับไป|ดูโต๊ะ"),
                 SalaryTutorialStep("salary_ui_draw_free", ("draw_free_card",), "ใช้ฟรีอีกครั้ง",
-                    "ดูป้ายฟรีข้างปุ่ม «ใช้ชีวิตต่อ»"),
-                SalaryTutorialStep("salary_hand_routine:1", ("inspect_card", "routine:1"), "อ่านผลคงเดิม",
-                    "แตะ «ใช้ชีวิตตามปกติ» ในช่องคงเดิม"),
+                    "ดูป้ายฟรี|ข้างปุ่ม «ใช้ชีวิตต่อ»"),
+                SalaryTutorialStep("salary_hand_routine:1", ("inspect_card", "routine:1"), "อ่านผล|คงเดิม",
+                    "แตะ «ใช้ชีวิต|ตามปกติ» ในช่องคงเดิม"),
                 SalaryTutorialStep("salary_ui_close_card", ("close_card",), "ผลคงเดิม",
-                    "«ใช้ชีวิตตามปกติ» มีค่า 0 กดปิดรายละเอียดแล้วดูพลังรวม"),
+                    "«ใช้ชีวิต|ตามปกติ» มีค่า 0 กดปิดรายละเอียด|แล้วดูพลังรวม"),
                 SalaryTutorialStep("salary_ui_draw_paid", ("draw_paid_card",), "ดูราคาก่อนกด",
-                    "สิทธิ์ฟรีหมดแล้ว ใช้ชีวิตต่อครั้งนี้จ่าย {}".format(draw)),
+                    "สิทธิ์ฟรีหมดแล้ว ใช้ชีวิตต่อ|ครั้งนี้จ่าย {}".format(draw)),
                 SalaryTutorialStep("salary_hand_lunchbox:1", ("inspect_card", "lunchbox:1"), "อ่านผลบวก",
-                    "แตะ «พกข้าวกล่อง» ในช่องเพิ่มพลัง แล้วดูพลังที่เพิ่มขึ้น"),
+                    "แตะ «พกข้าวกล่อง» ในช่องเพิ่มพลัง แล้วดูพลัง|ที่เพิ่มขึ้น"),
                 SalaryTutorialStep("salary_ui_close_card", ("close_card",), "ผลบวก",
-                    "«พกข้าวกล่อง» เพิ่มพลัง กด «ปิดรายละเอียด» เพื่อกลับไปดูพลังรวม"),
+                    "«พกข้าวกล่อง» เพิ่มพลัง กด «ปิดรายละเอียด» เพื่อกลับไป|ดูพลังรวม"),
                 SalaryTutorialStep("salary_ui_end", ("end_encounter",), "จบเหตุการณ์",
                     "รอบนี้ขาด 1 แต้ม กด «จบเหตุการณ์» แล้วตรวจยอด {} ก่อนยืนยัน".format(point)),
                 SalaryTutorialStep("salary_hand_coffee:1", ("select_removal_card", "coffee:1"), "ปรับกิจวัตร",
-                    "แตะภาพ «ติดกาแฟ» ในหน้าสรุป เพื่อเลือกเลิกนิสัยนี้"),
+                    "แตะภาพ «ติดกาแฟ» ในหน้าสรุป เพื่อเลือก|เลิกนิสัยนี้"),
                 SalaryTutorialStep("salary_ui_confirm_removal", ("confirm_removal",), "เลิกถาวร",
-                    "นิสัยและทักษะใช้ {} แต้ม ความเครียดใช้ {} แต้ม เกินโควตาจ่าย {} ต่อแต้ม".format(
+                    "นิสัยและทักษะ|ใช้ {} แต้ม ความเครียด|ใช้ {} แต้ม เกินโควตา|จ่าย {} ต่อแต้ม".format(
                         settings["normal_card_removal_cost"], settings["stress_card_removal_cost"], point)),
             )
             self.reset()
@@ -174,14 +178,14 @@ screen salary_tutorial():
         $ small_preview = guide.preview and renpy.variant("small")
         frame:
             style "salary_tutorial_panel"
-            xpos (42 if choosing else 64 if resolving else 1524 if small_preview else 1340 if guide.preview else 514)
+            xpos (42 if choosing else 64 if resolving else 1480 if small_preview else 1340 if guide.preview else 514)
             ypos (260 if choosing else 490 if resolving else 270 if guide.preview else 310)
-            xsize (250 if choosing else 560 if resolving else 332 if small_preview else 516 if guide.preview else 670)
+            xsize (330 if choosing else 560 if resolving else 376 if small_preview else 516 if guide.preview else 670)
             vbox:
                 spacing 10
                 text ("ขั้นที่ {} / {}".format(guide.step_index + 1, len(guide.steps))) style "salary_label"
-                text step.title style "salary_heading" language "anywhere"
-                text step.explanation style "salary_tutorial_body" size (25 if choosing or small_preview else 27)
+                text salary_guide_text(step.title) style "salary_tutorial_heading"
+                text salary_guide_text(step.explanation) style "salary_tutorial_body" size (25 if choosing or small_preview else 27)
     else:
         use salary_tutorial_complete(guide, leave)
 
@@ -195,9 +199,9 @@ screen salary_tutorial_complete(guide, leave):
             spacing 14
             text "จบการฝึกแล้ว" style "salary_title"
             text "ก่อนเริ่มเดือนจริง" style "salary_label"
-            text "กด «ใช้ชีวิตต่อ» เพื่อจั่วการ์ด แตะการ์ดบนโต๊ะเพื่อดูทักษะ" style "salary_tutorial_body"
-            text "เมื่อจบสัปดาห์ เลือกเหตุการณ์ถัดไปในหน้าเส้นทางถึงวันเงินเดือนออก" style "salary_tutorial_body"
-            text ("ปลายเดือน · รับมือวิกฤต {} เรื่อง ถ้าพลาดเป้าหรือจ่ายไม่ไหว เกมจะจบ".format(
+            text salary_guide_text("กด «ใช้ชีวิตต่อ» เพื่อจั่วการ์ด แตะการ์ดบนโต๊ะ|เพื่อดูทักษะ") style "salary_tutorial_body"
+            text salary_guide_text("เมื่อจบสัปดาห์ เลือกเหตุการณ์ถัดไป|ในหน้าเส้นทาง|ถึงวันเงินเดือนออก") style "salary_tutorial_body"
+            text salary_guide_text("ปลายเดือน รับมือวิกฤต {} เรื่อง ถ้าพลาดเป้า|หรือจ่ายไม่ไหว เกมจะจบ".format(
                 guide.game.config["required_crisis_count"])) style "salary_tutorial_body"
             null height 8
             hbox:
@@ -218,6 +222,11 @@ style salary_tutorial_leave_text is salary_button_text:
     color "#f0f5f8"
     hover_color "#ffffff"
 
+style salary_tutorial_heading is salary_heading:
+    language "unicode"
+    layout "greedy"
+
 style salary_tutorial_body is salary_body:
     size 27
-    language "anywhere"
+    language "unicode"
+    layout "greedy"

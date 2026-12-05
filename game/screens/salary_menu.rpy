@@ -181,8 +181,8 @@ screen salary_difficulty():
                     spacing 5
                     text profile["name"] style "salary_heading" size 42 color "#222a30"
                     text caption style "salary_body" size 24 color "#37454c"
-                    text ("เงินเริ่มต้น {}  ·  ความเครียด {} รายการ".format(salary_cash(starting), profile["starting_stress"])) style "salary_body" size 24 color "#243d39"
-                    text ("เป้าเหตุการณ์ {}  ·  เป้าวิกฤต {:+d}".format(adjustment, profile["crisis_modifier"])) style "salary_body" size 22 color "#4a5660"
+                    text ("เงินเริ่มต้น {}    ความเครียด {} รายการ".format(salary_cash(starting), profile["starting_stress"])) style "salary_body" size 24 color "#243d39"
+                    text ("เป้าเหตุการณ์ {}    เป้าวิกฤต {:+d}".format(adjustment, profile["crisis_modifier"])) style "salary_body" size 22 color "#4a5660"
                 textbutton "ยืนยันความยาก":
                     id "salary_ui_confirm_difficulty"
                     style "salary_primary"

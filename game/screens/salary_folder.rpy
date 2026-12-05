@@ -97,12 +97,20 @@ style salary_folder_slot is button:
     padding (12, 12)
     activate_sound SALARY_UI_CLICK
 
-style salary_folder_slider is slider:
+style salary_folder_progress is bar:
     ysize 32
     xfill True
+    bar_resizing False
     left_bar salary_button_surface("#84b193")
     right_bar salary_button_surface("#d8c4a0")
-    thumb salary_button_surface("#ffd19f")
+
+style salary_folder_slider is salary_folder_progress:
+    # The 32 px thumb overlaps the seam without clipping at either end.
+    left_gutter 16
+    right_gutter 16
+    thumb_offset 16
+    thumb Transform("gui/salary-button.png", xysize=(32, 32), fit="fill", matrixcolor=TintMatrix("#ffd19f"))
+    hover_thumb Transform("gui/salary-button.png", xysize=(32, 32), fit="fill", matrixcolor=TintMatrix("#ffe8bc"))
 
 screen salary_folder_rule():
     frame:
@@ -271,14 +279,14 @@ screen salary_folder_slot(loading, auto_page, slot, width):
                     text "ช่อง {}".format(slot) style "salary_folder_meta" size 20
             if populated:
                 text salary_card_text(title) style "salary_folder_ink" size 27 xmaximum (width - 24) min_width (width - 24)
-                text ("สัปดาห์ {} · {}".format(snapshot["week"], snapshot["difficulty"]) if snapshot else "เซฟจากเวอร์ชันก่อน") style "salary_folder_meta" size 21
+                text ("สัปดาห์ {} {}".format(snapshot["week"], snapshot["difficulty"]) if snapshot else "เซฟจากเวอร์ชันก่อน") style "salary_folder_meta" size 21
                 hbox:
                     xfill True
                     box_wrap True
                     spacing 10
                     if snapshot:
                         text ("฿{:,}".format(snapshot["money"])) style "salary_folder_ink" color "#244840" size 23
-                    text FileTime(slot, format="%d/%m/%Y · %H:%M", empty="") style "salary_folder_meta" size 20
+                    text FileTime(slot, format="%d/%m/%Y %H:%M", empty="") style "salary_folder_meta" size 20
             else:
                 text "ช่องว่าง" style "salary_folder_ink" size 26
                 text "ยังไม่เคยบันทึก" style "salary_folder_meta"

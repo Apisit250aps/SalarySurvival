@@ -89,5 +89,5 @@ screen sync_progress():
     layer config.interface_layer
     zorder 100
     use salary_sync_panel("กำลังโอนเซฟ…"):
-        bar value FetchProgressValue() style "salary_folder_slider"
+        bar value FetchProgressValue() style "salary_folder_progress"
     key "game_menu" action NullAction()

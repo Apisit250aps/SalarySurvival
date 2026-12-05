@@ -49,7 +49,7 @@ init python:
         if any(event.event_type == "DECK_SHUFFLED" and event.payload["deck"] == "player" for event in events):
             summary = "สับการ์ดกลับเข้ากองจั่ว"
             if stress:
-                summary += " · เพิ่มการ์ดความเครียด {} ใบ".format(stress)
+                summary += " เพิ่มการ์ดความเครียด {} ใบ".format(stress)
             messages.append(summary)
         removed = sum(event.event_type == "CARD_DESTROYED" for event in events)
         if removed:

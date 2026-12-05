@@ -310,7 +310,7 @@ screen about():
             spacing 15
             text "[config.name!t]" style "salary_folder_heading"
             text ("เวอร์ชัน " + config.version) style "salary_folder_note"
-            text "ใช้ภาพประกอบและตัวละครของ Salary Survivor · ฟอนต์ Itim" style "salary_folder_ink"
+            text "ใช้ภาพประกอบและตัวละครของ Salary Survivor  ฟอนต์ Itim" style "salary_folder_ink"
             if gui.about:
                 text "[gui.about!t]" style "salary_folder_ink"
             use salary_folder_rule()
@@ -407,7 +407,7 @@ screen confirm(message, yes_action, no_action, copy=None, confirm_style="salary_
                         $ snapshot = file_data.get("salary_run")
                         text (snapshot["title"] if snapshot else file_data.get("_save_name") or "รอบที่บันทึกไว้") style "salary_folder_ink"
                         if snapshot:
-                            text ("สัปดาห์ {} · ฿{:,}".format(snapshot["week"], snapshot["money"])) style "salary_folder_note"
+                            text ("สัปดาห์ {} ฿{:,}".format(snapshot["week"], snapshot["money"])) style "salary_folder_note"
             use salary_folder_rule()
             hbox:
                 spacing 13

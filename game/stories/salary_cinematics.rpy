@@ -50,7 +50,7 @@ screen salary_room(clock, balance, mood, calendar=False):
         padding (32, 24)
         vbox:
             spacing 8
-            text (clock + " · บัญชีเงินเดือน") style "salary_folder_note"
+            text (clock + " บัญชีเงินเดือน") style "salary_folder_note"
             use salary_folder_rule()
             text "ยอดคงเหลือ" style "salary_folder_meta"
             text balance style "salary_folder_title"
@@ -176,10 +176,10 @@ screen salary_new_month(g):
         padding (36, 31)
         vbox:
             spacing 12
-            text "กรุงเทพฯ · เช้าวันแรกของเดือน" style "salary_folder_heading" size 44
+            text "กรุงเทพฯ เช้าวันแรกของเดือน" style "salary_folder_heading" size 44
             text "กลิ่นข้าวแกงลอยมาจากปากซอย วินมอเตอร์ไซค์เริ่มเรียกคนไปขึ้นรถไฟฟ้า ส่วนคุณกำลังคิดว่ามื้อเที่ยงวันนี้จะกินอะไรดี" style "salary_folder_ink"
             use salary_folder_rule()
-            text ("งบเริ่มเล่น  {}    ·    อีก 4 สัปดาห์ถึงเงินเดือนออก".format(budget)) style "salary_folder_ink" color "#315747"
+            text ("งบเริ่มเล่น  {}        อีก 4 สัปดาห์ถึงเงินเดือนออก".format(budget)) style "salary_folder_ink" color "#315747"
             textbutton "เริ่มวันแรก" style "salary_folder_primary" xalign 1.0 action Return()
 
 label salary_opening:

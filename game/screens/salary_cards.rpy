@@ -296,7 +296,7 @@ screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, compact
                         xmaximum (width - 16)
                         spacing 4
                         text salary_card_text(definition.description) style "salary_card_ink" size 23 xmaximum (width - 16)
-                        text ("{} · {:+d} พลัง".format(salary_card_text(definition.reward_name), definition.base_power)) style "salary_card_ink" size 22 xmaximum (width - 16)
+                        text ("{} {:+d} พลัง".format(salary_card_text(definition.reward_name), definition.base_power)) style "salary_card_ink" size 22 xmaximum (width - 16)
                         for effect in definition.effects:
                             text effect_text(effect) style "salary_card_note" size 21 xmaximum (width - 16)
 
@@ -425,7 +425,7 @@ screen salary_hand_card(g, cid, power, cause, animate=False, guide=None, removal
             $ selected = cid in b.removal_selection
             $ cost = g.removal_cost(cid)
             $ pick = salary_button("select_removal_card", cid, guide=guide)
-            $ status = ("เลือก · {} แต้ม" if selected else "เลิก · {} แต้ม").format(cost)
+            $ status = ("เลือก {} แต้ม" if selected else "เลิก {} แต้ม").format(cost)
         elif phase in (State.ENCOUNTER_RESOLUTION, State.CRISIS_RESOLUTION):
             if b.resolution_input == "half_count":
                 $ stress, eligible, slots = g.half_count()
@@ -458,7 +458,7 @@ screen salary_hand_card(g, cid, power, cause, animate=False, guide=None, removal
         padding (8, 7)
         at ([salary_card_placed] if animate and renpy.game.preferences.transitions else [])
         alt ("{} · {} · {} · {}".format(title, SALARY_CARD_THEMES[kind][0], score, status))
-        tooltip ("{} · {} · {}".format(title, SALARY_CARD_THEMES[kind][0], origin) if pick and guide is None and removal_width is None else None)
+        tooltip ("{}  {}  {}".format(title, SALARY_CARD_THEMES[kind][0], origin) if pick and guide is None and removal_width is None else None)
         action (pick or NullAction())
         sensitive (pick is not None)
         selected selected
