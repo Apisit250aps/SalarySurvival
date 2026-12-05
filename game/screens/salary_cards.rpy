@@ -226,12 +226,13 @@ screen salary_deck_card(g, cid, tab):
     $ active = g.active_effect(cid)
     $ skill = SALARY_EFFECT_ICONS.get(active.id) if active else None
     $ width = round(254 * salary_card_scale())
+    $ power = g.effective_card_power(cid) if tab in SALARY_LANE_TITLES else definition.base_power
     button:
         id ("salary_deck_card_" + cid)
         style "salary_hand_tile"
         xysize (width, salary_card_art_size(width - 24)[1] + 104 + round(76 * (salary_card_scale() - 1)))
         action Show("salary_card_dialog", cid=cid, collection=tab)
-        use salary_card_face(definition, g.card_kind(cid), g.display_name(cid), "", "{:+d}".format(definition.base_power), width - 24, compact=True, skill=skill)
+        use salary_card_face(definition, g.card_kind(cid), g.display_name(cid), "", "{:+d}".format(power), width - 24, compact=True, skill=skill)
 
 screen salary_offer_metric(icon, label, value, accent="#d9eadc", limit=460):
     hbox:
@@ -517,8 +518,11 @@ screen salary_card_preview(g, cid, cause, guide=None, collection=None):
     $ active = g.active_effect(cid)
     $ skill = SALARY_EFFECT_ICONS.get(active.id) if active else None
     $ inspecting_deck = collection is not None
+    $ inspecting_lane = collection in SALARY_LANE_TITLES
+    $ base_power = inspecting_deck and not inspecting_lane
     $ usable = not inspecting_deck and g.can_activate(cid)
-    $ power = d.base_power if inspecting_deck else g.effective_card_power(cid)
+    $ power = d.base_power if base_power else g.effective_card_power(cid)
+    $ source_label = SALARY_LANE_TITLES[collection] if inspecting_lane else (SALARY_POPUPS[collection] if inspecting_deck else SALARY_DRAW_LABELS.get(cause, "การ์ดบนโต๊ะ"))
     $ held = g.run.cards[cid]
     $ small = renpy.variant("small")
     $ width = 718 if small else 634
@@ -544,8 +548,8 @@ screen salary_card_preview(g, cid, cause, guide=None, collection=None):
                 vbox:
                     xsize content_width
                     spacing 10
-                    text (SALARY_POPUPS[collection] if inspecting_deck else SALARY_DRAW_LABELS.get(cause, "การ์ดบนโต๊ะ")) style "salary_card_note" size 24
-                    use salary_card_face(d, kind, g.display_name(cid), ("พลังพื้นฐาน" if inspecting_deck else "พลัง"), "{:+d}".format(power), content_width, skill=skill)
+                    text source_label style "salary_card_note" size 24
+                    use salary_card_face(d, kind, g.display_name(cid), ("พลังพื้นฐาน" if base_power else "พลัง"), "{:+d}".format(power), content_width, skill=skill)
                     use salary_card_rule(content_width)
                     for effect in d.effects:
                         text effect_text(effect) style "salary_card_ink" size body_size xmaximum content_width

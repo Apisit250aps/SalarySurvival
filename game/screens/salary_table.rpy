@@ -1,13 +1,15 @@
 init python:
     SALARY_ZONE_LABELS = {"free": "ฟรี", "additional": "จั่วเพิ่ม"}
     SALARY_TABLE_LANES = (
-        ("gain", "+  เพิ่มพลัง", "#aedbc1", "ยังไม่มีการ์ดเพิ่มพลัง"),
-        ("neutral", "0  คงเดิม", "#e5dac3", "ยังไม่มีการ์ดพลัง 0"),
-        ("loss", "−  ลดพลัง", "#f0b3a9", "ยังไม่มีการ์ดลดพลัง"),
+        ("gain", "+", "เพิ่มพลัง", "#aedbc1", "ยังไม่มีการ์ดเพิ่มพลัง"),
+        ("neutral", "0", "คงเดิม", "#e5dac3", "ยังไม่มีการ์ดพลัง 0"),
+        ("loss", "−", "ลดพลัง", "#f0b3a9", "ยังไม่มีการ์ดลดพลัง"),
     )
+    SALARY_LANE_TITLES = {key: title for key, _, title, _, _ in SALARY_TABLE_LANES}
+    SALARY_LANE_EMPTY = {key: empty for key, _, _, _, empty in SALARY_TABLE_LANES}
 
     def salary_table_cards(game):
-        lanes = {key: [] for key, _, _, _ in SALARY_TABLE_LANES}
+        lanes = {key: [] for key in SALARY_LANE_TITLES}
         removed = []
         for cid in reversed(game.battle.active_cards):
             if game.run.cards[cid].is_destroyed:
@@ -18,6 +20,23 @@ init python:
             lanes[key].append((cid, power))
         lanes["neutral"].extend(removed)
         return lanes
+
+    def salary_board_worker_mood(game):
+        result = game.battle.result
+        if result:
+            if result["paid"] < result["total"]:
+                return "shocked"
+            return "happy" if result["won"] else "tired"
+
+        totals = game.resolution_totals()
+        if not game.first_free_draw_required:
+            if totals["total"] > game.run.current_money:
+                return "shocked"
+            if totals["won"]:
+                return "happy"
+        if game.in_crisis or totals["passive"] or totals["power"] < 0:
+            return "tired"
+        return "focused"
 
     def salary_table_draws(game):
         draws = {}
@@ -357,6 +376,17 @@ screen salary_battle(g, guide=None):
     $ resolving = phase in (State.CARD_REMOVAL_SELECTION, State.ENCOUNTER_CLEANUP)
     $ tile_height = salary_hand_tile_size()[1]
     $ hand_extra = tile_height - 184 + round(44 * (salary_card_scale() - 1))
+    $ mood = salary_board_worker_mood(g)
+    $ worker = salary_asset("images/characters/worker/{}.webp".format(mood))
+
+    if worker:
+        add worker:
+            id ("salary_ui_worker_" + mood)
+            xpos 1856
+            xanchor 1.0
+            ypos (130 if resolving else 202)
+            xysize (386, 250 if resolving else 306)
+            fit "contain"
 
     vbox:
         xpos 64
@@ -452,12 +482,19 @@ screen salary_hand(g, guide, hand_extra, tile_height):
                 text str(len(cards)) style "salary_scene_muted" size 18 yalign .5
             hbox:
                 spacing 10
-                for key, label, accent, empty_text index key in SALARY_TABLE_LANES:
+                for key, mark, label, accent, empty_text index key in SALARY_TABLE_LANES:
                     $ entries = lanes[key]
                     $ arriving = new_draw if new_draw and any(cid == new_draw.source_id for cid, _ in entries) else None
-                    use salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriving, guide, tile_height)
+                    use salary_hand_lane(g, key, mark, label, accent, empty_text, entries, draws, arriving, guide, tile_height)
 
-screen salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriving, guide, tile_height):
+style salary_lane_browse is button:
+    background salary_card_corner(8, "#ffe39a")
+    hover_background salary_card_corner(8, "#fff0bc")
+    activate_sound SALARY_UI_CLICK
+    padding (0, 0)
+    keyboard_focus True
+
+screen salary_hand_lane(g, key, mark, label, accent, empty_text, entries, draws, arriving, guide, tile_height):
     frame:
         id ("salary_ui_lane_" + key)
         background Frame("images/gui/board/lane-{}.png".format(key), 16, 38, 16, 16)
@@ -465,20 +502,32 @@ screen salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriv
         padding (8, 5)
         vbox:
             spacing 2
-            hbox:
-                spacing 10
-                text label style "salary_scene_label" size 24 color accent
-                text str(sum(power is not None for _, power in entries)) style "salary_scene_label" size 22 color "#f7f5e9" yalign .5
-                if arriving:
-                    text "จั่วล่าสุด" style "salary_scene_label" size 21 yalign .5
-                $ removed = sum(power is None for _, power in entries)
-                if removed:
-                    text ("เลิกใช้แล้ว {}".format(removed)) style "salary_scene_muted" size 17 yalign .5
+            fixed:
+                xysize (564, 34)
+                hbox:
+                    yalign .5
+                    spacing 10
+                    text (mark + "  " + label) style "salary_scene_label" size 24 color accent
+                    text str(sum(power is not None for _, power in entries)) style "salary_scene_label" size 22 color "#f7f5e9" yalign .5
+                    if arriving:
+                        text "จั่วล่าสุด" style "salary_scene_label" size 21 yalign .5
+                    $ removed = sum(power is None for _, power in entries)
+                    if removed:
+                        text ("เลิกใช้แล้ว {}".format(removed)) style "salary_scene_muted" size 17 yalign .5
+                if guide is None:
+                    button:
+                        id ("salary_ui_open_lane_" + key)
+                        style "salary_lane_browse"
+                        xysize (76, 34)
+                        align (1.0, .5)
+                        alt ("ดูการ์ด" + label)
+                        action Show("salary_lane_dialog", lane=key)
+                        add salary_icon("deck", 24, "#3d2c1d") align (.5, .5)
             if entries:
                 $ newest = max((draws[cid].sequence_number for cid, _ in entries if cid in draws), default=0)
                 viewport:
                     id ("salary_lane_scroll_{}_{}".format(key, newest))
-                    xysize (564, tile_height + 8)
+                    xysize (564, tile_height)
                     mousewheel ("horizontal-change" if guide is None else False)
                     arrowkeys False
                     draggable (guide is None)
@@ -495,7 +544,7 @@ screen salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriv
                             use salary_hand_card(g, cid, power, cause, animate, guide)
             else:
                 fixed:
-                    xysize (564, tile_height + 8)
+                    xysize (564, tile_height)
                     hbox:
                         align (.5, .45)
                         spacing 9
@@ -980,6 +1029,40 @@ screen salary_overlay(g, tab):
                             use salary_run_history_entries(g)
 
 
+screen salary_lane_dialog(lane):
+    modal True
+    zorder 100
+    $ close = Hide("salary_lane_dialog")
+    key "game_menu" action close
+    $ g = salary_game
+    if g and g.battle:
+        $ cards = [cid for cid, power in salary_table_cards(g)[lane] if power is not None]
+        button:
+            background Solid("#070f1bd0")
+            xfill True
+            yfill True
+            at salary_bleed
+            keyboard_focus False
+            action close
+        frame:
+            style "salary_panel"
+            align (.5, .5)
+            xsize 1440
+            padding (36, 28)
+            vbox:
+                spacing 18
+                fixed:
+                    xysize (1370, 56)
+                    text ("การ์ด" + SALARY_LANE_TITLES[lane]) style "salary_heading" yalign .5
+                    textbutton "ปิด" id "salary_ui_close_lane_dialog" style "salary_button" align (1.0, .5) action close
+                if cards:
+                    use salary_collection_grid(g, lane, cards)
+                else:
+                    text SALARY_LANE_EMPTY[lane] id "salary_ui_lane_dialog_empty" style "salary_body" xalign .5
+    else:
+        timer 0.01 action close
+
+
 screen salary_deck_view(g, tab):
     $ cards = salary_deck_items(g, tab)
     vbox:
@@ -994,22 +1077,7 @@ screen salary_deck_view(g, tab):
                     action SetVariable("salary_popup", choice)
         text "{} {}".format(len(cards), SALARY_DECK_DESCRIPTIONS[tab]) style "salary_body" size 24
         if cards:
-            vpgrid:
-                id ("salary_deck_grid_" + tab)
-                xysize (1370, 598)
-                cols 5
-                transpose False
-                spacing 14
-                mousewheel True
-                draggable True
-                pagekeys True
-                scrollbars "vertical"
-                vscrollbar_xsize 8
-                vscrollbar_unscrollable "hide"
-                vscrollbar_base_bar Solid("#1d3043")
-                vscrollbar_thumb Solid("#4d7285")
-                for cid index cid in cards:
-                    use salary_deck_card(g, cid, tab)
+            use salary_collection_grid(g, tab, cards)
         else:
             vbox:
                 spacing 16
@@ -1022,6 +1090,25 @@ screen salary_deck_view(g, tab):
                     "discard": "กองพักยังว่าง",
                     "destroyed": "ยังไม่มีรายการที่เลิกถาวร",
                 }.get(tab, "ยังไม่มีรายการ") id "salary_ui_empty_deck" style "salary_body" xalign .5
+
+screen salary_collection_grid(g, tab, cards):
+    vpgrid:
+        id ("salary_deck_grid_" + tab)
+        xysize (1370, 598)
+        cols 5
+        transpose False
+        spacing 14
+        mousewheel True
+        draggable True
+        pagekeys True
+        scrollbars "vertical"
+        vscrollbar_xsize 8
+        vscrollbar_unscrollable "hide"
+        vscrollbar_base_bar Solid("#1d3043")
+        vscrollbar_thumb Solid("#4d7285")
+        for cid index cid in cards:
+            use salary_deck_card(g, cid, tab)
+
 
 screen salary_rules(g):
     use salary_help_row("skill-target", "เลือกภาพ แล้วกดรับมือเพื่อยืนยัน")

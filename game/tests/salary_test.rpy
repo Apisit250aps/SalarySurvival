@@ -441,6 +441,47 @@ testsuite salary:
         pause until screen "salary_card_dialog"
         assert eval (renpy.get_screen_variable("cid", "salary_card_dialog") == "coffee:1")
 
+    testcase lane_buttons_open_filtered_read_only_cards:
+        run Call("salary_test_draw", "lanes", "latte:1")
+        pause until screen "salary_table"
+        click id "salary_ui_open_lane_gain"
+        pause until screen "salary_lane_dialog"
+        assert id "salary_ui_lane_dialog_empty"
+        click id "salary_ui_close_lane_dialog"
+        assert id "salary_ui_worker_focused"
+
+        click id "salary_ui_draw_free"
+        assert id "salary_ui_worker_happy"
+        click id "salary_ui_draw_free"
+        click id "salary_ui_draw_paid"
+        click id "salary_ui_open_lane_gain"
+        assert id "salary_deck_card_cook:1"
+        assert eval renpy.get_displayable("salary_lane_dialog", "salary_deck_card_routine:1") is None
+        click id "salary_deck_card_cook:1"
+        pause until screen "salary_card_dialog"
+        assert eval renpy.get_screen_variable("collection", "salary_card_dialog") == "gain"
+        assert eval renpy.get_displayable("salary_card_dialog", "salary_ui_use_card") is None
+        keysym "K_ESCAPE"
+        pause until not screen "salary_card_dialog"
+        assert id "salary_ui_close_lane_dialog"
+        click id "salary_ui_close_lane_dialog"
+
+        click id "salary_ui_open_lane_neutral"
+        assert id "salary_deck_card_routine:1"
+        assert eval renpy.get_displayable("salary_lane_dialog", "salary_deck_card_coffee:1") is None
+        click id "salary_ui_close_lane_dialog"
+        click id "salary_ui_open_lane_loss"
+        assert id "salary_deck_card_coffee:1"
+        assert eval renpy.get_displayable("salary_lane_dialog", "salary_deck_card_cook:1") is None
+        click id "salary_ui_close_lane_dialog"
+        assert eval (salary_game.run.current_money == 2850 and salary_game.live_cards == ["cook:1", "routine:1", "coffee:1"])
+
+    testcase board_worker_reacts_to_crisis_and_unaffordable_costs:
+        run Function(salary_test_crisis, "illness:1")
+        assert id "salary_ui_worker_tired"
+        run Function(salary_test_fixture, "unaffordable")
+        assert id "salary_ui_worker_shocked"
+
     testcase compact_card_wraps_at_thai_word_boundary:
         run Function(salary_test_add_weekend_reward)
         pause .5
