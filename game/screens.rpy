@@ -501,7 +501,7 @@ transform notify_appear:
 
 
 style notify_frame is salary_panel:
-    xpos (config.screen_width - 64)
+    xpos 1856
     xanchor 1.0
     xsize 450
     padding (24, 17)

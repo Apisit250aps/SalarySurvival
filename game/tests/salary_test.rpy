@@ -2,6 +2,15 @@
 init python:
     from salary.model import Event
 
+    def salary_test_rect(name):
+        # Focus rects are in canvas coordinates; layouts are checked inside the centered 1920 × 1080 frame.
+        rect = GetFocusRect(name)
+        if rect is None:
+            # Not rendered yet: NaN fails every comparison, so the assert retries instead of raising.
+            return (float("nan"),) * 4
+        x, y, w, h = rect
+        return (x - salary_bleed_x, y - salary_bleed_y, w, h)
+
     def salary_test_rail_overlaps_footer():
         focuses = renpy.display.focus.focus_list
         footer = [focus for focus in focuses if isinstance(getattr(focus.widget, "clicked", None), MainMenu)]
@@ -297,7 +306,7 @@ testsuite salary:
         assert eval (salary_game.run.current_state == State.ENCOUNTER_SELECTION and salary_game.battle is None)
         move id "salary_ui_confirm_offer"
         run CaptureFocus("salary_offer_footer")
-        assert eval (sum(GetFocusRect("salary_offer_footer")[1::2]) <= config.screen_height)
+        assert eval (sum(salary_test_rect("salary_offer_footer")[1::2]) <= 1080)
         click id "salary_ui_confirm_offer"
         assert eval (salary_game.run.current_state == State.PLAYER_ACTION and salary_game.battle.card_id == salary_test_offer_choice)
 
@@ -329,7 +338,7 @@ testsuite salary:
         click id "salary_offer_1"
         move id "salary_ui_confirm_offer"
         run CaptureFocus("salary_offer_footer")
-        assert eval (sum(GetFocusRect("salary_offer_footer")[1::2]) <= config.screen_height)
+        assert eval (sum(salary_test_rect("salary_offer_footer")[1::2]) <= 1080)
         click id "salary_ui_confirm_offer"
         assert eval (salary_popup == "" and salary_game.battle.card_id == salary_test_offer_choice)
         run Function(salary_game.validate)
@@ -398,7 +407,7 @@ testsuite salary:
         run CaptureFocus("salary_neutral_position")
         move id "salary_hand_coffee:1"
         run CaptureFocus("salary_loss_position")
-        assert eval (GetFocusRect("salary_gain_position")[0] < GetFocusRect("salary_neutral_position")[0] < GetFocusRect("salary_loss_position")[0])
+        assert eval (salary_test_rect("salary_gain_position")[0] < salary_test_rect("salary_neutral_position")[0] < salary_test_rect("salary_loss_position")[0])
         click id "salary_hand_coffee:1"
         pause until screen "salary_card_dialog"
         assert eval (renpy.get_screen_variable("cid", "salary_card_dialog") == "coffee:1")
@@ -424,8 +433,8 @@ testsuite salary:
         move id "salary_ui_draw_free"
         run CaptureFocus("salary_test_action")
         assert eval (GetTooltip("salary_table") is None)
-        assert eval (GetFocusRect("salary_test_action")[0] > 1200 and 0 < renpy.get_displayable("salary_table", "salary_ui_hand_trays").style.ypos - sum(GetFocusRect("salary_test_action")[1::2]) <= 60)
-        assert eval (not renpy.variant("small") or GetFocusRect("salary_test_action")[3] >= 96)
+        assert eval (salary_test_rect("salary_test_action")[0] > 1200 and 0 < renpy.get_displayable("salary_table", "salary_ui_hand_trays").style.ypos - sum(salary_test_rect("salary_test_action")[1::2]) <= 60)
+        assert eval (not renpy.variant("small") or salary_test_rect("salary_test_action")[3] >= 96)
         click id "salary_ui_draw_free"
         assert eval (renpy.get_screen("salary_card_dialog") is None and salary_new_draw.payload["cause"] == "free" and salary_game.run.current_week == 1)
         assert eval (renpy.get_displayable("salary_table", "salary_ui_end") is not None)
@@ -443,7 +452,7 @@ testsuite salary:
         if not eval renpy.variant("small"):
             move id "salary_ui_history"
             pause until eval (GetTooltip("salary_table") == "ประวัติการเล่น")
-            assert eval (GetFocusRect("tooltip")[0] - salary_bleed_x < 200 and 0 < renpy.get_displayable("salary_table", "salary_ui_hand_trays").style.ypos - sum(GetFocusRect("tooltip")[1::2]) <= 40)
+            assert eval (salary_test_rect("tooltip")[0] - salary_bleed_x < 200 and 0 < renpy.get_displayable("salary_table", "salary_ui_hand_trays").style.ypos - sum(salary_test_rect("tooltip")[1::2]) <= 40)
         click id "salary_ui_history"
         pause until screen "salary_run_history"
         click id "salary_folder_close"
@@ -474,9 +483,9 @@ testsuite salary:
         run CaptureFocus("salary_deck_second")
         move id "salary_deck_card_coffee:2"
         run CaptureFocus("salary_deck_next_row")
-        assert eval (GetFocusRect("salary_deck_first")[1] == GetFocusRect("salary_deck_second")[1])
-        assert eval (GetFocusRect("salary_deck_first")[0] == GetFocusRect("salary_deck_next_row")[0])
-        assert eval (GetFocusRect("salary_deck_first")[1] < GetFocusRect("salary_deck_next_row")[1])
+        assert eval (salary_test_rect("salary_deck_first")[1] == salary_test_rect("salary_deck_second")[1])
+        assert eval (salary_test_rect("salary_deck_first")[0] == salary_test_rect("salary_deck_next_row")[0])
+        assert eval (salary_test_rect("salary_deck_first")[1] < salary_test_rect("salary_deck_next_row")[1])
 
         click id "salary_deck_card_side_job:1"
         pause until screen "salary_card_dialog"
@@ -696,7 +705,7 @@ testsuite salary:
         click id ("salary_ui_sort_next_" + incoming[0])
         move id "salary_ui_confirm_sort"
         run CaptureFocus("salary_sort_confirmation")
-        assert eval (GetFocusRect("salary_sort_confirmation")[0] >= 1260 and sum(GetFocusRect("salary_sort_confirmation")[1::2]) <= 764)
+        assert eval (salary_test_rect("salary_sort_confirmation")[0] >= 1260 and sum(salary_test_rect("salary_sort_confirmation")[1::2]) <= 764)
         click id "salary_ui_confirm_sort"
         assert eval (salary_game.run.current_state == State.PLAYER_ACTION and salary_game.run.player_draw_pile[:2] == [incoming[1], incoming[0]])
         assert eval (incoming[2] in salary_game.run.player_discard_pile)
@@ -735,7 +744,7 @@ testsuite salary:
         click "เด็กจบใหม่"
         move id "salary_ui_confirm_difficulty"
         run CaptureFocus("salary_test_difficulty_confirm")
-        assert eval (GetFocusRect("salary_test_difficulty_confirm")[0] > 960 and GetFocusRect("salary_test_difficulty_confirm")[1] > 750)
+        assert eval (salary_test_rect("salary_test_difficulty_confirm")[0] > 960 and salary_test_rect("salary_test_difficulty_confirm")[1] > 750)
         click id "salary_ui_confirm_difficulty"
         pause until screen "salary_phone"
         assert eval (salary_game.run.difficulty_level == "easy")

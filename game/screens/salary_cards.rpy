@@ -94,9 +94,9 @@ init -1 python:
             return Frame(texture, radius, radius)
         return Frame(texture, radius, radius, xysize=size)
 
-    def salary_card_window(art, width, height, radius):
+    def salary_card_window(art, width, height, radius, fit="contain"):
         size = (width, height)
-        image = Transform(art, fit="contain", xysize=size, align=(.5, .5))
+        image = Transform(art, fit=fit, xysize=size, align=(.5, .5))
         return AlphaMask(Fixed(image, xysize=size), salary_card_corner(radius, size=size))
 
     def salary_calendar_cell(tint):

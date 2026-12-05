@@ -267,7 +267,7 @@ screen salary_folder_slot(loading, auto_page, slot, width):
             fixed:
                 xysize (thumbnail_width, thumbnail_height)
                 if populated:
-                    add salary_card_window(FileScreenshot(slot), thumbnail_width, thumbnail_height, 6)
+                    add salary_card_window(FileScreenshot(slot), thumbnail_width, thumbnail_height, 6, fit="cover")
                 else:
                     add salary_card_corner(8, "#efe4cb", size=(thumbnail_width, thumbnail_height))
                     add salary_icon("save", 43, "#876f53") align (.5, .5)

@@ -4,6 +4,8 @@
 
 ต้นฉบับ `assets/images/backgrounds/bangkok-morning.png` · ส่งออก `game/images/backgrounds/bangkok-morning.webp` 1920 × 1080
 
+ภาพนี้คือกรอบกลาง 1920 × 1080 บนจอที่กว้างหรือสูงกว่า 16:9 เกมจะขยายขอบออกด้วยภาพเดียวกันที่เบลอ จึงต้องวางของสำคัญให้อยู่ในกรอบนี้ทั้งหมด ดู[ขนาดจอทุกแพลตฟอร์ม](../gui/branding.md#ขนาดจอทุกแพลตฟอร์ม)
+
 ```text
 Wide 16:9 original Bangkok neighborhood background for a Thai slice-of-life
 game, in Wayu Arts basic-style. Street-level view into a modest residential

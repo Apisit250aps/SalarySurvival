@@ -48,8 +48,8 @@ screen salary_tooltip(screen_name):
     if hint and anchor:
         $ below = anchor[1] < config.screen_height / 2
         nearrect:
-            # Focus rects are in canvas coordinates; the screen sits salary_bleed_x to the right on wide canvases.
-            rect (anchor[0] - salary_bleed_x, anchor[1], anchor[2], anchor[3])
+            # Focus rects are in canvas coordinates; screens sit in a centered frame offset by the bleed.
+            rect (anchor[0] - salary_bleed_x, anchor[1] - salary_bleed_y, anchor[2], anchor[3])
             preferred_side ("bottom" if below else "top")
             invert_offsets True
             frame:

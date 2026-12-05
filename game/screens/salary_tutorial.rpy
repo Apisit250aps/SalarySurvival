@@ -124,10 +124,10 @@ init python:
             if button is not None:
                 board.take_focuses(0, 0, width, height, renpy.display.render.IDENTITY, None, focuses)
             focus = next((item for item in focuses if item.widget is button and item.w and item.h), None)
-            # Wide canvases put the board in a centered frame; the shade also covers the side bleed.
-            pad = salary_bleed_x
+            # Wide or tall canvases put the board in a centered frame; the shade also covers the bleed.
+            px, py = salary_bleed_x, salary_bleed_y
             if focus is None:
-                result.blit(renpy.render(self.shade, width + 2 * pad, height, st, at), (-pad, 0), focus=False)
+                result.blit(renpy.render(self.shade, width + 2 * px, height + 2 * py, st, at), (-px, -py), focus=False)
                 return result
 
             margin, stroke = 5, 3
@@ -136,10 +136,10 @@ init python:
             right = min(width, int(focus.x + focus.w) + margin)
             bottom = min(height, int(focus.y + focus.h) + margin)
             for x, y, w, h in (
-                (-pad, 0, width + 2 * pad, top),
-                (-pad, bottom, width + 2 * pad, height - bottom),
-                (-pad, top, left + pad, bottom - top),
-                (right, top, width - right + pad, bottom - top),
+                (-px, -py, width + 2 * px, top + py),
+                (-px, bottom, width + 2 * px, height - bottom + py),
+                (-px, top, left + px, bottom - top),
+                (right, top, width - right + px, bottom - top),
             ):
                 if w > 0 and h > 0:
                     result.blit(renpy.render(self.shade, w, h, st, at), (x, y), focus=False)

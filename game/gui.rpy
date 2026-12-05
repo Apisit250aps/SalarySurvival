@@ -9,42 +9,60 @@ init offset = -2
 ## Calling gui.init resets the styles to sensible default values, and sets the
 ## width and height of the game.
 init python:
-    def salary_canvas_width():
+    def salary_canvas_size():
         import os
 
-        forced = os.environ.get("SALARY_CANVAS_WIDTH")
+        forced = os.environ.get("SALARY_CANVAS_SIZE")
         if forced:
-            return int(forced)
-        if not renpy.android:
-            return 1920
+            return tuple(int(n) for n in forced.split("x"))
 
-        # Android phones are wider than 16:9; widen the canvas to the display so backdrops reach the edges.
-        import renpy.display as display
+        # Fit the canvas to the display's shape so backdrops reach every edge. Later window resizes letterbox.
+        if renpy.emscripten:
+            import emscripten
 
-        info = display.get_info()
-        wide, tall = max(info.current_w, info.current_h), min(info.current_w, info.current_h)
-        return max(1920, min(2560, int(1080 * wide / tall) // 2 * 2))
+            wide = emscripten.run_script_int("window.innerWidth")
+            tall = emscripten.run_script_int("window.innerHeight")
+        else:
+            import renpy.display as display
 
-    gui.init(salary_canvas_width(), 1080)
+            info = display.get_info()
+            wide, tall = info.current_w, info.current_h
+        if renpy.android or renpy.ios:
+            # The app is locked to landscape, but the display may report portrait at launch.
+            wide, tall = max(wide, tall), min(wide, tall)
+        if wide <= 0 or tall <= 0:
+            return 1920, 1080
 
-    ## Screens keep their 1920 × 1080 layout centered; backdrops use salary_bleed to fill the extra width.
+        # 21:9 phones and ultrawide monitors cap at 2560 wide; 4:3 iPads cap at 1440 tall.
+        aspect = wide / tall
+        if aspect >= 16 / 9:
+            return min(2560, int(1080 * aspect)) // 2 * 2, 1080
+        return 1920, min(1440, int(1920 / aspect)) // 2 * 2
+
+    gui.init(*salary_canvas_size())
+
+    ## Screens keep their 1920 × 1080 layout centered; backdrops use salary_bleed to fill the extra space.
     salary_bleed_x = (config.screen_width - 1920) // 2
-    if salary_bleed_x:
+    salary_bleed_y = (config.screen_height - 1080) // 2
+    if salary_bleed_x or salary_bleed_y:
         for _layer in config.layers:
-            config.layer_transforms[_layer] = [lambda layer: Fixed(layer, xysize=(1920, 1080), xalign=.5)]
+            config.layer_transforms[_layer] = [lambda layer: Fixed(layer, xysize=(1920, 1080), align=(.5, .5))]
+
+## Bars left after a window or browser resize use the menu's navy instead of black.
+define config.gl_clear_color = "#0a1422"
 
 transform salary_bleed:
-    xalign .5
+    align (.5, .5)
     xysize (config.screen_width, config.screen_height)
 
 transform salary_bleed_art:
-    xalign .5
+    align (.5, .5)
     xysize (config.screen_width, config.screen_height)
     fit "cover"
     blur 36
 
 screen salary_backdrop(art):
-    if salary_bleed_x:
+    if salary_bleed_x or salary_bleed_y:
         add art at salary_bleed_art
     add art fit "cover" xysize (1920, 1080)
 
@@ -270,7 +288,8 @@ define gui.slot_button_text_selected_idle_color = gui.selected_color
 define gui.slot_button_text_selected_hover_color = gui.hover_color
 
 ## The width and height of thumbnails used by the save slots.
-define config.thumbnail_width = 384
+## Thumbnails keep the canvas shape; save slots crop them to 16:9 with fit "cover".
+define config.thumbnail_width = 216 * config.screen_width // config.screen_height
 define config.thumbnail_height = 216
 
 ## The number of columns and rows in the grid of save slots.
