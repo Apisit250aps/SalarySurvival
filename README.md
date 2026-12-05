@@ -24,7 +24,7 @@
 python3 game/core/scripts/build_web.py --destination ../SalarySurvival-web
 ```
 
-สคริปต์เรียก Web build ของ Ren’Py แล้วใส่ [ธีมแถบโหลด](game/core/scripts/web_loading.css) ลงใน HTML และแพ็กใหม่เป็น `../SalarySurvival-web.zip` แถบใช้ความคืบหน้าที่ Ren’Py รายงานและวางใต้ข้อความใน [ภาพกำลังโหลดของเกม](web-presplash.webp) เบราว์เซอร์ซ่อนชุดโหลดเมื่อ Ren’Py วาดเฟรมแรกเสร็จ การกด Build ใน Launcher โดยตรงจะใช้แถบมาตรฐานของ SDK
+สคริปต์เรียก Web build ของ Ren’Py แล้วใส่ [ธีมแถบโหลดและหน้ากรอกข้อความ](game/core/scripts/web_theme.css) ลงใน HTML และแพ็กใหม่เป็น `../SalarySurvival-web.zip` แถบใช้ความคืบหน้าที่ Ren’Py รายงานและวางใต้ข้อความใน [ภาพกำลังโหลดของเกม](web-presplash.webp) เบราว์เซอร์ซ่อนชุดโหลดเมื่อ Ren’Py วาดเฟรมแรกเสร็จ การกด Build ใน Launcher โดยตรงจะใช้แถบโหลดและหน้ากรอกมาตรฐานของ SDK
 
 เปิดบิลด์ในเบราว์เซอร์ด้วย `python3 -m http.server --bind 127.0.0.1 --directory ../SalarySurvival-web 8042` แล้วเข้า `http://127.0.0.1:8042/`
 

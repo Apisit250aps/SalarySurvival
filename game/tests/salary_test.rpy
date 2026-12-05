@@ -140,6 +140,16 @@ label salary_test_draw(mode, encounter="rain:1"):
     call screen salary_table
     return
 
+screen salary_test_sync_finished():
+    textbutton "ทดสอบเสร็จ" action Return()
+
+label salary_test_sync_progress:
+    show screen sync_progress
+    $ renpy.pause(0)
+    hide screen sync_progress
+    call screen salary_test_sync_finished
+    return
+
 testsuite salary:
     before testcase:
         if not screen "main_menu":
@@ -223,6 +233,11 @@ testsuite salary:
         click id "salary_sync_cancel"
         pause until not screen "sync_confirm"
         assert id "salary_folder_close"
+
+    testcase folder_sync_progress_allows_fetch_to_finish:
+        run Call("salary_test_sync_progress")
+        pause until screen "salary_test_sync_finished"
+        click "ทดสอบเสร็จ"
 
     testcase folder_settings_use_live_preferences:
         click id "salary_ui_settings"

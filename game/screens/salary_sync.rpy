@@ -5,7 +5,6 @@ init python:
 
 style salary_sync_input is salary_folder_ink:
     color "#244840"
-    caret "#244840"
     adjust_spacing False
 
 screen salary_sync_panel(title):
@@ -86,7 +85,7 @@ screen sync_error(message):
     key "game_menu" action Return(False)
 
 screen sync_progress():
-    modal True
+    # Ren’Py fetch yields through pause(0) while the transfer runs.
     layer config.interface_layer
     zorder 100
     use salary_sync_panel("กำลังโอนเซฟ…"):

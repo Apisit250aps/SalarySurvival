@@ -1,4 +1,4 @@
-"""Build the Ren'Py web package and apply the game's loading bar theme."""
+"""Build the Ren'Py web package and apply the game's loading and input themes."""
 
 import argparse
 from pathlib import Path
@@ -7,16 +7,34 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 
-def theme_loader(destination):
+def theme_web_page(destination):
     index = destination / "index.html"
     html = index.read_text(encoding="utf-8")
     progress = '<progress id="statusProgress"'
-    if html.count(progress) != 1 or html.count("</head>") != 1:
-        raise SystemExit("Ren'Py web template changed. Check the loading bar before publishing.")
+    input_field = '<input id="inputText" type="text">'
+    if any(html.count(marker) != 1 for marker in (progress, input_field, "</head>")):
+        raise SystemExit("Ren'Py web template changed. Check the loading bar and input form before publishing.")
 
-    css = Path(__file__).with_name("web_loading.css").read_text(encoding="utf-8")
+    css = Path(__file__).with_name("web_theme.css").read_text(encoding="utf-8")
     html = html.replace(progress, progress + ' aria-label="กำลังโหลดเกม"', 1)
-    html = html.replace("</head>", f'<style id="salary-web-loading">\n{css}</style>\n</head>', 1)
+    html = html.replace(input_field, """
+      <input id="inputText" type="text" aria-labelledby="inputPrompt" autocomplete="off" spellcheck="false">
+      <div class="salary-input-actions">
+        <button id="salary-input-cancel" type="button">ยกเลิก</button>
+        <button type="submit">ยืนยัน</button>
+      </div>
+      <script>
+        const salaryInputForm = document.getElementById("inputForm");
+        const cancelSalaryInput = () => { window.inputResult = ""; };
+        document.getElementById("salary-input-cancel").addEventListener("click", cancelSalaryInput);
+        salaryInputForm.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            cancelSalaryInput();
+          }
+        });
+      </script>""".strip(), 1)
+    html = html.replace("</head>", f'<style id="salary-web-theme">\n{css}</style>\n</head>', 1)
     index.write_text(html, encoding="utf-8")
 
     archive = destination.with_name(destination.name + ".zip")
@@ -47,7 +65,7 @@ def main():
         str(sdk / "renpy.sh"), str(sdk / "launcher"), "web_build", str(project),
         "--destination", str(destination),
     ], check=True)
-    print(theme_loader(destination))
+    print(theme_web_page(destination))
 
 
 if __name__ == "__main__":
