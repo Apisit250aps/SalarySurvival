@@ -10,7 +10,7 @@ init python:
             "week": game.run.current_week,
             "money": game.run.current_money,
             "difficulty": game.profile["name"],
-            "title": game.display_name(game.battle.card_id) if game.battle else "ทางถึงเงินเดือน",
+            "title": game.display_name(game.battle.card_id) if game.battle else "เส้นทางถึงวันเงินเดือนออก",
         }
 
     config.save_json_callbacks.append(salary_save_metadata)
@@ -159,7 +159,7 @@ screen salary_folder_rail(active):
                     use salary_folder_nav_row("โหลดเกม", "deck", "load", active)
                 use salary_folder_nav_row("ตั้งค่า", "settings", "preferences", active)
                 if not main_menu and salary_game is not None:
-                    use salary_folder_nav_row("ประวัติรอบเล่น", "history", "salary_run_history", active)
+                    use salary_folder_nav_row("ประวัติการเล่น", "history", "salary_run_history", active)
                 if not main_menu:
                     use salary_folder_nav_row("บทสนทนาที่ผ่านมา", "history", "history", active)
                 use salary_folder_nav_row("การควบคุม", "help", "help", active)
@@ -319,22 +319,22 @@ screen salary_folder_settings():
             if renpy.variant("pc") or renpy.variant("web"):
                 hbox:
                     spacing 10
-                    textbutton "หน้าต่าง" style "salary_folder_action" action Preference("display", "any window")
+                    textbutton "โหมดหน้าต่าง" style "salary_folder_action" action Preference("display", "any window")
                     textbutton "เต็มจอ" style "salary_folder_action" action Preference("display", "fullscreen")
             textbutton "ภาพเคลื่อนไหวตอนเปลี่ยนหน้า":
                 id "salary_folder_transitions"
                 style "salary_folder_action"
                 selected (preferences.transitions != 0)
                 action Preference("transitions", "none" if preferences.transitions else "all")
-            text "ความเร็วข้อความ" style "salary_folder_ink"
+            text "ความเร็วการแสดงข้อความ" style "salary_folder_ink"
             bar value Preference("text speed") style "salary_folder_slider" xsize 525
-            textbutton "อ่านบทสนทนาอัตโนมัติ" id "salary_folder_auto_read" style "salary_folder_action" action Preference("auto-forward", "toggle")
-            text "เวลารอก่อนอ่านต่ออัตโนมัติ" style "salary_folder_ink"
+            textbutton "เลื่อนบทสนทนาอัตโนมัติ" id "salary_folder_auto_read" style "salary_folder_action" action Preference("auto-forward", "toggle")
+            text "เวลารอก่อนเลื่อนไปข้อความถัดไป" style "salary_folder_ink"
             bar value Preference("auto-forward time") style "salary_folder_slider" xsize 525
             textbutton "ข้ามบทที่ยังไม่เคยอ่าน" style "salary_folder_action" action Preference("skip", "toggle")
             textbutton "ข้ามต่อหลังเลือกคำตอบ" style "salary_folder_action" action Preference("after choices", "toggle")
     use salary_folder_rule()
-    textbutton "คืนค่าเสียงและบทสนทนา":
+    textbutton "คืนค่าเสียง ภาพ และบทสนทนา":
         id "salary_folder_reset_settings"
         style "salary_folder_action"
         action [
@@ -352,7 +352,7 @@ screen salary_folder_settings():
 screen salary_run_history():
     tag menu
     predict False
-    use game_menu(_("ประวัติรอบเล่น"), scroll="viewport", spacing=12):
+    use game_menu(_("ประวัติการเล่น"), scroll="viewport", spacing=12):
         if salary_game:
             use salary_run_history_entries(salary_game)
 

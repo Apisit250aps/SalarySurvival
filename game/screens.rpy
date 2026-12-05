@@ -320,12 +320,12 @@ screen about():
 
 screen save():
     tag menu
-    use game_menu(_("บันทึกรอบเล่น"), subtitle=_("เก็บเงินและความคืบหน้าของรอบนี้ไว้เล่นต่อ")):
+    use game_menu(_("บันทึกเกม"), subtitle=_("เลือกช่องเพื่อบันทึกความคืบหน้า")):
         use salary_folder_slots(False)
 
 screen load():
     tag menu
-    use game_menu(_("โหลดรอบเล่น"), subtitle=_("เลือกช่องที่มีรอบบันทึกไว้เพื่อเล่นต่อ")):
+    use game_menu(_("โหลดเกม"), subtitle=_("เลือกเซฟที่ต้องการเล่นต่อ")):
         use salary_folder_slots(True)
 
 screen preferences():

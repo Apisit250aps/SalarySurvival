@@ -9,24 +9,24 @@ define SALARY_CARD_THEMES = {
 
 define SALARY_EFFECT_ICONS = {
     "GAIN_MONEY": ("wallet", "รับเงิน"),
-    "DRAW_CARDS": ("skill-draw", "พบผลเพิ่ม"),
-    "DESTROY_CARD": ("skill-trash", "เลิกถาวร"),
+    "DRAW_CARDS": ("skill-draw", "จั่วเพิ่ม"),
+    "DESTROY_CARD": ("skill-trash", "เลิกใช้การ์ด"),
     "DOUBLE_POWER": ("skill-double", "คูณพลัง"),
     "COPY_EFFECT": ("skill-copy", "คัดลอก"),
     "REDUCE_DIFFICULTY_STEP": ("skill-target", "ลดเป้า"),
     "SORT_TOP_CARDS": ("skill-sort", "จัดลำดับ"),
-    "EXCHANGE_CARD": ("skill-swap", "แทนที่ผล"),
-    "MOVE_TO_BOTTOM": ("skill-bottom", "เลื่อนไปท้ายลำดับ"),
+    "EXCHANGE_CARD": ("skill-swap", "สลับการ์ด"),
+    "MOVE_TO_BOTTOM": ("skill-bottom", "ย้ายไปท้ายกอง"),
 }
 
 define SALARY_UNAVAILABLE_EFFECTS = {
-    "DRAW_CARDS": "ยังไม่มีสิ่งใหม่ให้พบ",
-    "DESTROY_CARD": "ต้องมีผลอื่นให้เลิก",
-    "DOUBLE_POWER": "ต้องมีผลอื่นที่ยังไม่ถูกคูณพลัง",
-    "COPY_EFFECT": "ไม่มีความสามารถที่คัดลอกและใช้ได้ตอนนี้",
-    "SORT_TOP_CARDS": "ยังไม่มีเรื่องถัดไป",
-    "EXCHANGE_CARD": "ยังไม่มีผลทดแทน",
-    "MOVE_TO_BOTTOM": "ต้องมีผลอื่นให้เลื่อนไปท้ายลำดับ",
+    "DRAW_CARDS": "ไม่มีการ์ดให้จั่ว",
+    "DESTROY_CARD": "ต้องมีการ์ดใบอื่นให้เลือก",
+    "DOUBLE_POWER": "ต้องมีการ์ดที่ยังไม่เคยคูณพลังในเหตุการณ์นี้",
+    "COPY_EFFECT": "ไม่มีทักษะให้คัดลอกตอนนี้",
+    "SORT_TOP_CARDS": "ไม่มีการ์ดให้เรียง",
+    "EXCHANGE_CARD": "ไม่มีการ์ดให้จั่วมาแทน",
+    "MOVE_TO_BOTTOM": "ต้องมีการ์ดใบอื่นให้ย้ายไปท้ายกอง",
 }
 
 # Optional line breaks for Thai copy shown in narrow card layouts.
@@ -356,13 +356,14 @@ screen salary_situation_detail(g, cid, pick=None):
                             if not crisis:
                                 use salary_offer_metric("reward", "", d.reward_name, "#f6dfb6")
                     text salary_card_text(d.description) style "salary_card_ink" size (32 if renpy.variant("small") else 25) xmaximum content_width
-                    if not crisis:
+                    if not crisis and d.effects:
+                        text "ทักษะของการ์ดรางวัล" style "salary_card_ink"
                         for effect in d.effects:
                             text effect_text(effect) style "salary_card_note" xmaximum content_width
                     if rule and not defeated:
                         use salary_offer_metric("stress", "", effect_text(rule), "#f3d2c8", limit=(content_width - 48))
                     if crisis and not defeated:
-                        text "พลาดเป้าหรือจ่ายไม่ไหว · จบเดือน" style "salary_card_note" size 22
+                        text "ถ้าพลังไม่ถึงเป้าหรือจ่ายค่าใช้จ่ายไม่ได้ เกมจะจบ" style "salary_card_note" size 22
             hbox:
                 xalign 1.0
                 spacing 10
@@ -531,7 +532,7 @@ screen salary_card_preview(g, cid, cause, guide=None, collection=None):
                 vbox:
                     xsize content_width
                     spacing 10
-                    text (SALARY_POPUPS[collection] if inspecting_deck else SALARY_DRAW_LABELS.get(cause, "สิ่งที่ส่งผล")) style "salary_card_note" size 24
+                    text (SALARY_POPUPS[collection] if inspecting_deck else SALARY_DRAW_LABELS.get(cause, "การ์ดบนโต๊ะ")) style "salary_card_note" size 24
                     use salary_card_face(d, kind, g.display_name(cid), ("พลังพื้นฐาน" if inspecting_deck else "พลัง"), "{:+d}".format(power), content_width, skill=skill)
                     use salary_card_rule(content_width)
                     for effect in d.effects:
@@ -540,16 +541,16 @@ screen salary_card_preview(g, cid, cause, guide=None, collection=None):
                         if d.flavor_text:
                             text salary_card_text(d.flavor_text) style "salary_card_note" size (body_size - 2) xmaximum content_width
                     elif active and held.effect_used:
-                        text "ใช้ทักษะของรายการนี้แล้ว" style "salary_card_note" size 22
+                        text "ใช้ทักษะของการ์ดใบนี้แล้ว" style "salary_card_note" size 22
                     elif active and not usable:
                         if g.run.current_state != State.PLAYER_ACTION:
-                            text "ใช้ทักษะได้ระหว่างตัดสินใจก่อนสรุปผล" style "salary_card_note" size 22
+                            text "ใช้ทักษะได้ก่อนกดสรุปผล" style "salary_card_note" size 22
                         elif active.id == "REDUCE_DIFFICULTY_STEP":
-                            text ("ลดเป้าหมายวิกฤตด้วยรายการนี้ไม่ได้" if g.in_crisis else "เป้าหมายต่ำสุดแล้ว") style "salary_card_note" size 22
+                            text ("ทักษะนี้ใช้ลดเป้าวิกฤตไม่ได้" if g.in_crisis else "เป้าหมายต่ำสุดแล้ว") style "salary_card_note" size 22
                         else:
                             text SALARY_UNAVAILABLE_EFFECTS.get(active.id, "ใช้ทักษะไม่ได้ในตอนนี้") style "salary_card_note" size 22
                     elif not active and d.effects:
-                        text "ผลนี้ทำงานอัตโนมัติ" style "salary_card_note" size 22
+                        text "การ์ดใบนี้มีผลอัตโนมัติ" style "salary_card_note" size 22
                     elif d.flavor_text:
                         text salary_card_text(d.flavor_text) style "salary_card_note" size 22 xmaximum content_width
             hbox:
