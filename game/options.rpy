@@ -81,13 +81,13 @@ define config.main_menu_music_fadein = 0.55
 
 ## Entering or exiting the game menu.
 
-define config.enter_transition = dissolve
-define config.exit_transition = dissolve
+define config.enter_transition = Fade(.09, 0.0, .12, color="#172d27")
+define config.exit_transition = config.enter_transition
 
 
 ## Between screens of the game menu.
 
-define config.intra_transition = dissolve
+define config.intra_transition = config.enter_transition
 
 
 ## A transition that is used after a game has been loaded.

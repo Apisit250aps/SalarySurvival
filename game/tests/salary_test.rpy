@@ -2,6 +2,14 @@
 init python:
     from salary.model import Event
 
+    def salary_test_rail_overlaps_footer():
+        focuses = renpy.display.focus.focus_list
+        footer = [focus for focus in focuses if isinstance(getattr(focus.widget, "clicked", None), MainMenu)]
+        navigation = [focus for focus in focuses if isinstance(getattr(focus.widget, "clicked", None), ShowMenu)
+                      and focus.widget.clicked.screen in ("help", "about")]
+        return any(a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
+                   for a in navigation for b in footer if a.x is not None and b.x is not None)
+
     def salary_test_cues(*events):
         return salary_event_cues([
             Event(kind, sequence, payload=payload)
@@ -193,6 +201,20 @@ testsuite salary:
         assert eval (preferences.get_mixer("music") == config.default_music_volume and preferences.get_mixer("sfx") == config.default_sfx_volume)
         assert eval (preferences.transitions == 2)
         assert eval not preferences.afm_enable
+        click id "salary_folder_close"
+        pause until screen "salary_table"
+
+    testcase folder_navigation_keeps_return_controls_clear:
+        click id "salary_ui_settings"
+        pause until screen "preferences"
+        pause .5
+        assert eval not salary_test_rail_overlaps_footer()
+        run Preference("font size", 1.4)
+        pause .5
+        assert eval not salary_test_rail_overlaps_footer()
+        run Preference("font size", 1.0)
+        click id "salary_folder_nav_about"
+        pause until screen "about"
         click id "salary_folder_close"
         pause until screen "salary_table"
 

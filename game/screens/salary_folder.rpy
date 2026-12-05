@@ -125,37 +125,47 @@ screen salary_folder_nav_row(label, glyph, target, active):
             text label style "salary_folder_nav_text" color ("#263f36" if target == active else "#fff6e9") yalign .5
 
 screen salary_folder_rail(active):
-    fixed:
+    side "c b":
         xpos 108
         yalign .5
         xysize (362, 894)
+        spacing 12
+
+        viewport:
+            mousewheel "change"
+            draggable True
+            scrollbars "vertical"
+            vscrollbar_xsize 8
+            vscrollbar_unscrollable "hide"
+            vscrollbar_base_bar Solid("#ffffff28")
+            vscrollbar_thumb Solid("#a4d3ae")
+
+            vbox:
+                xfill True
+                spacing 9
+                add "images/gui/salary-wordmark.webp" xysize (261, 112) fit "contain"
+                if not main_menu and salary_game is not None:
+                    text "เงินคงเหลือในรอบนี้" style "salary_label"
+                    text ("฿{:,}".format(salary_game.run.current_money)) style "salary_title" size 69
+                    hbox:
+                        spacing 6
+                        for week in range(salary_game.config["total_weeks"]):
+                            add salary_card_corner(4, "#a4d3ae" if week < salary_game.run.current_week else "#567167", size=(51, 8))
+                    text ("สัปดาห์ {} / {}".format(salary_game.run.current_week, salary_game.config["total_weeks"])) style "salary_body" size 26
+                null height 10
+                if not main_menu and not _in_replay:
+                    use salary_folder_nav_row("บันทึกเกม", "save", "save", active)
+                if not _in_replay:
+                    use salary_folder_nav_row("โหลดเกม", "deck", "load", active)
+                use salary_folder_nav_row("ตั้งค่า", "settings", "preferences", active)
+                if not main_menu and salary_game is not None:
+                    use salary_folder_nav_row("ประวัติรอบเล่น", "history", "salary_run_history", active)
+                if not main_menu:
+                    use salary_folder_nav_row("บทสนทนาที่ผ่านมา", "history", "history", active)
+                use salary_folder_nav_row("การควบคุม", "help", "help", active)
+                use salary_folder_nav_row("เกี่ยวกับเกม", "help", "about", active)
+
         vbox:
-            xfill True
-            spacing 9
-            add "images/gui/salary-wordmark.webp" xysize (261, 112) fit "contain"
-            null height 12
-            if not main_menu and salary_game is not None:
-                text "เงินคงเหลือในรอบนี้" style "salary_label"
-                text ("฿{:,}".format(salary_game.run.current_money)) style "salary_title" size 69
-                hbox:
-                    spacing 6
-                    for week in range(salary_game.config["total_weeks"]):
-                        add salary_card_corner(4, "#a4d3ae" if week < salary_game.run.current_week else "#567167", size=(51, 8))
-                text ("สัปดาห์ {} / {}".format(salary_game.run.current_week, salary_game.config["total_weeks"])) style "salary_body" size 26
-            null height 10
-            if not main_menu and not _in_replay:
-                use salary_folder_nav_row("บันทึกเกม", "save", "save", active)
-            if not _in_replay:
-                use salary_folder_nav_row("โหลดเกม", "deck", "load", active)
-            use salary_folder_nav_row("ตั้งค่า", "settings", "preferences", active)
-            if not main_menu and salary_game is not None:
-                use salary_folder_nav_row("ประวัติรอบเล่น", "history", "salary_run_history", active)
-            if not main_menu:
-                use salary_folder_nav_row("บทสนทนาที่ผ่านมา", "history", "history", active)
-            use salary_folder_nav_row("การควบคุม", "help", "help", active)
-            use salary_folder_nav_row("เกี่ยวกับเกม", "help", "about", active)
-        vbox:
-            yalign 1.0
             xfill True
             spacing 8
             if _in_replay:
