@@ -225,7 +225,9 @@ screen salary_folder_slots(loading):
             ysize 59
             textbutton "‹" style "salary_folder_action" alt "หน้าก่อน" action FilePagePrevious()
             key "save_page_prev" action FilePagePrevious()
-            for page in range(1, 10):
+            # Slide the 9 numbers with the open page; FilePageNext has no upper limit.
+            $ first_page = max(1, int(page_kind) - 4) if page_kind.isdigit() else 1
+            for page in range(first_page, first_page + 9):
                 textbutton str(page) style "salary_folder_action" action FilePage(page)
             textbutton "›" style "salary_folder_action" alt "หน้าถัดไป" action FilePageNext()
             key "save_page_next" action FilePageNext()
