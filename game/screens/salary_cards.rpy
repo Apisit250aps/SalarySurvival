@@ -29,6 +29,41 @@ define SALARY_UNAVAILABLE_EFFECTS = {
     "MOVE_TO_BOTTOM": "ต้องมีผลอื่นให้เลื่อนไปท้ายลำดับ",
 }
 
+# Optional line breaks for Thai copy shown in narrow card layouts.
+define SALARY_CARD_WRAP_POINTS = {
+    marked.replace("|", ""): marked.replace("|", "\u200b")
+    for marked in (
+        "ข้าวแกง|หน้าปากซอย",
+        "เก็บค่าทำงาน|วันหยุด",
+        "เลือกเป็น|เป้าหมาย",
+        "ครบจำนวน|ที่เลือกได้",
+        "เลือกให้พลัง|เป็น 0",
+        "เมนูแรกที่พนักงานชี้|มีชื่อยาวพอ ๆ กับราคา",
+        "ป้ายหน้าร้าน|ทำให้ของที่ไม่ได้ตั้งใจซื้อ|มีกำไรขึ้นมา",
+        "แอปขึ้นราคาช่วงเร่งด่วน|พร้อมข้อความจากหัวหน้า",
+        "น้ำยาล้างจานหยดสุดท้าย|หมดก่อนจานสุดท้าย",
+        "สินค้าที่ค้างในตะกร้า|ดูเข้าใจคุณกว่าหัวหน้า",
+        "ข้อความขอโทษที่รบกวน|มาพร้อมไฟล์ห้าไฟล์",
+        "ร้านส่งแจ้งเตือนโปรสุดท้าย|เป็นวันที่สามติดกัน",
+        "บัญชีขอเวลาเคลียร์เรื่อง|ที่ยังค้างอีกหนึ่งรอบ",
+        "เสียงเคาะประตูดังขึ้น|ก่อนเสียงเงินเดือนเข้า",
+        "ของที่ซื้อตุนไว้เริ่มละลาย|พร้อมแผนประหยัด",
+        "สายจากบ้านมา|ตอนที่คุณเพิ่งดูยอดคงเหลือ",
+        "งานที่ยังไม่ได้กดเซฟ|เหลือเพียงหน้าจอสีดำ",
+    )
+}
+
+init python:
+    def salary_card_text(text):
+        return SALARY_CARD_WRAP_POINTS.get(text, text)
+
+    def salary_card_scale():
+        return max(1.0, preferences.font_size)
+
+    def salary_hand_tile_size():
+        scale = salary_card_scale()
+        return (round(178 * scale), 184 + round(96 * (scale - 1)))
+
 init -1 python:
     def salary_card_stock(tint=None, compact=False):
         texture = "gui/salary-card-stock-compact.png" if compact else "gui/salary-card-stock.png"
@@ -54,6 +89,7 @@ init -1 python:
         return Frame(Transform("images/gui/calendar/event-calendar-cell.png", matrixcolor=TintMatrix(tint)), 12, 12)
 
 style salary_card_ink is salary_body:
+    language "unicode"
     color "#302729"
 
 style salary_card_title is salary_card_ink:
@@ -121,7 +157,7 @@ screen salary_card_topline(kind, width, metric, value, compact=False, skill=None
     $ label, accent, ink = SALARY_CARD_THEMES[kind]
     frame:
         background salary_card_corner(6 if compact else 8, ink)
-        xysize (width, 30 if compact else 47)
+        xysize (width, round((30 if compact else 47) * salary_card_scale()))
         padding (10 if compact else 16, 3)
         fixed:
             hbox:
@@ -159,14 +195,13 @@ screen salary_card_face(definition, kind, name, metric, value, art_size, compact
     $ width, height = art_size
     vbox:
         xsize width
-        spacing (6 if compact else 12)
+        spacing (4 if compact else 12)
         use salary_card_topline(kind, width, metric, value, compact, skill)
         use salary_card_picture(definition, width, height, kind, compact)
-        text name:
+        text salary_card_text(name):
             style "salary_card_title"
             size (20 if compact else 34)
             xmaximum width
-            language "anywhere"
 
 screen salary_card_rule(width):
     add Frame("gui/salary-card-rule.png", 0, 0, tile=True) xysize (width, 3)
@@ -175,12 +210,13 @@ screen salary_deck_card(g, cid, tab):
     $ definition = g.definition(cid)
     $ active = g.active_effect(cid)
     $ skill = SALARY_EFFECT_ICONS.get(active.id) if active else None
+    $ width = round(254 * salary_card_scale())
     button:
         id ("salary_deck_card_" + cid)
         style "salary_hand_tile"
-        xysize (254, 232)
+        xysize (width, 232 + round(76 * (salary_card_scale() - 1)))
         action Show("salary_card_dialog", cid=cid, collection=tab)
-        use salary_card_face(definition, g.card_kind(cid), g.display_name(cid), "", "{:+d}".format(definition.base_power), (230, 128), compact=True, skill=skill)
+        use salary_card_face(definition, g.card_kind(cid), g.display_name(cid), "", "{:+d}".format(definition.base_power), (width - 24, 128), compact=True, skill=skill)
 
 screen salary_offer_metric(icon, label, value, accent="#d9eadc", limit=460):
     hbox:
@@ -191,7 +227,7 @@ screen salary_offer_metric(icon, label, value, accent="#d9eadc", limit=460):
             add salary_icon(icon, 24, "#29443a")
         if label:
             text label style "salary_card_note" size 21 yalign .5
-        text str(value) style "salary_card_title" size 24 xmaximum limit language "anywhere" yalign .5
+        text salary_card_text(str(value)) style "salary_card_title" size 24 xmaximum limit yalign .5
 
 screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, compact=False, calendar_page=False):
     $ definition = g.definition(cid)
@@ -228,7 +264,7 @@ screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, compact
                         ypos 13
                         padding (0, 0)
                         text ("✓" if chosen or defeated else "…" if crisis else "○") font "DejaVuSans.ttf" size 25 color ("#fffaf1" if chosen or defeated else "#265744") align (.5, .5)
-            text definition.name style "salary_card_title" size 33 xmaximum 606 language "anywhere"
+            text salary_card_text(definition.name) style "salary_card_title" size 33 xmaximum 606
             if defeated:
                 use salary_offer_metric("skill-target", "", "รับมือแล้ว")
             else:
@@ -249,10 +285,10 @@ screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, compact
                     vbox:
                         xmaximum 584
                         spacing 4
-                        text definition.description style "salary_card_ink" size 23 xmaximum 584 language "anywhere"
-                        text ("{} · {:+d} พลัง".format(definition.reward_name, definition.base_power)) style "salary_card_ink" size 22 xmaximum 584 language "anywhere"
+                        text salary_card_text(definition.description) style "salary_card_ink" size 23 xmaximum 584
+                        text ("{} · {:+d} พลัง".format(salary_card_text(definition.reward_name), definition.base_power)) style "salary_card_ink" size 22 xmaximum 584
                         for effect in definition.effects:
-                            text effect_text(effect) style "salary_card_note" size 21 xmaximum 584 language "anywhere"
+                            text effect_text(effect) style "salary_card_note" size 21 xmaximum 584
 
 
 screen salary_situation_detail(g, cid, pick=None):
@@ -265,6 +301,7 @@ screen salary_situation_detail(g, cid, pick=None):
     $ current = g.battle and cid == g.battle.card_id
     $ defeated = cid in g.run.defeated_crises
     $ width = 1196 if renpy.variant("small") else 794
+    $ content_width = width - 14
     $ target, free, rule = g.crisis_preview(cid) if crisis else (
         (g.battle.effective_difficulty, g.battle.free_draw_limit, None) if current
         else (g.encounter_difficulty(cid), d.free_draw, None))
@@ -284,22 +321,36 @@ screen salary_situation_detail(g, cid, pick=None):
         vbox:
             xsize width
             spacing 10
-            use salary_card_picture(d, width, 328, "crisis" if crisis else "encounter")
-            text d.name style "salary_card_title" size 39 xmaximum width language "anywhere"
-            hbox:
-                spacing 24
-                if defeated:
-                    use salary_offer_metric("skill-target", "", "รับมือแล้ว")
-                else:
-                    use salary_offer_metric("skill-target", "เป้า", target)
-                    use salary_offer_metric("calendar", "ฟรี", free, "#e5ebc2")
+            viewport:
+                xsize width
+                ymaximum 830
+                yfill False
+                mousewheel "change"
+                draggable True
+                scrollbars "vertical"
+                style_prefix "salary_calendar_offer"
+                vbox:
+                    xsize content_width
+                    spacing 10
+                    use salary_card_picture(d, content_width, 328, "crisis" if crisis else "encounter")
+                    text salary_card_text(d.name) style "salary_card_title" size 39 xmaximum content_width
+                    hbox:
+                        spacing 24
+                        if defeated:
+                            use salary_offer_metric("skill-target", "", "รับมือแล้ว")
+                        else:
+                            use salary_offer_metric("skill-target", "เป้า", target)
+                            use salary_offer_metric("calendar", "ฟรี", free, "#e5ebc2")
+                            if not crisis:
+                                use salary_offer_metric("reward", "", d.reward_name, "#f6dfb6")
+                    text salary_card_text(d.description) style "salary_card_ink" size (32 if renpy.variant("small") else 25) xmaximum content_width
                     if not crisis:
-                        use salary_offer_metric("reward", "", d.reward_name, "#f6dfb6")
-            text d.description style "salary_card_ink" size (32 if renpy.variant("small") else 25) xmaximum width language "anywhere"
-            if rule and not defeated:
-                use salary_offer_metric("stress", "", effect_text(rule), "#f3d2c8", limit=731)
-            if crisis and not defeated:
-                text "พลาดเป้าหรือจ่ายไม่ไหว · จบเดือน" style "salary_card_note" size 22
+                        for effect in d.effects:
+                            text effect_text(effect) style "salary_card_note" xmaximum content_width
+                    if rule and not defeated:
+                        use salary_offer_metric("stress", "", effect_text(rule), "#f3d2c8", limit=731)
+                    if crisis and not defeated:
+                        text "พลาดเป้าหรือจ่ายไม่ไหว · จบเดือน" style "salary_card_note" size 22
             hbox:
                 xalign 1.0
                 spacing 10
@@ -333,7 +384,7 @@ screen salary_current_situation(g, guide=None, compact=False):
                 add salary_card_window(art, width, 128 if compact else 188, 8) id "salary_ui_current_situation_art"
             else:
                 use salary_card_picture(d, width, 128 if compact else 188, "crisis" if g.in_crisis else "encounter")
-            text d.name style "salary_card_title" size 32 xmaximum width language "anywhere"
+            text salary_card_text(d.name) style "salary_card_title" size 32 xmaximum width
             hbox:
                 spacing 10
                 use salary_offer_metric("skill-target", "", ratio)
@@ -388,13 +439,14 @@ screen salary_hand_card(g, cid, power, cause, animate=False, guide=None, removal
 
     $ score = "–" if power is None else "{:+d}".format(power) if power else "0"
     $ title = g.display_name(cid)
-    $ width = removal_width or 178
+    $ tile_width, tile_height = salary_hand_tile_size()
+    $ width = removal_width or tile_width
     $ inner_width = width - 16
     button:
         id ("salary_hand_" + cid)
         style ("salary_removal_tile" if phase == State.CARD_REMOVAL_SELECTION else "salary_hand_tile")
         activate_sound (SALARY_UI_CLICK if isinstance(pick, Show) else None)
-        xysize (width, 184)
+        xysize (width, tile_height)
         padding (8, 7)
         at ([salary_card_placed] if animate and renpy.game.preferences.transitions else [])
         alt ("{} · {} · {} · {}".format(title, SALARY_CARD_THEMES[kind][0], score, status))
@@ -405,7 +457,7 @@ screen salary_hand_card(g, cid, power, cause, animate=False, guide=None, removal
         vbox:
             xsize inner_width
             spacing 3
-            use salary_card_face(d, kind, title, "", score, (inner_width, 70 if removal_width else 78), compact=True, skill=kind_icon)
+            use salary_card_face(d, kind, title, "", score, (inner_width, 60), compact=True, skill=kind_icon)
             if not card.is_destroyed:
                 if phase == State.CARD_REMOVAL_SELECTION:
                     frame:
@@ -416,12 +468,12 @@ screen salary_hand_card(g, cid, power, cause, animate=False, guide=None, removal
                             spacing 6
                             $ ink = "#fff8eb" if selected else "#52252a"
                             add salary_icon("skill-trash", 19, ink) yalign .5
-                            text status style "salary_card_title" color ink size 17 yalign .5
+                            text salary_card_text(status) style "salary_card_title" color ink size 17 xmaximum (inner_width - 41) yalign .5
                 else:
                     hbox:
                         spacing 4
                         add salary_icon("skill-target" if available else origin_icon, 16, "#46574a") yalign .5
-                        text status style "salary_card_note" size 16 xmaximum 142 language "anywhere" yalign .5
+                        text salary_card_text(status) style "salary_card_note" size 16 xmaximum (inner_width - 20) yalign .5
 
 screen salary_card_dialog(cid, cause=None, collection=None):
     modal True
@@ -450,6 +502,7 @@ screen salary_card_preview(g, cid, cause, guide=None, collection=None):
     $ held = g.run.cards[cid]
     $ small = renpy.variant("small")
     $ width = 1000 if small else 618
+    $ content_width = width - 14
     $ body_size = 32 if small else 24
     frame:
         background salary_card_stock()
@@ -460,27 +513,38 @@ screen salary_card_preview(g, cid, cause, guide=None, collection=None):
         vbox:
             xsize width
             spacing 12
-            text (SALARY_POPUPS[collection] if inspecting_deck else SALARY_DRAW_LABELS.get(cause, "สิ่งที่ส่งผล")) style "salary_card_note" size 24
-            use salary_card_face(d, kind, g.display_name(cid), ("พลังพื้นฐาน" if inspecting_deck else "พลัง"), "{:+d}".format(power), (width, 392), skill=skill)
-            use salary_card_rule(width)
-            for effect in d.effects:
-                text effect_text(effect) style "salary_card_ink" size body_size xmaximum width language "anywhere"
-            if inspecting_deck:
-                if d.flavor_text:
-                    text d.flavor_text style "salary_card_note" size (body_size - 2) xmaximum width language "anywhere"
-            elif active and held.effect_used:
-                text "ใช้ทักษะของรายการนี้แล้ว" style "salary_card_note" size 22
-            elif active and not usable:
-                if g.run.current_state != State.PLAYER_ACTION:
-                    text "ใช้ทักษะได้ระหว่างตัดสินใจก่อนสรุปผล" style "salary_card_note" size 22
-                elif active.id == "REDUCE_DIFFICULTY_STEP":
-                    text ("ลดเป้าหมายวิกฤตด้วยรายการนี้ไม่ได้" if g.in_crisis else "เป้าหมายต่ำสุดแล้ว") style "salary_card_note" size 22
-                else:
-                    text SALARY_UNAVAILABLE_EFFECTS.get(active.id, "ใช้ทักษะไม่ได้ในตอนนี้") style "salary_card_note" size 22
-            elif not active and d.effects:
-                text "ผลนี้ทำงานอัตโนมัติ" style "salary_card_note" size 22
-            elif d.flavor_text:
-                text d.flavor_text style "salary_card_note" size 22 xmaximum width language "anywhere"
+            viewport:
+                xsize width
+                ymaximum 790
+                yfill False
+                mousewheel "change"
+                draggable True
+                scrollbars "vertical"
+                style_prefix "salary_calendar_offer"
+                vbox:
+                    xsize content_width
+                    spacing 10
+                    text (SALARY_POPUPS[collection] if inspecting_deck else SALARY_DRAW_LABELS.get(cause, "สิ่งที่ส่งผล")) style "salary_card_note" size 24
+                    use salary_card_face(d, kind, g.display_name(cid), ("พลังพื้นฐาน" if inspecting_deck else "พลัง"), "{:+d}".format(power), (content_width, 392), skill=skill)
+                    use salary_card_rule(content_width)
+                    for effect in d.effects:
+                        text effect_text(effect) style "salary_card_ink" size body_size xmaximum content_width
+                    if inspecting_deck:
+                        if d.flavor_text:
+                            text salary_card_text(d.flavor_text) style "salary_card_note" size (body_size - 2) xmaximum content_width
+                    elif active and held.effect_used:
+                        text "ใช้ทักษะของรายการนี้แล้ว" style "salary_card_note" size 22
+                    elif active and not usable:
+                        if g.run.current_state != State.PLAYER_ACTION:
+                            text "ใช้ทักษะได้ระหว่างตัดสินใจก่อนสรุปผล" style "salary_card_note" size 22
+                        elif active.id == "REDUCE_DIFFICULTY_STEP":
+                            text ("ลดเป้าหมายวิกฤตด้วยรายการนี้ไม่ได้" if g.in_crisis else "เป้าหมายต่ำสุดแล้ว") style "salary_card_note" size 22
+                        else:
+                            text SALARY_UNAVAILABLE_EFFECTS.get(active.id, "ใช้ทักษะไม่ได้ในตอนนี้") style "salary_card_note" size 22
+                    elif not active and d.effects:
+                        text "ผลนี้ทำงานอัตโนมัติ" style "salary_card_note" size 22
+                    elif d.flavor_text:
+                        text salary_card_text(d.flavor_text) style "salary_card_note" size 22 xmaximum content_width
             hbox:
                 xalign 1.0
                 spacing 10

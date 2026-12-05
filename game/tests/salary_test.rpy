@@ -10,6 +10,26 @@ init python:
         return any(a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
                    for a in navigation for b in footer if a.x is not None and b.x is not None)
 
+    def salary_test_add_weekend_reward():
+        salary_test_fixture("draw")
+        salary_game._move("weekend:1", "active_cards")
+        salary_game.run.cards["weekend:1"].placement_type = "additional"
+        renpy.restart_interaction()
+
+    def salary_test_rendered_title_lines(displayable, title):
+        from renpy.text.text import Text
+
+        if isinstance(displayable, Text) and displayable.get_all_text().replace("\u200b", "") == title:
+            return [
+                "".join(chr(glyph.character) for glyph in line.glyphs if glyph.character)
+                for line in displayable.get_layout().lines
+            ]
+        for child in displayable.visit():
+            lines = salary_test_rendered_title_lines(child, title)
+            if lines:
+                return lines
+        return []
+
     def salary_test_cues(*events):
         return salary_event_cues([
             Event(kind, sequence, payload=payload)
@@ -367,6 +387,14 @@ testsuite salary:
         click id "salary_hand_coffee:1"
         pause until screen "salary_card_dialog"
         assert eval (renpy.get_screen_variable("cid", "salary_card_dialog") == "coffee:1")
+
+    testcase compact_card_wraps_at_thai_word_boundary:
+        run Function(salary_test_add_weekend_reward)
+        pause .5
+        assert eval salary_test_rendered_title_lines(renpy.get_displayable("salary_table", "salary_hand_weekend:1"), "เก็บค่าทำงานวันหยุด")[-1] == "วันหยุด"
+        click id "salary_hand_weekend:1"
+        pause until screen "salary_card_dialog"
+        click id "salary_ui_close_card"
 
     testcase draw_and_save:
         click id "salary_offer_0"

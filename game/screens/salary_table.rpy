@@ -355,6 +355,8 @@ style salary_scene_label is salary_scene_body:
 screen salary_battle(g, guide=None):
     $ phase = g.run.current_state
     $ resolving = phase in (State.CARD_REMOVAL_SELECTION, State.ENCOUNTER_CLEANUP)
+    $ tile_height = salary_hand_tile_size()[1]
+    $ hand_extra = tile_height - 184 + round(44 * (salary_card_scale() - 1))
 
     vbox:
         xpos 64
@@ -384,7 +386,7 @@ screen salary_battle(g, guide=None):
 
     fixed:
         xpos 64
-        ypos 708
+        ypos (708 - hand_extra)
         xysize (190 if renpy.variant("small") else 60, 56)
         $ history = None if guide else ShowMenu("salary_run_history")
         if renpy.variant("small"):
@@ -397,7 +399,7 @@ screen salary_battle(g, guide=None):
             style "salary_panel"
             xpos 1856
             xanchor 1.0
-            ypos 764
+            ypos (764 - hand_extra)
             yanchor 1.0
             xfill False
             xmaximum 586
@@ -424,12 +426,12 @@ screen salary_battle(g, guide=None):
                     use salary_action_controls(g, guide)
 
     if phase != State.CARD_REMOVAL_SELECTION:
-        use salary_hand(g, guide)
+        use salary_hand(g, guide, hand_extra, tile_height)
     if resolving:
         use salary_result_sheet(g, guide)
 
 
-screen salary_hand(g, guide=None):
+screen salary_hand(g, guide, hand_extra, tile_height):
     $ cards = g.battle.active_cards
     $ lanes = salary_table_cards(g)
     $ draws = salary_table_draws(g)
@@ -437,8 +439,8 @@ screen salary_hand(g, guide=None):
     frame:
         style "salary_panel"
         xpos 64
-        ypos 780
-        xysize (1792, 276)
+        ypos (780 - hand_extra)
+        xysize (1792, 276 + hand_extra)
         padding (16, 9)
         vbox:
             spacing 4
@@ -452,13 +454,13 @@ screen salary_hand(g, guide=None):
                 for key, label, accent, empty_text index key in SALARY_TABLE_LANES:
                     $ entries = lanes[key]
                     $ arriving = new_draw if new_draw and any(cid == new_draw.source_id for cid, _ in entries) else None
-                    use salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriving, guide)
+                    use salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriving, guide, tile_height)
 
-screen salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriving, guide):
+screen salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriving, guide, tile_height):
     frame:
         id ("salary_ui_lane_" + key)
         background ("images/gui/board/lane-{}.png".format(key))
-        xysize (580, 230)
+        xysize (580, tile_height + 46 + round(25 * (salary_card_scale() - 1)))
         padding (8, 5)
         vbox:
             spacing 2
@@ -475,7 +477,7 @@ screen salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriv
                 $ newest = max((draws[cid].sequence_number for cid, _ in entries if cid in draws), default=0)
                 viewport:
                     id ("salary_lane_scroll_{}_{}".format(key, newest))
-                    xysize (564, 192)
+                    xysize (564, tile_height + 8)
                     mousewheel ("horizontal-change" if guide is None else False)
                     arrowkeys False
                     draggable (guide is None)
@@ -492,7 +494,7 @@ screen salary_hand_lane(g, key, label, accent, empty_text, entries, draws, arriv
                             use salary_hand_card(g, cid, power, cause, animate, guide)
             else:
                 fixed:
-                    xysize (564, 192)
+                    xysize (564, tile_height + 8)
                     hbox:
                         align (.5, .45)
                         spacing 9
@@ -591,6 +593,9 @@ screen salary_removal_choices(g, guide=None):
     $ selected = len(g.battle.removal_selection)
     $ used = g.battle.removal_budget - g.removal_remaining
     $ affordable = g.removal_fee <= g.run.current_money
+    $ tile_width = round(210 * salary_card_scale())
+    $ tile_height = salary_hand_tile_size()[1]
+    $ columns = max(1, min(4, 892 // (tile_width + 8)))
     if g.live_cards:
         fixed:
             xysize (892, 43)
@@ -601,9 +606,9 @@ screen salary_removal_choices(g, guide=None):
                 text "เลือกเลิกกิจวัตร" style "salary_card_title" size 28 yalign .5
             text ("ใช้ {} / {} แต้ม".format(used, g.battle.removal_budget)) style "salary_card_title" size 23 align (1.0, .5)
         vpgrid:
-            cols 4
+            cols columns
             transpose False
-            xysize (892, 408 if len(g.live_cards) > 4 else 194)
+            xysize (892, 408 if len(g.live_cards) > columns else tile_height + 10)
             spacing 8
             mousewheel "change"
             draggable True
@@ -614,7 +619,7 @@ screen salary_removal_choices(g, guide=None):
             vscrollbar_base_bar Solid("#ded8c8")
             vscrollbar_thumb Solid("#7a9481")
             for cid index cid in g.live_cards:
-                use salary_hand_card(g, cid, g.effective_card_power(cid), None, guide=guide, removal_width=210)
+                use salary_hand_card(g, cid, g.effective_card_power(cid), None, guide=guide, removal_width=tile_width)
     hbox:
         xalign 1.0
         spacing 10
@@ -679,7 +684,7 @@ screen salary_sort(g):
                         xsize 210
                         yalign .5
                         spacing 1
-                        text g.display_name(cid) style "salary_card_title" size 22 xmaximum 210 language "anywhere"
+                        text salary_card_text(g.display_name(cid)) style "salary_card_title" size 22 xmaximum 210
                         text place style "salary_card_note" size 19 color ("#7a4238" if resting else "#30594a" if ordered else "#655257")
                 hbox:
                     align (1.0, .5)
