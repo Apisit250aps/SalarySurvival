@@ -195,11 +195,43 @@ screen salary_hud(g, practicing=False):
                         use salary_icon_button("save", "บันทึกเกม", ShowMenu("save"))
                         use salary_icon_button("settings", "ตั้งค่าเกม", ShowMenu("preferences"))
 
+screen salary_event_calendar_header(g, road, close=None):
+    fixed:
+        xysize (1264, 65)
+        fixed:
+            id "salary_ui_event_calendar_binding"
+            xysize (1264, 58)
+            ypos -48
+            for ring in range(8):
+                add "images/gui/calendar/event-calendar-ring.png" xpos (65 + ring * 155)
+        vbox:
+            xpos 12
+            yalign .5
+            spacing -4
+            text ("ทางถึงเงินเดือน" if road else "ปฏิทินเหตุการณ์") style "salary_card_title" size 42
+            if not road:
+                text "เลือกสถานการณ์รับมือ" style "salary_card_note" size 24
+        hbox:
+            align (1.0, .5)
+            spacing 14
+            frame:
+                id "salary_ui_event_calendar_week"
+                background salary_calendar_cell("#efdfbb")
+                padding (16, 10)
+                yalign .5
+                hbox:
+                    spacing 9
+                    add salary_icon("calendar", 27, "#305044") yalign .5
+                    text ("สัปดาห์ {} / {}".format(g.run.current_week, g.config["total_weeks"])) style "salary_card_title" size 29 yalign .5
+            if close:
+                textbutton "ปิด" id "salary_ui_close_overlay" style "salary_folder_action" yalign .5 action close
+
 screen salary_offer(g, mode, guide=None, offer_pick=None, offer_details=False, road_week=None, can_close=False):
     $ phase = g.run.current_state
     $ calendar = mode == "calendar"
     $ crisis = mode == "crises" or phase == State.CRISIS_SELECTION
     $ choosing = phase == (State.CRISIS_SELECTION if crisis else State.ENCOUNTER_SELECTION)
+    $ event_calendar = choosing and not crisis
     $ command = "select_crisis" if crisis else "select_encounter"
     $ title = "ทางถึงเงินเดือน" if calendar else "ประกาศฉุกเฉิน" if crisis else "เลือกสถานการณ์รับมือ"
     $ emblem = "calendar" if calendar else "alert" if crisis else "skill-target"
@@ -213,28 +245,32 @@ screen salary_offer(g, mode, guide=None, offer_pick=None, offer_details=False, r
         key "game_menu" action close
     frame:
         id "salary_ui_offer_dialog"
-        background salary_card_corner(8, "#f8f2e6")
+        background (Frame("images/gui/calendar/event-calendar-stock.png", 36, 62, 36, 34) if event_calendar else salary_card_corner(8, "#f8f2e6"))
         xsize 1300
         xalign (1.0 if guide else .5)
         xoffset (-64 if guide else 0)
-        yalign .54
-        padding (18, 16)
+        yalign (.70 if event_calendar and calendar else .54)
+        padding ((18, 48, 18, 24) if event_calendar else (18, 16))
         at ([salary_fade_arrive] if renpy.game.preferences.transitions else [])
         vbox:
             spacing 10
-            frame:
-                background salary_card_corner(8, "#233f36")
-                xsize 1264
-                padding (20, 10)
-                fixed:
-                    xysize (1224, 53)
-                    hbox:
-                        spacing 12
-                        yalign .5
-                        add salary_icon(emblem, 34, "#e1eab6") yalign .5
-                        text title style "salary_title" size 42 yalign .5
-                    if can_close:
-                        textbutton "ปิด" id "salary_ui_close_overlay" style "salary_button" action close align (1.0, .5)
+            if event_calendar:
+                use salary_event_calendar_header(g, calendar, close if can_close else None)
+                use salary_folder_rule()
+            else:
+                frame:
+                    background salary_card_corner(8, "#233f36")
+                    xsize 1264
+                    padding (20, 10)
+                    fixed:
+                        xysize (1224, 53)
+                        hbox:
+                            spacing 12
+                            yalign .5
+                            add salary_icon(emblem, 34, "#e1eab6") yalign .5
+                            text title style "salary_title" size 42 yalign .5
+                        if can_close:
+                            textbutton "ปิด" id "salary_ui_close_overlay" style "salary_button" action close align (1.0, .5)
             if calendar:
                 use salary_payday_road(g, road_week, interactive=True)
                 if choosing:
@@ -256,7 +292,8 @@ screen salary_offer(g, mode, guide=None, offer_pick=None, offer_details=False, r
                                 $ operation = Show("salary_situation_detail", g=g, cid=cid, pick=choose_from_detail)
                             else:
                                 $ operation = pick
-                            use salary_offer_card(g, cid, offers.index(cid), crisis, operation, cid == picked, offer_details and not crisis, calendar)
+                            use salary_offer_card(g, cid, offers.index(cid), crisis, operation,
+                                cid == picked, offer_details and not crisis, calendar, calendar_page=event_calendar)
             elif calendar and g.battle:
                 hbox:
                     spacing 24
@@ -270,7 +307,7 @@ screen salary_offer(g, mode, guide=None, offer_pick=None, offer_details=False, r
                     xysize (1264, 58)
                     if not crisis:
                         textbutton ("ซ่อนรายละเอียด" if offer_details else "รายละเอียด") id "salary_ui_offer_details":
-                            style "salary_button"
+                            style ("salary_folder_action" if event_calendar else "salary_button")
                             yalign .5
                             action ToggleScreenVariable("offer_details")
                     hbox:

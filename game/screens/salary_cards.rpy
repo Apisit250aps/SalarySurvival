@@ -50,6 +50,9 @@ init -1 python:
         image = Transform(art, fit="cover", xysize=size, align=(.5, .5))
         return AlphaMask(Fixed(image, xysize=size), salary_card_corner(radius, size=size))
 
+    def salary_calendar_cell(tint):
+        return Frame(Transform("images/gui/calendar/event-calendar-cell.png", matrixcolor=TintMatrix(tint)), 12, 12)
+
 style salary_card_ink is salary_body:
     color "#302729"
 
@@ -70,6 +73,19 @@ style salary_offer_button is salary_button:
 
 style salary_offer_confirm is salary_primary:
     insensitive_background salary_button_surface("#d1d7bd")
+
+style salary_calendar_offer is salary_offer_button:
+    background salary_calendar_cell("#fffaf0")
+    hover_background salary_calendar_cell("#fff0cf")
+    selected_idle_background salary_calendar_cell("#cce7cb")
+    selected_hover_background salary_calendar_cell("#b9ddbc")
+    insensitive_background salary_calendar_cell("#fffaf0")
+
+style salary_calendar_offer_vscrollbar is vscrollbar:
+    xsize 8
+    unscrollable "hide"
+    base_bar Solid("#f1e4c8")
+    thumb Solid("#5e826f")
 
 define SALARY_CARD_KIND_ICON = {
     "habit": "calendar", "skill": "skill-target", "stress": "stress", "removed": "skill-trash",
@@ -174,7 +190,7 @@ screen salary_offer_metric(icon, label, value, accent="#d9eadc", limit=460):
             text label style "salary_card_note" size 21 yalign .5
         text str(value) style "salary_card_title" size 24 xmaximum limit language "anywhere" yalign .5
 
-screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, details=False, compact=False):
+screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, details=False, compact=False, calendar_page=False):
     $ definition = g.definition(cid)
     $ target, free, rule = g.crisis_preview(cid) if crisis else (g.encounter_difficulty(cid), definition.free_draw, None)
     $ defeated = cid in g.run.defeated_crises
@@ -183,7 +199,7 @@ screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, details
         spacing 4
         button:
             id ("salary_offer_{}".format(index))
-            style "salary_offer_button"
+            style ("salary_calendar_offer" if calendar_page else "salary_offer_button")
             xsize 626
             action operation
             selected chosen
@@ -195,13 +211,23 @@ screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, details
                 fixed:
                     xysize (606, 214 if compact else 288)
                     use salary_card_picture(definition, 606, 214 if compact else 288, "crisis" if crisis else "encounter")
-                    frame:
-                        background salary_card_corner(8, "#265744" if chosen or defeated else "#fffaf1")
-                        xysize (44, 44)
-                        xpos 549
-                        ypos 13
-                        padding (0, 0)
-                        text ("✓" if chosen or defeated else "…" if crisis else "○") font "DejaVuSans.ttf" size 25 color ("#fffaf1" if chosen or defeated else "#265744") align (.5, .5)
+                    if calendar_page and chosen:
+                        frame:
+                            id "salary_ui_event_calendar_selected"
+                            background salary_card_corner(8, "#265744")
+                            xalign 1.0
+                            xoffset -13
+                            ypos 13
+                            padding (12, 5)
+                            text "{font=DejaVuSans.ttf}✓{/font} เลือกแล้ว" style "salary_card_title" size 24 color "#fffaf1"
+                    else:
+                        frame:
+                            background salary_card_corner(8, "#265744" if chosen or defeated else "#fffaf1")
+                            xysize (44, 44)
+                            xpos 549
+                            ypos 13
+                            padding (0, 0)
+                            text ("✓" if chosen or defeated else "…" if crisis else "○") font "DejaVuSans.ttf" size 25 color ("#fffaf1" if chosen or defeated else "#265744") align (.5, .5)
                 text definition.name style "salary_card_title" size 33 xmaximum 606 language "anywhere"
                 if defeated:
                     use salary_offer_metric("skill-target", "", "รับมือแล้ว")
@@ -215,7 +241,7 @@ screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, details
         if details:
             frame:
                 id ("salary_ui_offer_description_{}".format(index))
-                background salary_card_corner(8, "#fffaf1")
+                background (salary_calendar_cell("#fffaf0") if calendar_page else salary_card_corner(8, "#fffaf1"))
                 xsize 626
                 padding (12, 8)
                 viewport:
@@ -223,6 +249,7 @@ screen salary_offer_card(g, cid, index, crisis, operation, chosen=False, details
                     mousewheel "change"
                     draggable True
                     scrollbars "vertical"
+                    style_prefix ("salary_calendar_offer" if calendar_page else None)
                     scrollbar_unscrollable "hide"
                     scrollbar_xsize 6
                     vbox:

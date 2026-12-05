@@ -203,10 +203,13 @@ testsuite salary:
 
     testcase compare_offer_requires_confirmation:
         assert id "salary_ui_offer_dialog"
+        assert id "salary_ui_event_calendar_binding"
+        assert id "salary_ui_event_calendar_week"
         run SetVariable("salary_test_offer_choice", salary_game.run.encounter_offer[1])
         click id "salary_ui_offer_details"
         assert id "salary_ui_offer_description_1"
         click id "salary_offer_1"
+        assert id "salary_ui_event_calendar_selected"
         assert eval (salary_game.run.current_state == State.ENCOUNTER_SELECTION and salary_game.battle is None)
         click id "salary_ui_confirm_offer"
         assert eval (salary_game.run.current_state == State.PLAYER_ACTION and salary_game.battle.card_id == salary_test_offer_choice)
@@ -229,6 +232,7 @@ testsuite salary:
         click id "salary_ui_continue_result"
         assert eval (salary_popup == "calendar" and salary_game.run.current_state == State.ENCOUNTER_SELECTION)
         assert eval (salary_game.run.current_week == 2 and salary_game.run.completed_weeks == 1)
+        assert id "salary_ui_event_calendar_week"
         click id "salary_ui_road_week_1"
         assert eval (salary_game.run.current_week == 2 and salary_game.battle is None)
         run SetVariable("salary_test_offer_choice", salary_game.run.encounter_offer[1])
